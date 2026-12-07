@@ -320,7 +320,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('load').textContent='Could not load the 3D engine. Check your connection and reload.';throw new Error('no three')}
-const VERSION='49';
+const VERSION='50';
 const MW=40,MH=24,FY=22;
 const SEASONS=['Spring','Summer','Autumn','Winter'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
@@ -792,7 +792,7 @@ function shop(){
 let sel={};
 function sellDlg(first){
   const ks=Object.keys(S.bag).filter(k=>S.bag[k]>0);
-  if(first){sel={};ks.forEach(k=>sel[k]=S.bag[k])}
+  if(first){sel={};ks.forEach(k=>sel[k]=0)}
   let tot=0,cnt=0;ks.forEach(k=>{tot+=sel[k]*price(k);cnt+=sel[k]});
   const inBox=Object.keys(S.box).filter(k=>S.box[k]>0);
   const html=`<h2>Sell crate</h2><p>Choose what to sell and how many. You're paid next morning.</p>`+
@@ -800,7 +800,7 @@ function sellDlg(first){
      <span class="step"><button data-sd="${k}" data-v="-1" aria-label="Less">−</button><span class="q">${sel[k]}</span><button data-sd="${k}" data-v="1" aria-label="More">+</button><button class="all" data-sd="${k}" data-v="all">All</button></span></div>`).join('')+
    `<div class="total"><span>Selling ${cnt} item${cnt==1?'':'s'}</span><b>$${tot}</b></div>`+
    (inBox.length?`<p style="margin-top:8px">Already in the crate: ${bagStr(S.box)}.</p>`:'')+
-   `<div class="btns"><button class="b1" data-x="ship" ${cnt?'':'disabled'}>Sell ${cnt} for $${tot}</button><button class="b2" data-x="none">Sell none</button><button class="b2" data-x="close">Cancel</button></div>`;
+   `<div class="btns"><button class="b1" data-x="ship" ${cnt?'':'disabled'}>Sell ${cnt} for $${tot}</button><button class="b2" data-x="close">Cancel</button></div>`;
   if(first)dialog(html);else{const t=$('box').scrollTop;$('box').innerHTML=html;$('box').scrollTop=t}
 }
 function ship(){let n=0;const sold={};for(const k in sel){const q=Math.min(sel[k],S.bag[k]||0);if(!q)continue;S.box[k]=(S.box[k]||0)+q;S.bag[k]-=q;if(!S.bag[k])delete S.bag[k];sold[k]=q;n+=q}
@@ -855,7 +855,7 @@ $('box').onclick=e=>{
     else{const T=k=='hoe'?HOE:CAN,l=k=='hoe'?'hl':'cl',nx=T[S.up[l]+1];if(nx&&S.money>=nx.c){S.money-=nx.c;S.up[l]++;if(k=='can')S.water=nx.cap;ok=nx.n.toLowerCase()}}
     if(ok){save();hud();setTool();tools();toast('Bought the '+ok)}}
   if(b.dataset.ch){const k=b.dataset.ch,[a,z]=b.dataset.d=='in'?[S.bag,S.chest]:[S.chest,S.bag];z[k]=(z[k]||0)+(a[k]||0);delete a[k];save();chest()}
-  if(x=='ship')ship();if(x=='none'){sel={};closeDlg()}
+  if(x=='ship')ship();
   if(x=='exp')exportSave();if(x=='imp'){closeDlg();$('loadFile').click()}
   if(x=='code'){dialog(`<h2>Save code</h2><p>Copy all of this text, open the new version, then Menu → Paste save code.</p><textarea id="codeT" readonly>${saveTxt().replace(/</g,'&lt;')}</textarea><div class="btns"><button class="b1" data-x="copy">Copy</button><button class="b2" data-x="close">Close</button></div>`);$('codeT').select()}
   if(x=='copy'){const t=$('codeT');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>toast('Copied'),()=>{});if(ok)toast('Copied')}
@@ -881,13 +881,13 @@ function putAway(){if(paused)return;if(!tl(S.tool))return toast('Your hands are 
 const WX={sun:{n:'Sunny',today:'',tv:'Clear skies and sun all day.'},rain:{n:'Rain',today:'It rained in the night: every planted plot is watered.',tv:'Rain! Every planted plot gets watered for you.'},
   sand:{n:'Sandstorm',today:"A sandstorm is blowing. Abu Salem's store is closed today.",tv:"A sandstorm. Abu Salem closes the store for the day, and it's hard to see outside."}};
 const lvl=k=>S.up[k]||0,capOf=r=>lvl(r)>=1?10:5;
-const ROOMS={house:{ox:100,oz:100,exit:{x:3,y:4.4,a:0},lv:[['3333333333','3bb0t00c03','3000000003','3m00000m03','3000000003','3000000003','3333733333'],
-   ['3333333333333','3bb0t0c00vov3','3000000000003','3m0000000ii03','3m00000000003','3000000000003','3000000000003','3333733333333'],
+const ROOMS={house:{ox:100,oz:100,exit:{x:3,y:4.4,a:0},lv:[['3333333333','3bb0t00c03','3000000003','3000000003','3000000003','3000000003','3333733333'],
+   ['3333333333333','3bb0t0c00vov3','3000000000003','300000000ii03','3000000000003','3000000000003','3000000000003','3333733333333'],
    ['33333333333333','3dd0w030000t03','3dd0003000c003','30000000000003','3vov000000ii03','30000000000003','30000000000003','30000000000003','33337333333333']],floor:0xd9b98a,wall:0xe0c49a},
   store:{ox:120,oz:100,exit:{x:24,y:4.4,a:0},rows:['3333333333','3s000n00r3','3s00kkk0r3','3s00000003','3000000003','3000000003','3333733333'],floor:0x9a7048,wall:0xd8bc90},
   coop:{ox:140,oz:100,exit:{x:31.3,y:7,a:-Math.PI/2},lv:[['3333333333','3fffff00u3','3000000003','3000000003','3000000003','3000000003','3333733333'],['33333333333333','3ffffffffff0u3','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333733333333'],['33333333333333','3ffffffffff0u3','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333733333333']],floor:0xc9a35e,wall:0xd9b98a},
   barn:{ox:160,oz:100,exit:{x:31.3,y:13.5,a:-Math.PI/2},lv:[['3333333333','3fffff0003','3000000003','3000000003','3000000003','3000000003','3333733333'],['33333333333333','3ffffffffff003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333733333333'],['33333333333333','3ffffffffff003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333733333333']],floor:0xc9a35e,wall:0xc28a5a}};
-const RC={'3':3,'0':0,'7':7,b:10,c:11,t:12,k:13,s:14,r:15,m:16,n:17,f:20,o:22,v:23,i:24,w:25,d:10,u:27};
+const RC={'3':3,'0':0,'7':7,b:10,c:11,t:12,k:13,s:14,r:15,n:17,f:20,o:22,v:23,i:24,w:25,d:10,u:27};
 const tileAt=(x,y)=>{if(!S.in)return M[y]?.[x];const R=ROOMS[S.in];return R.g[y-R.oz]?.[x-R.ox]};
 let snapCam=true,abu;
 function buildRoom(name){const R=ROOMS[name];if(R.G)scene.remove(R.G);if(R.lv)R.rows=R.lv[lvl(name)];const w=R.rows[0].length,h=R.rows.length,G=R.G=new THREE.Group();scene.add(G);
@@ -902,7 +902,6 @@ function buildRoom(name){const R=ROOMS[name];if(R.G)scene.remove(R.G);if(R.lv)R.
     if(c=='b'&&!bed++){rb(1.9,.3,.9,.06,0x6a4220,x+.5,.15,z);rb(1.8,.18,.8,.07,0xf2ece0,x+.5,.37,z);rb(1.2,.08,.84,.04,0x2a6a8a,x+.8,.47,z);box(.1,.09,.86,0xa8302a,x+.32,.47,z,G);rb(.32,.13,.6,.06,0xffffff,x-.25,.5,z);rb(.08,.75,.95,.03,0x5a3519,x-.47,.4,z)}
     if(c=='c'){rb(.8,.5,.55,.06,0x4a2a14,x,.25,z);for(const y of[.1,.4])rb(.82,.05,.57,.02,0xd9a43a,x,y,z);box(.12,.14,.04,0xd9a43a,x,.32,z+.29,G)}
     if(c=='t'){rb(.95,.3,.45,.05,0x7a4a22,x,.15,z);box(.9,.02,.02,0x5a3519,x,.15,z+.23,G);box(.08,.12,.08,0x222222,x,.36,z-.05,G);rb(.9,.52,.05,.02,0x1a1a1a,x,.68,z-.05);const sc=new THREE.Mesh(new THREE.PlaneGeometry(.82,.44),new THREE.MeshBasicMaterial({color:0x7ad0ff}));sc.position.set(x,.68,z-.02);G.add(sc)}
-    if(c=='m'){rb(.95,.25,.6,.08,0xa02a2a,x,.125,z);rb(.95,.45,.16,.07,0x8a1f1f,x,.35,z-.25);box(.9,.03,.62,0xd9a43a,x,.25,z,G);const ar=mesh(new THREE.CylinderGeometry(.1,.1,.42,14),sm(0xd9a43a),x+.36,.32,z,G);ar.rotation.x=Math.PI/2}
     if(c=='d'&&!dbl++){rb(1.9,.3,1.9,.06,0x6a4220,x+.5,.15,z+.5);rb(1.8,.18,1.8,.07,0xf2ece0,x+.5,.37,z+.5);rb(1.82,.08,1.1,.04,0xa83a4a,x+.5,.47,z+.85);box(1.84,.09,.1,0xf0e6d0,x+.5,.47,z+.35,G);for(const q of[0,1])rb(.6,.13,.32,.06,0xffffff,x+q,.5,z-.2);rb(1.9,.8,.1,.04,0x5a3519,x+.5,.5,z-.47)}
     if(c=='v'){rb(1,.85,.6,.04,0xe8e0d0,x,.43,z-.15);rb(1.02,.05,.64,.02,0x5a5a5a,x,.88,z-.15);rb(.4,.04,.3,.015,0x8fb8c8,x,.9,z-.15);mesh(new THREE.TorusGeometry(.06,.012,6,12,Math.PI),sm(0xc0c8cc),x,.96,z-.38,G)}
     if(c=='o'){rb(1,.85,.6,.04,0x9aa3a8,x,.43,z-.15);rb(1.02,.05,.64,.02,0x222222,x,.88,z-.15);for(const q of[[-.22,-.25],[.22,-.25],[-.22,-.05],[.22,-.05]])mesh(new THREE.CylinderGeometry(.09,.09,.02,12),0x444444,x+q[0],.92,z+q[1],G);box(.7,.4,.03,0x333333,x,.4,z+.16,G)}
@@ -1189,6 +1188,5 @@ window.__sleep=sleep;window.__close=()=>{while(queue.length)queue.pop();closeDlg
 if(S.day==1&&S.season==0&&S.min==360)dialog(`<h2>Welcome to Oasis Farm</h2><p>You've inherited a small farm beside the falaj, with $50, five hearts and a few seeds.</p><p>Buy seeds at Abu Salem's store (the green SEEDS sign, open 10 am to 5 pm, closed Friday and Saturday) and sell at the crate with the spinning coin. Water every day: a plant left dry for two days withers. Tomatoes and cucumbers keep fruiting after each harvest.</p><p>Follow the quests in the top corner to earn hearts, better tools and more land.</p><div class="btns"><button class="b1" data-x="close">Let's begin</button></div>`);
 }
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
-</body>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body>
 </html>
