@@ -188,6 +188,8 @@ h1{font:800 clamp(32px,6vw,46px)/1.05 Rubik,sans-serif;margin:2px 0 0;text-align
 .hearts{display:flex;gap:3px}.hearts svg{width:22px;height:22px;display:block}
 .quest{position:absolute;left:10px;top:10px;z-index:1;max-width:min(270px,60%);background:#20140ad9;color:#f6e6c8;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.3;text-align:start;min-height:44px;box-shadow:0 4px 12px #0004}
 .quest b{color:#ffd48a;font-size:13px;font-weight:600;display:block}
+.quest:not(.open){padding:0;width:46px;height:46px;min-height:0;border-radius:50%;display:grid;place-items:center}.quest:not(.open) .qt,.quest.open .qi{display:none}
+.qi svg{display:block;width:24px;height:24px}.qi em{position:absolute;left:28px;top:-7px;background:#d9822b;color:#fff;font:700 11px Rubik,sans-serif;border-radius:9px;padding:2px 6px;white-space:nowrap}
 .qbar{height:6px;background:#ffffff22;border-radius:9px;margin-top:6px;overflow:hidden}.qbar i{display:block;height:100%;background:#ffd48a;border-radius:9px}
 .qrow{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #2b1a0c1a}
 .qrow .ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #2b1a0c40;display:grid;place-items:center;font-size:13px;font-weight:800}
@@ -290,7 +292,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   </div>
   <div class="screen" id="screen">
     <div class="load" id="load">Loading the farm…</div>
-    <button class="quest" id="quest"></button>
+    <button class="quest" id="quest" aria-expanded="false"></button>
     <div class="toast" id="toast"></div>
     <div class="ver" id="ver"></div>
     <input type="file" id="loadFile" accept=".json,application/json,text/plain" hidden>
@@ -320,7 +322,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('load').textContent='Could not load the 3D engine. Check your connection and reload.';throw new Error('no three')}
-const VERSION='63';
+const VERSION='65';
 const MW=40,MH=24,FY=22;
 const SEASONS=['Spring','Summer','Autumn','Winter'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
@@ -355,16 +357,20 @@ const RECIPES=[{k:'d_sal',n:'Salad',need:{tom:1,cuc:1},u:'knife',e:20,sell:230},
 const RK={};RECIPES.forEach(r=>{GOODS[r.k]={n:r.n,sell:r.sell};RK[r.k]=r});
 const AN={chick:{n:'Chicken',buy:1500,p:'eggs',home:'coop',d:'Lays an egg every day it is fed. Hatch your own eggs in the coop incubator'},cow:{n:'Cow',buy:6000,p:'milk',home:'barn',d:'Gives milk every day it is fed'},sheep:{n:'Sheep',buy:4000,p:'wool',home:'barn',d:'Grows a fleece after 4 days of feeding'}};
 const QUESTS=[
- {t:'Break ground',d:'Till 40 plots of soil with the hoe',k:'tilled',n:40,r:{heart:1},rt:'+1 heart (6 hearts)'},
- {t:'Sow the field',d:'Plant 36 plots (a seed bag sows 3×3)',k:'planted',n:36,r:{money:400},rt:'$400'},
- {t:'A drink for the crops',d:'Water planted plots 100 times',k:'watered',n:100,r:{money:600},rt:'$600'},
- {t:'First baskets',d:'Harvest 40 crops',k:'harvested',n:40,r:{heart:1},rt:'+1 heart'},
- {t:'Sweet dates',d:'Pick 30 dates from your own palms (buy saplings from Abu Salem)',k:'dates',n:30,r:{money:1000},rt:'$1,000'},
- {t:'Open for business',d:'Sell 150 items at the SELL crate (the spinning coin, by the path above the field)',k:'shipped',n:150,r:{money:1500},rt:'$1,500'},
- {t:'Making a living',d:'Earn $15,000 from sales',k:'earned',n:15000,r:{heart:1,seeds:{pum:1}},rt:'+1 heart and a bag of pumpkin seeds'},
- {t:'Pumpkin season',d:'Harvest 15 pumpkins (they grow in Summer)',k:'pum',n:15,r:{seeds:{palm:6}},rt:'6 palm saplings to plant'},
- {t:'Growing farm',d:'Earn $60,000 from sales',k:'earned',n:60000,r:{money:5000},rt:'$5,000'},
- {t:'Master of the oasis',d:'Harvest 500 crops in total',k:'harvested',n:500,r:{heart:2},rt:'+2 hearts'}];
+ {t:'Break ground',d:'Till 18 plots of soil with the hoe',k:'tilled',n:18,r:{seeds:{tur:2}},rt:'2 bags of turnip seeds'},
+ {t:'A drink for the crops',d:'Water planted plots 50 times',k:'watered',n:50,r:{can:1},rt:'A free watering can upgrade'},
+ {t:'First baskets',d:'Harvest 30 crops',k:'harvested',n:30,r:{heart:1},rt:'+1 heart'},
+ {t:'Open for business',d:'Sell 100 items at the SELL crate (the spinning coin, by the path above the field)',k:'shipped',n:100,r:{money:1000},rt:'$1,000'},
+ {t:'Sweet dates',d:'Pick 30 dates from your own palms (buy saplings from Abu Salem)',k:'dates',n:30,r:{money:1500},rt:'$1,500'},
+ {t:'Making a living',d:'Earn $15,000 from sales',k:'earned',n:15000,r:{heart:1,money:2000},rt:'+1 heart and $2,000'},
+ {t:'A busy field',d:'Harvest 150 crops in total',k:'harvested',n:150,r:{can:1},rt:'A free watering can upgrade ($3,000 if yours is already gold)'},
+ {t:'First hen',d:"Collect 20 eggs, milk or wool (buy animals at Abu Salem's)",k:'animal',n:20,r:{kit:'pot',alf:20},rt:'A free cooking pot ($2,000 if you have one) and 20 fodder'},
+ {t:'Home cooking',d:'Cook 10 dishes (enlarge your house to get a kitchen)',k:'cooked',n:10,r:{heart:1},rt:'+1 heart'},
+ {t:'Ranch life',d:'Collect 100 eggs, milk or wool in total',k:'animal',n:100,r:{an:'cow'},rt:'A free cow ($6,000 if the barn is full)'},
+ {t:'Bigger buildings',d:"Enlarge your house, coop or barn 2 times (Abu Salem's builders)",k:'built',n:2,r:{money:5000},rt:'$5,000'},
+ {t:'Growing farm',d:'Earn $60,000 from sales',k:'earned',n:60000,r:{heart:1,money:5000},rt:'+1 heart and $5,000'},
+ {t:'Chef of the oasis',d:'Cook 40 dishes in total',k:'cooked',n:40,r:{money:5000},rt:'$5,000'},
+ {t:'Master of the oasis',d:'Harvest 1,000 crops in total',k:'harvested',n:1000,r:{heart:1,money:10000},rt:'+1 heart and $10,000'}];
 const tl=k=>k=='hoe'?{k,n:HOE[S.up.hl].n}:k=='can'?{k,n:CAN[S.up.cl].n}:k=='palm'?{k,n:'Palm sapling'}:CROPS[k]?{k,n:CROPS[k].n+' seed bag'}:null;
 const inv=()=>['hoe','can',...Object.keys(CROPS).filter(k=>S.seeds[k]>0),...(S.seeds.palm>0?['palm']:[])].map(tl);
 const PALM={n:'Palm sapling',buy:450,grow:6};
@@ -390,11 +396,12 @@ M[3][18]=8;
 
 // ---------- state ----------
 let S;
-function fresh(){S={day:1,dn:0,season:0,min:360,money:500,x10:1,btn:1,energy:100,maxE:100,q:0,st:{},up:{spr:false,hl:0,cl:0},water:20,tool:'hoe',an:[],kit:{},seeds:{tur:1,ptt:1,palm:0},bag:{},box:{},F:{},pp:{},chest:{},wx:'sun',fc:'sun',in:null,P:{},p:{x:3,y:5,a:0}}}
+function fresh(){S={day:1,dn:0,season:0,min:360,money:500,x10:1,btn:1,energy:100,maxE:100,q:0,q2:1,st:{},up:{spr:false,hl:0,cl:0},water:20,tool:'hoe',an:[],kit:{},seeds:{tur:1,ptt:1,palm:0},bag:{},box:{},F:{},pp:{},chest:{},wx:'sun',fc:'sun',in:null,P:{},p:{x:3,y:5,a:0}}}
 try{S=JSON.parse(localStorage.getItem('oasis-farm-3d'))}catch(e){}
 if(!S||!S.p)fresh();
 S.st=S.st||{};if(!S.x10){S.money*=10;S.st.earned=(S.st.earned||0)*10;S.x10=1} // v57 prices are x10: keep old saves just as rich
-S.maxE=S.maxE||100;for(const k in CROPS)S.seeds[k]=S.seeds[k]||0;if(S.water>CAN[S.up.cl].cap)S.water=CAN[S.up.cl].cap;S.seeds.palm=S.seeds.palm||0;S.an=S.an||[];S.kit=S.kit||{};if(!S.btn){const gone={let:[120,60],mel:[500,250],okr:[200,60]},n={};for(const k in S.F){const c=S.F[k].c;if(c&&gone[c.k]){if(!c.dead)n[c.k]=(n[c.k]||0)+1;S.F[k].c=null}}for(const k in gone){S.money+=((S.seeds[k]||0)+Math.ceil((n[k]||0)/9))*gone[k][0];delete S.seeds[k];for(const o of[S.bag,S.box,S.chest||{}]){S.money+=(o[k]||0)*gone[k][1];delete o[k]}}for(const o of[S.bag,S.box,S.chest||{}])if(o.d_okr){o.d_veg=(o.d_veg||0)+o.d_okr;delete o.d_okr}if(S.st.mel){S.st.pum=S.st.mel;delete S.st.mel}if(gone[S.tool])S.tool='hoe';S.btn=1} // v61: crops Back to Nature lacks are sold back
+S.maxE=S.maxE||100;for(const k in CROPS)S.seeds[k]=S.seeds[k]||0;if(S.water>CAN[S.up.cl].cap)S.water=CAN[S.up.cl].cap;S.seeds.palm=S.seeds.palm||0;S.an=S.an||[];S.kit=S.kit||{};if(!S.q2){const u=S.up;S.st.built=(u.house||0)+(u.coop||0)+(u.barn||0);let h=0;S.q=0;while(QUESTS[S.q]&&(S.st[QUESTS[S.q].k]||0)>=QUESTS[S.q].n)h+=QUESTS[S.q++].r.heart||0;S.maxE=Math.max(S.maxE,100+20*h);S.q2=1} // v65: new quest list; keep progress without paying rewards twice
+if(!S.btn){const gone={let:[120,60],mel:[500,250],okr:[200,60]},n={};for(const k in S.F){const c=S.F[k].c;if(c&&gone[c.k]){if(!c.dead)n[c.k]=(n[c.k]||0)+1;S.F[k].c=null}}for(const k in gone){S.money+=((S.seeds[k]||0)+Math.ceil((n[k]||0)/9))*gone[k][0];delete S.seeds[k];for(const o of[S.bag,S.box,S.chest||{}]){S.money+=(o[k]||0)*gone[k][1];delete o[k]}}for(const o of[S.bag,S.box,S.chest||{}])if(o.d_okr){o.d_veg=(o.d_veg||0)+o.d_okr;delete o.d_okr}if(gone[S.tool])S.tool='hoe';S.btn=1} // v61: crops Back to Nature lacks are sold back
 S.pp=S.pp||{};S.chest=S.chest||{};S.wx=S.wx||'sun';S.fc=S.fc||'sun';S.in=S.in||null;S.q=S.q||0;if(S.dn==null)S.dn=S.season*30+S.day-1;
 const save=()=>{try{localStorage.setItem('oasis-farm-3d',JSON.stringify(S))}catch(e){}};
 
@@ -719,8 +726,8 @@ function hud(){
   $('money').textContent='$'+S.money;
   let hs='';for(let i=0;i<S.maxE/20;i++){const f=Math.max(0,Math.min(1,(S.energy-i*20)/20));hs+=`<svg viewBox="0 0 24 24"><defs><clipPath id="hc${i}"><rect x="0" y="0" width="${24*f}" height="24"/></clipPath></defs><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.4 2.6h1.8c.8-1.4 2.3-2.6 4.4-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="#00000055" stroke="#ffd48a55" stroke-width="1"/><path clip-path="url(#hc${i})" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.4 2.6h1.8c.8-1.4 2.3-2.6 4.4-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="#e2453a"/></svg>`}
   $('hearts').innerHTML=hs;$('hearts').parentElement.setAttribute('aria-label',`Energy ${Math.ceil(S.energy/20)} of ${S.maxE/20} hearts`);
-  const q=QUESTS[S.q];if(q){const v=Math.min(q.n,S.st[q.k]||0);$('quest').innerHTML=`<b>Quest ${S.q+1} of ${QUESTS.length}: ${q.t}</b>${q.d} · ${q.k=='earned'?'$'+v+' / $'+q.n:v+' / '+q.n}<div class="qbar"><i style="width:${v/q.n*100}%"></i></div>`}
-  else $('quest').innerHTML='<b>All quests done</b>Master of the Oasis';
+  const q=QUESTS[S.q],qi=b=>`<span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd48a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2"/><circle cx="5" cy="18" r="1"/></svg><em>${b}</em></span>`;if(q){const v=Math.min(q.n,S.st[q.k]||0);$('quest').innerHTML=qi(q.k=='earned'?Math.floor(v/q.n*100)+'%':v+'/'+q.n)+`<span class="qt"><b>Quest ${S.q+1} of ${QUESTS.length}: ${q.t}</b>${q.d} · ${q.k=='earned'?'$'+v+' / $'+q.n:v+' / '+q.n}<div class="qbar"><i style="width:${v/q.n*100}%"></i></div></span>`}
+  else $('quest').innerHTML=qi('✓')+'<span class="qt"><b>All quests done</b>Master of the Oasis</span>';
   const t=tl(S.tool);$('hand').innerHTML=!t?`${ico('hand')}<span>In hand: <b>Nothing</b><small>A picks crops and dates · Bag to choose a tool</small></span>`:`${ico(t.k,isSeed(t.k))}<span>In hand: <b>${t.n}</b><small>${t.k=='hoe'?`Tills ${HOE[S.up.hl].w} plot${HOE[S.up.hl].w>1?'s':''}`:t.k=='can'?'Water '+S.water+'/'+CAN[S.up.cl].cap:S.seeds[t.k]+(t.k=='palm'?' left':' bag'+(S.seeds[t.k]==1?'':'s')+' · sows 3×3')}</small></span>`;
 }
 const ART={pot:"<path d='M8 16h24v14a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z' fill='#6a7680'/><rect x='6' y='13' width='28' height='4' rx='2' fill='#8fa3ab'/><path d='M3 20h5M32 20h5' stroke='#3a3a3a' stroke-width='3'/><rect x='17' y='9' width='6' height='4' rx='2' fill='#3a3a3a'/>",
@@ -764,6 +771,10 @@ function checkQ(){
   while(QUESTS[S.q]&&(S.st[QUESTS[S.q].k]||0)>=QUESTS[S.q].n){const q=QUESTS[S.q],r=q.r;
     if(r.money)S.money+=r.money;if(r.seeds)for(const k in r.seeds)S.seeds[k]+=r.seeds[k];
     if(r.heart){S.maxE+=20*r.heart;S.energy+=20*r.heart}
+    if(r.can){if(S.up.cl<3){S.up.cl++;S.water=CAN[S.up.cl].cap;setTool()}else S.money+=3000}
+    if(r.kit){if(S.kit[r.kit])S.money+=UT[r.kit].c;else S.kit[r.kit]=1}
+    if(r.alf)S.bag.alf=(S.bag.alf||0)+r.alf;
+    if(r.an){const h=AN[r.an].home;if(used(h)<capOf(h)){S.an.push({t:r.an,f:0,r:0,d:0});drawAnimals()}else S.money+=AN[r.an].buy}
     applyUnlocks();
     S.q++;const nx=QUESTS[S.q];
     const html=`<h2>Quest complete</h2><p><b>${q.t}</b>: ${q.d}.</p><div class="reward">Reward: <b>${q.rt}</b></div>${nx?`<p>Next quest: <b>${nx.t}</b> · ${nx.d}.</p>`:'<p>You finished every quest. The oasis is yours.</p>'}<div class="btns"><button class="b1" data-x="close">Great</button></div>`;
@@ -772,7 +783,7 @@ function checkQ(){
 function questLog(){
   dialog(`<h2>Quests</h2>`+QUESTS.map((q,i)=>{const st=i<S.q?'done':i==S.q?'now':'lock',v=Math.min(q.n,S.st[q.k]||0);
     return `<div class="qrow ${st}"><span class="ck">${i<S.q?'✓':i+1}</span><span><b>${q.t}</b> · ${q.d}${i==S.q?` (${q.k=='earned'?'$'+v+' / $'+q.n:v+' / '+q.n})`:''}<small>Reward: ${q.rt}</small></span></div>`}).join('')+`<div class="btns"><button class="b2" data-x="close">Close</button></div>`)}
-$('quest').onclick=questLog;
+$('quest').onclick=()=>{const q=$('quest');q.setAttribute('aria-expanded',q.classList.toggle('open'))}; // small icon, tap to read, tap again to shrink
 function sleep(passed){
   let earn=0;for(const k in S.box)earn+=S.box[k]*price(k);
   S.money+=earn;S.box={};
@@ -782,7 +793,7 @@ function sleep(passed){
     f.w=!!(S.up.spr&&f.c&&!f.c.dead);rebuild(key)}
   for(const a of S.an){if(a.f){if(a.g)a.g--;else if(a.t=='sheep'){a.d=Math.min(4,(a.d||0)+1);if(a.d>=4)a.r=1}else{a.r=1;if(a.t=='chick'){a.ex=Math.random();a.ez=Math.random()}}}a.f=0}
   const hadInc=S.inc;let hatch=0;if(S.inc&&!--S.inc.d){S.inc=null;S.an.push({t:'chick',f:0,r:0,d:0,g:7});hatch=1}if(hadInc)buildRoom('coop');
-  let built='';if(S.bld){S.up[S.bld]=lvl(S.bld)+1;built=BLD[S.bld].n;buildRoom(S.bld);S.bld=null}
+  let built='';if(S.bld){S.up[S.bld]=lvl(S.bld)+1;built=BLD[S.bld].n;buildRoom(S.bld);S.bld=null;stat('built')}
   for(const a of S.an)if(lvl(AN[a.t].home)>=2){const src=S.bag.alf>0?S.bag:S.chest.alf>0?S.chest:null;if(src){src.alf--;a.f=1}}drawAnimals();
   for(const k in S.pp)if(S.pp[k]>0){S.pp[k]--;if(!S.pp[k])S.P[k]=3;plantPalm(k)}
   for(const k in S.P)S.P[k]=Math.max(0,S.P[k]-1);updatePalms();
@@ -861,7 +872,7 @@ $('box').onclick=e=>{
   const x=b.dataset.x;
   if(x=='seeds')shop();if(x=='tools')tools();if(x=='animals')animals();if(x=='builds')builds();
   if(b.dataset.kit){const k=b.dataset.kit,u=UT[k];if(!S.kit[k]&&S.money>=u.c){S.money-=u.c;S.kit[k]=1;save();hud();const t=$('box').scrollTop;tools();$('box').scrollTop=t;toast(`Bought a ${u.n.toLowerCase()} for your kitchen.`)}}
-  if(b.dataset.cook){const r=RECIPES[+b.dataset.cook];if(canCook(r)){for(const k in r.need)S.bag[k]-=r.need[k];S.bag[r.k]=(S.bag[r.k]||0)+1;S.min+=20;save();hud();const t=$('box').scrollTop;kitchen();$('box').scrollTop=t;toast(`You cooked ${r.n.toLowerCase()}. It's in your bag.`)}}
+  if(b.dataset.cook){const r=RECIPES[+b.dataset.cook];if(canCook(r)){for(const k in r.need)S.bag[k]-=r.need[k];S.bag[r.k]=(S.bag[r.k]||0)+1;S.min+=20;stat('cooked');save();hud();const t=$('box').scrollTop;kitchen();$('box').scrollTop=t;toast(`You cooked ${r.n.toLowerCase()}. It's in your bag.`)}}
   if(b.dataset.eat){const r=RK[b.dataset.eat];if(S.bag[r.k]>0){S.bag[r.k]--;S.energy=Math.min(S.maxE,S.energy+r.e);save();hud();const inK=$('box').querySelector('h2').textContent=='Kitchen',t=$('box').scrollTop;inK?kitchen():bag();$('box').scrollTop=t;toast(`Ate the ${r.n.toLowerCase()}. +${r.e/20} heart${r.e>20?'s':''}.`)}}
   if(b.dataset.bld){const k=b.dataset.bld,c=BLD[k].c[lvl(k)];if(c&&!S.bld&&S.money>=c){S.money-=c;S.bld=k;save();hud();builds();toast(`The builders start on your ${BLD[k].n.toLowerCase()}. Done by tomorrow morning.`)}}
   if(b.dataset.an){const k=b.dataset.an,a=AN[k];if(S.money>=a.buy&&used(a.home)<capOf(a.home)){S.money-=a.buy;S.an.push({t:k,f:0,r:0,d:0});drawAnimals();save();hud();const t=$('box').scrollTop;animals();$('box').scrollTop=t;toast(`Your new ${a.n.toLowerCase()} is waiting in the ${a.home}.`)}}
@@ -1057,7 +1068,7 @@ function act(){
     const nm2=hk=='alf'?'fodder':c.n.toLowerCase();
     if(c.re){f.c.age=c.d-c.re;toast(`Picked 1 ${nm2}. It will ${hk=='alf'?'grow':'fruit'} again in ${c.re} days${hk=='alf'?'':' if you keep watering'}.`)}
     else{f.c=null;f.t=false;toast(`Harvested 1 ${nm2}.`)}
-    play('pick');emit(2,tp(fx,fy,.35),c.fc,{s:hk=='pum'?.22:.1,vy:3.4,vx:.4,life:.65,g:8,shrink:1});rebuild(key);done();stat('harvested');if(hk=='pum')stat('pum');return}
+    play('pick');emit(2,tp(fx,fy,.35),c.fc,{s:hk=='pum'?.22:.1,vy:3.4,vx:.4,life:.65,g:8,shrink:1});rebuild(key);done();stat('harvested');return}
   if(t==5){if(S.pp[key]>0)return toast(`This palm is still young. ${S.pp[key]} more day${S.pp[key]>1?'s':''} before it gives dates.`);if(S.P[key]>0)return toast("The dates aren't ripe yet");S.bag.dates=(S.bag.dates||0)+3;S.P[key]=3;play('reach',()=>{updatePalms();emit(8,tp(fx,fy,2.3),0xa8471c,{s:.06,vy:.2,vx:.8,life:1.1})});toast('Picked 3 dates from the palm');done();return stat('dates',3)}
   if(t==2){S.water=CAN[S.up.cl].cap;play('fill',()=>emit(12,tp(fx,fy,.1),0x9adcff,{s:.045,vy:2.4,vx:1.4,life:.6}));toast('Filled the watering can from the falaj');return done()}
   if(t==8){if(!Object.values(S.bag).some(v=>v))return toast('Nothing to sell. Harvest crops or pick dates first.');done();return sellDlg(true)}
@@ -1206,7 +1217,7 @@ let inkN=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!(inkN++%60))outline(scene,1);pollPad();update(dt);render(dt);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 window.__sleep=sleep;window.__close=()=>{while(queue.length)queue.pop();closeDlg()};window._farm={act,putAway,get anim(){return anim},set running(v){running=v},get S(){return S},rebuild,updatePalms,hud,setTool,checkQ};
-if(S.day==1&&S.season==0&&S.min==360)dialog(`<h2>Welcome to Oasis Farm</h2><p>You've inherited a small farm beside the falaj, with $500, five hearts and a few seeds.</p><p>Buy seeds at Abu Salem's store (the green SEEDS sign, open 10 am to 5 pm, closed Friday and Saturday) and sell at the crate with the spinning coin. Water every day: a plant left dry for two days withers. Cucumbers and strawberries keep fruiting after each harvest.</p><p>Follow the quests in the top corner to earn hearts, better tools and more land.</p><div class="btns"><button class="b1" data-x="close">Let's begin</button></div>`);
+if(S.day==1&&S.season==0&&S.min==360)dialog(`<h2>Welcome to Oasis Farm</h2><p>You've inherited a small farm beside the falaj, with $500, five hearts and a few seeds.</p><p>Buy seeds at Abu Salem's store (the green SEEDS sign, open 10 am to 5 pm, closed Friday and Saturday) and sell at the crate with the spinning coin. Water every day: a plant left dry for two days withers. Cucumbers and strawberries keep fruiting after each harvest.</p><p>Follow the quests in the top corner to earn hearts, money and free upgrades.</p><div class="btns"><button class="b1" data-x="close">Let's begin</button></div>`);
 }
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body>
