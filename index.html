@@ -322,7 +322,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('load').textContent='Could not load the 3D engine. Check your connection and reload.';throw new Error('no three')}
-const VERSION='65';
+const VERSION='66';
 const MW=40,MH=24,FY=22;
 const SEASONS=['Spring','Summer','Autumn','Winter'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
@@ -975,17 +975,18 @@ function drawAnimals(){const prev=new Map(AV.map(v=>[v.a,v]));if(animG)scene.rem
 const EYEW=new THREE.MeshBasicMaterial({color:0xffffff});
 function model(a,G,H){const sm=c=>mat(c,{flatShading:false,roughness:.8});
  const b=(w,h,d,rr,c,x,y,z,p=G)=>mesh(rbox(w,h,d,rr),typeof c=='object'?c:sm(c),x,y,z,p);
+ const leg=(x,y,z,sg)=>{const L=new THREE.Group();L.position.set(x,y,z);L.userData.sg=sg;G.add(L);(G.userData.legs=G.userData.legs||[]).push(L);return L}; // hip pivot; sg = swing side
  const eyes=(x,y,z,s=1)=>{for(const sx of[-1,1]){const e=mesh(SPH,sm(0x15100c),sx*x,y,z,H);e.scale.set(.028*s,.036*s,.014*s);const w=mesh(SPH,EYEW,sx*x+.009*s,y+.012*s,z+.012*s,H);w.scale.setScalar(.009*s);G.userData.eyes=(G.userData.eyes||[]).concat(e,w)}};
- if(a.t=='chick'&&a.g){const Y=0xf6d34a,O=0xf0a020;G.scale.setScalar(1.3);b(.2,.17,.22,.08,Y,0,.12,0);for(const sx of[-1,1]){b(.03,.08,.1,.02,0xe8c03a,sx*.105,.13,-.01);b(.02,.06,.02,.008,O,sx*.04,.03,0)}
+ if(a.t=='chick'&&a.g){const Y=0xf6d34a,O=0xf0a020;G.scale.setScalar(1.3);b(.2,.17,.22,.08,Y,0,.12,0);for(const sx of[-1,1]){b(.03,.08,.1,.02,0xe8c03a,sx*.105,.13,-.01);b(.02,.06,.02,.008,O,0,-.03,0,leg(sx*.04,.06,0,sx))}
   H.position.set(0,.25,.06);b(.15,.14,.14,.06,Y,0,0,0,H);b(.05,.035,.05,.015,O,0,-.01,.08,H);b(.03,.05,.03,.012,0xe8c03a,0,.085,0,H);eyes(.04,.02,.07,.65)}
  else if(a.t=='chick'){const W=0xfbf7ee,O=0xf0a020,R=0xe0302a;G.scale.setScalar(1.25);
   b(.3,.26,.36,.1,W,0,.27,-.02);b(.2,.16,.06,.06,0xf0ebe0,0,.36,-.22).rotation.x=-.6; // body, tail
-  for(const sx of[-1,1]){b(.05,.16,.22,.04,0xefe8d8,sx*.16,.28,-.02);b(.025,.12,.025,.01,O,sx*.06,.07,0);b(.07,.015,.08,.007,O,sx*.06,.007,.02)} // wings, legs, feet
+  for(const sx of[-1,1]){b(.05,.16,.22,.04,0xefe8d8,sx*.16,.28,-.02);const L=leg(sx*.06,.13,0,sx);b(.025,.12,.025,.01,O,0,-.06,0,L);b(.07,.015,.08,.007,O,0,-.123,.02,L)} // wings, legs, feet
   H.position.set(0,.42,.12);b(.2,.2,.2,.08,W,0,.04,.02,H);eyes(.055,.07,.12);
   b(.07,.05,.08,.02,O,0,.03,.15,H);b(.04,.06,.03,.015,R,0,-.03,.13,H);for(let k=0;k<3;k++)b(.035,.06+(k==1?.02:0),.04,.015,R,0,.16+(k==1?.01:0),-.03+k*.05,H)}
  else if(a.t=='cow'){const W=0xf6f2ea,K=0x2a2422,PK=0xf0b0a0;
   b(.5,.42,.82,.14,W,0,.62,0);b(.02,.2,.28,.01,K,.243,.68,.08);b(.02,.18,.22,.01,K,-.243,.6,-.2);b(.3,.02,.26,.01,K,.05,.835,-.12); // body + patches
-  for(const sx of[-1,1])for(const sz of[-.28,.28]){b(.13,.38,.13,.05,W,sx*.15,.21,sz);b(.135,.07,.135,.03,K,sx*.15,.035,sz)}
+  for(const sx of[-1,1])for(const sz of[-.28,.28]){const L=leg(sx*.15,.4,sz,sx*Math.sign(sz));b(.13,.38,.13,.05,W,0,-.19,0,L);b(.135,.07,.135,.03,K,0,-.365,0,L)}
   b(.16,.08,.14,.05,PK,0,.38,-.14);const tl=new THREE.Group();tl.position.set(0,.74,-.41);G.add(tl);G.userData.tail=tl;const t=b(.03,.38,.03,.012,W,0,-.19,-.02,tl);t.rotation.x=.2;b(.06,.09,.06,.025,K,0,-.37,-.06,tl);
   H.position.set(0,.78,.38);b(.32,.32,.3,.1,W,0,.03,.12,H);b(.3,.16,.12,.06,PK,0,-.06,.28,H);for(const sx of[-1,1]){b(.03,.04,.02,.01,0x8a4a40,sx*.06,-.04,.345,H);(G.userData.ears=G.userData.ears||[]).push(b(.12,.06,.04,.02,W,sx*.21,.08,.08,H));const hn=b(.04,.12,.04,.018,0xeadfc0,sx*.11,.22,.06,H);hn.rotation.z=-sx*.35}
   b(.1,.06,.1,.03,K,.07,.16,.18,H);eyes(.075,.08,.27)}
@@ -993,7 +994,7 @@ function model(a,G,H){const sm=c=>mat(c,{flatShading:false,roughness:.8});
   const wool=new THREE.Group();wool.position.y=.5;wool.scale.setScalar(f);G.add(wool);b(.48,.4,.62,.18,W,0,0,0,wool);
   for(let k=0;k<10;k++){const an=k/10*6.28;b(.16,.16,.16,.07,W,Math.cos(an)*.24,.08+Math.sin(an*3)*.04,Math.sin(an)*.3,wool).rotation.set(an,an*2,0)}
   b(.2,.12,.2,.07,W,0,.22,.05,wool);
-  for(const sx of[-1,1])for(const sz of[-.18,.18])b(.07,.3,.07,.03,K,sx*.13,.15,sz);
+  for(const sx of[-1,1])for(const sz of[-.18,.18])b(.07,.3,.07,.03,K,0,-.15,0,leg(sx*.13,.3,sz,sx*Math.sign(sz)));
   H.position.set(0,.6,.3);b(.2,.24,.22,.08,K,0,-.02,.08,H);b(.18,.08,.12,.05,W,0,.12,.04,H);for(const sx of[-1,1]){const e=b(.12,.05,.05,.02,K,sx*.14,.03,.04,H);e.rotation.z=-sx*.3;(G.userData.ears=G.userData.ears||[]).push(e)}
   eyes(.05,.02,.19,.9)}}
 const turn=(G,ta,k)=>{G.rotation.y+=((((ta-G.rotation.y)%6.2832)+9.4248)%6.2832-3.1416)*k};
@@ -1002,8 +1003,8 @@ function stepAnimals(dt,now){for(const v of AV){const G=v.G,a=v.a;if(S.in!=v.r)c
   if(v.eat>0){v.eat-=dt;v.H.rotation.x=.6+Math.sin(now*9)*.2;if(v.eat<=0){v.ate=1;v.wait=1+Math.random()*2}continue}
   const hungry=a.f&&!v.ate;if(hungry){v.tx=v.trx;v.tz=v.trz}
   const dx=v.tx-G.position.x,dz=v.tz-G.position.z,d=Math.hypot(dx,dz);
-  if(d>.05){const st=Math.min(v.sp*(hungry?1.6:1)*dt,d);G.position.x+=dx/d*st;G.position.z+=dz/d*st;turn(G,Math.atan2(dx,dz),Math.min(1,dt*6));G.position.y=Math.abs(Math.sin(now*14))*.025;v.H.rotation.x*=.9}
-  else{G.position.y=0;if(hungry){turn(G,Math.PI,1);v.eat=4+Math.random()*2}
+  if(d>.05){const st=Math.min(v.sp*(hungry?1.6:1)*dt,d);G.position.x+=dx/d*st;G.position.z+=dz/d*st;turn(G,Math.atan2(dx,dz),Math.min(1,dt*6));G.position.y=Math.abs(Math.sin(now*14))*.025;v.H.rotation.x*=.9;for(const L of U.legs)L.rotation.x=Math.sin(now*14)*.5*L.userData.sg}
+  else{G.position.y=0;for(const L of U.legs)L.rotation.x*=.8;if(hungry){turn(G,Math.PI,1);v.eat=4+Math.random()*2}
     else{v.H.rotation.x=a.t=='chick'?Math.max(0,Math.sin(now*2.5+v.ph))*.7:Math.max(0,Math.sin(now*.7+v.ph))*.35;
       if((v.wait-=dt)<=0){v.tx=v.minx+Math.random()*(v.maxx-v.minx);v.tz=v.minz+Math.random()*(v.maxz-v.minz);v.wait=2+Math.random()*4}}}}}
 function nearAnimal(){const px=S.p.x+Math.sin(S.p.a)*.75,pz=S.p.y+Math.cos(S.p.a)*.75;let best=null,bd=.75;
