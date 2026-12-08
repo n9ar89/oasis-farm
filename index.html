@@ -308,7 +308,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     </div>
   </div>
 </div>
-<p class="help">Arrows or WASD to walk, hold Shift to run · Space or E to use (A) · X to put away (B) · 1–5 or B for the bag, Q for quests. Till the field with the hoe, plant seeds and water them every day from the falaj. Put crops and dates in the shipping crate and you're paid next morning. Buy seeds at Abu Salem's store, and sleep in the house to start a new day.</p>
+<p class="help">Arrows or WASD to walk, hold Shift to run · Space or E to use (A) · X to put away (B) · 1–5 or B for the bag, Q for quests. Till the field with the hoe, plant seeds and water them every day from the falaj. Put crops and dates in the shipping crate and you're paid next morning. Buy seeds, animals and upgrades at the market through the top gate, and sleep in the house to start a new day.</p>
 <div class="foot"><button id="newg">New game</button></div>
 <script>document.getElementById('load').textContent='Starting the farm…';addEventListener('error',e=>{const l=document.getElementById('load');if(l&&l.isConnected&&!window._farm)l.textContent='The farm could not start: '+(e.message||'unknown error')})</script>
 <script>/**
@@ -322,8 +322,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('load').textContent='Could not load the 3D engine. Check your connection and reload.';throw new Error('no three')}
-const VERSION='68';
-const MW=40,MH=24,FY=22;
+const VERSION='69';
+const MW=40,MH=24,FY=22,TH=8; // TH: market rows north of the farm wall
 const SEASONS=['Spring','Summer','Autumn','Winter'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
 const CROPS={
@@ -364,10 +364,10 @@ const QUESTS=[
  {t:'Sweet dates',d:'Pick 30 dates from your own palms (buy saplings from Abu Salem)',k:'dates',n:30,r:{money:1500},rt:'$1,500'},
  {t:'Making a living',d:'Earn $15,000 from sales',k:'earned',n:15000,r:{heart:1,money:2000},rt:'+1 heart and $2,000'},
  {t:'A busy field',d:'Harvest 150 crops in total',k:'harvested',n:150,r:{can:1},rt:'A free watering can upgrade ($3,000 if yours is already gold)'},
- {t:'First hen',d:"Collect 20 eggs, milk or wool (buy animals at Abu Salem's)",k:'animal',n:20,r:{kit:'pot',alf:20},rt:'A free cooking pot ($2,000 if you have one) and 20 fodder'},
+ {t:'First hen',d:"Collect 20 eggs, milk or wool (buy them at the market)",k:'animal',n:20,r:{kit:'pot',alf:20},rt:'A free cooking pot ($2,000 if you have one) and 20 fodder'},
  {t:'Home cooking',d:'Cook 10 dishes (enlarge your house to get a kitchen)',k:'cooked',n:10,r:{heart:1},rt:'+1 heart'},
  {t:'Ranch life',d:'Collect 100 eggs, milk or wool in total',k:'animal',n:100,r:{an:'cow'},rt:'A free cow ($6,000 if the barn is full)'},
- {t:'Bigger buildings',d:"Enlarge your house, coop or barn 2 times (Abu Salem's builders)",k:'built',n:2,r:{money:5000},rt:'$5,000'},
+ {t:'Bigger buildings',d:"Enlarge your house, coop or barn 2 times (Bu Nasser at the market)",k:'built',n:2,r:{money:5000},rt:'$5,000'},
  {t:'Growing farm',d:'Earn $60,000 from sales',k:'earned',n:60000,r:{heart:1,money:5000},rt:'+1 heart and $5,000'},
  {t:'Chef of the oasis',d:'Cook 40 dishes in total',k:'cooked',n:40,r:{money:5000},rt:'$5,000'},
  {t:'Master of the oasis',d:'Harvest 1,000 crops in total',k:'harvested',n:1000,r:{heart:1,money:10000},rt:'+1 heart and $10,000'}];
@@ -382,10 +382,10 @@ const rnd=s=>{s=Math.sin(s*12.9898)*43758.5453;return s-Math.floor(s)};
 // map: 0 sand,1 field,2 falaj,3 wall,4 house,5 palm,6 path,8 crate,9 store
 const M=[];
 for(let y=0;y<MH;y++){M.push([]);for(let x=0;x<MW;x++){
-  let t=0;if(x==0||y==0||x==MW-1||y==MH-1)t=3;
+  let t=0;if((x==0||y==0||x==MW-1||y==MH-1)&&!(y==0&&x>=23&&x<=25))t=3;
   else if(y==FY)t=2;
   else if(x>=2&&x<=5&&y>=1&&y<=3)t=4;
-  else if(x>=23&&x<=25&&y>=1&&y<=3)t=9;
+  else if(x>=23&&x<=25&&y<=3)t=6;
   else if(x>=7&&x<=26&&y>=5&&y<=20)t=1;
   else if(x>=32&&x<=34&&y>=6&&y<=8)t=18;
   else if(x>=32&&x<=36&&y>=12&&y<=15)t=19;
@@ -393,6 +393,11 @@ for(let y=0;y<MH;y++){M.push([]);for(let x=0;x<MW;x++){
   M[y].push(t)}}
 M[3][18]=8;
 [[37,12],[38,12],[37,13],[38,13]].forEach(([x,y])=>M[y][x]=26);
+// market: T[y+TH] for y=-TH..-1; shops on the back row (tiles 30+i), street at y=-4, shop boards 29
+const SHOPS=[{r:'poultry',x:11,c:0x3a8a9a,n:'Umm Ali',t:'Chickens'},{r:'ranch',x:17,c:0x5a8a3a,n:'Abu Fahad',t:'Cows & sheep'},{r:'store',x:31,c:0xc29a58,n:'Abu Salem',t:'Seeds'},{r:'build',x:37,c:0x3a5a9a,n:'Bu Nasser',t:'Builder'}],T=[];
+for(let y=-TH;y<0;y++){const row=[];for(let x=0;x<MW;x++)row.push(x==0||x==MW-1||y==-TH?3:y==-4&&x>3&&x<MW-3||y>-4&&x>=23&&x<=25?6:0);T.push(row)}
+SHOPS.forEach((h,i)=>{for(let x=h.x-1;x<=h.x+1;x++)for(let y=-7;y<=-5;y++)T[y+TH][x]=30+i;T[TH-5][h.x-2]=29});
+T[TH-1][2]=T[TH-1][38]=26;
 
 // ---------- state ----------
 let S;
@@ -436,7 +441,7 @@ const grain=(g,w,h,n,cols,sz=[1,3])=>{for(let i=0;i<n;i++){g.fillStyle=cols[i%co
 const sandDraw=(g,w,h)=>{g.fillStyle='#f4ead8';g.fillRect(0,0,w,h);g.strokeStyle='#d6be98';g.lineWidth=2;g.globalAlpha=.35;
   for(let i=0;i<12;i++){g.beginPath();const y=i*w/12+Math.random()*6;for(let x=0;x<=w;x+=8){const yy=y+Math.sin(x/w*Math.PI*4+i)*5;x?g.lineTo(x,yy):g.moveTo(x,yy)}g.stroke()}
   g.globalAlpha=1;grain(g,w,h,5000,['#fffaf0','#d8c09a','#c9ad84','#efe0c4'])};
-const sandTex=ctex(256,256,sandDraw,MW/3,MH/3),duneTex=ctex(256,256,sandDraw,36,36);
+const sandTex=ctex(256,256,sandDraw,MW/3,(MH+TH)/3),duneTex=ctex(256,256,sandDraw,36,36);
 const soilTex=ctex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);grain(g,w,h,1800,['#7a6a5a','#c8b8a8','#ffffff','#5a4a3a'],[1,4])});
 const soilM=(c,r=1)=>toonM({color:c,map:soilTex,roughness:r,metalness:0});
 const SOIL={dry:soilM(0x8a5d36),wet:soilM(0x4f321d,.75),rdry:soilM(0x9a6a40),rwet:soilM(0x5e3c22,.75)};
@@ -453,19 +458,19 @@ const LEAF=[0x4f8a2e,0x3f7a26,0x5f9a35];
 // ground inside the wall
 const SNOWM=[];let snowOn=false;
 const snowGround=on=>{if(on==snowOn)return;snowOn=on;for(const[m,c]of SNOWM){if(!m.userData.c0)m.userData.c0=m.color.clone();on?m.color.setRGB(...c):m.color.copy(m.userData.c0)}};
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(MW,MH,MW*2,MH*2),new THREE.MeshLambertMaterial({vertexColors:true,map:sandTex}));
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(MW,MH+TH,MW*2,(MH+TH)*2),new THREE.MeshLambertMaterial({vertexColors:true,map:sandTex}));
 {const g=ground.geometry,p=g.attributes.position,col=[];for(let i=0;i<p.count;i++){const v=.9+rnd(i*1.7)*.12;col.push(.89*v,.76*v,.55*v)}g.setAttribute('color',new THREE.Float32BufferAttribute(col,3))}
-ground.rotation.x=-Math.PI/2;ground.position.set(MW/2-.5,0,MH/2-.5);ground.receiveShadow=true;scene.add(ground);SNOWM.push([ground.material,[1.1,1.38,2.3]],[bedMat,[1.2,1.4,1.8]],[pathMat,[1.08,1.25,1.75]]);
+ground.rotation.x=-Math.PI/2;ground.position.set(MW/2-.5,0,(MH-TH)/2-.5);ground.receiveShadow=true;scene.add(ground);SNOWM.push([ground.material,[1.1,1.38,2.3]],[bedMat,[1.2,1.4,1.8]],[pathMat,[1.08,1.25,1.75]]);
 // dunes beyond the wall
 {const g=new THREE.PlaneGeometry(160,160,80,80),p=g.attributes.position,col=[];
- for(let i=0;i<p.count;i++){const x=p.getX(i)+MW/2,z=-p.getY(i)+MH/2;const dx=Math.max(0,Math.abs(x-MW/2)-MW/2-1),dz=Math.max(0,Math.abs(z-MH/2)-MH/2-1),d=Math.hypot(dx,dz);
+ for(let i=0;i<p.count;i++){const x=p.getX(i)+MW/2,z=-p.getY(i)+MH/2;const dx=Math.max(0,Math.abs(x-MW/2)-MW/2-1),dz=Math.max(0,z-MH-1,-TH-1-z),d=Math.hypot(dx,dz);
   const h=Math.min(1,d/6)*(Math.sin(x*.18)*Math.cos(z*.13)*2.2+Math.sin(x*.07+z*.05)*3+2.5);p.setZ(i,h-.05);const v=.86+h*.03;col.push(.9*v,.74*v,.5*v)}
  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
  const m=new THREE.Mesh(g,toonM({vertexColors:true,map:duneTex,flatShading:true,roughness:1,metalness:0}));m.rotation.x=-Math.PI/2;m.position.set(MW/2-.5,-.01,MH/2-.5);m.receiveShadow=true;scene.add(m);SNOWM.push([m.material,[1.12,1.42,2.4]])}
 
 // tiles
-for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
-  const t=M[y][x];
+for(let y=-TH;y<MH;y++)for(let x=0;x<MW;x++){
+  const t=y<0?T[y+TH][x]:M[y][x];
   if(t==6){const m=box(.98,.02,.98,pathMat,x,.01,y);m.castShadow=false}
   if(t==3){const h=1.15+rnd(x*31+y)*.15;const g=jitter(new THREE.BoxGeometry(1.002,h,1.002,2,2,2),.04,x*9+y);const w=mesh(g,wallMat,x,h/2,y);
     let cap=null;if((x+y)%2==0)cap=box(.35,.22,.35,0xd3a06a,x,h+.11,y);}
@@ -540,28 +545,28 @@ const winMat=new THREE.MeshBasicMaterial({color:0x2a180b});__wins.forEach(w=>w.m
 const lamp=new THREE.PointLight(0xffb060,0,6,2);lamp.position.set(4.4,1.5,4);scene.add(lamp);
 
 // floating marker above the store
-let seedMark;{seedMark=new THREE.Group();seedMark.position.set(24,3.5,2);scene.add(seedMark);
- const c=document.createElement('canvas');c.width=320;c.height=120;const g=c.getContext('2d');g.fillStyle='#3d6b2a';g.beginPath();g.roundRect(4,4,312,112,24);g.fill();g.strokeStyle='#e9f5c8';g.lineWidth=6;g.stroke();g.fillStyle='#fff';g.font='800 50px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('SEEDS',160,48);g.font='600 26px Rubik, sans-serif';g.fillText('Abu Salem',160,92);
- const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));sg.rotation.x=-.75;seedMark.add(sg)}
-// store with barasti roof
-{const G=new THREE.Group();scene.add(G);G.position.set(24,0,2);
- const sm=c=>mat(c,{flatShading:false,roughness:.85}),rb=(w,h,d,r,c,x,y,z,p=G)=>mesh(rbox(w,h,d,r),typeof c=='object'?c:sm(c),x,y,z,p);
+let gateMark;{gateMark=new THREE.Group();gateMark.position.set(24,2.9,1.2);scene.add(gateMark);
+ const c=document.createElement('canvas');c.width=320;c.height=120;const g=c.getContext('2d');g.fillStyle='#8a4a1a';g.beginPath();g.roundRect(4,4,312,112,24);g.fill();g.strokeStyle='#e9f5c8';g.lineWidth=6;g.stroke();g.fillStyle='#fff';g.font='800 50px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('MARKET',160,48);g.font='600 26px Rubik, sans-serif';g.fillText('Sun–Thu · 10am–5pm',160,92);
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));sg.rotation.x=-.75;gateMark.add(sg)}
+{const G=new THREE.Group();scene.add(G);for(const x of[22.25,25.75]){box(.42,2.5,.42,wallMat,x,1.25,0,G);box(.52,.14,.52,0xd3a06a,x,2.55,0,G)}box(3.9,.26,.3,0x6a4220,24,2.3,0,G);box(3.7,.08,.36,0xd3a06a,24,2.47,0,G)}
+// market stalls with barasti roofs (Abu Salem's old store), one colour each, with a board in front: name, hours, days off
+for(const[k,h]of SHOPS.entries()){const G=new THREE.Group();scene.add(G);G.position.set(h.x,0,-6);
+ const sm=c=>mat(c,{flatShading:false,roughness:.85}),rb=(w,hh,d,r,c,x,y,z,p=G)=>mesh(rbox(w,hh,d,r),typeof c=='object'?c:sm(c),x,y,z,p),sh=f=>new THREE.Color(h.c).multiplyScalar(f).getHex();
  for(const[x,z]of[[-1.3,-1.3],[1.3,-1.3],[-1.3,1.3],[1.3,1.3]]){rb(.16,2.1,.16,.05,0x6a4220,x,1.05,z);rb(.26,.14,.26,.05,0x4a2c14,x,.07,z)}
  const roof=new THREE.Group();G.add(roof);roof.position.y=2.12;roof.rotation.x=.08;
- rb(3.1,.16,3.1,.06,0xc29a58,0,0,0,roof);for(let i=0;i<30;i++)rb(.08,.06,3.1,.025,[0xd9b775,0xb48a48,0xc9a35e][i%3],-1.45+i*.1,.1,0,roof);
+ rb(3.1,.16,3.1,.06,h.c,0,0,0,roof);for(let i=0;i<30;i++)rb(.08,.06,3.1,.025,[sh(1.12),sh(.93),sh(1.04)][i%3],-1.45+i*.1,.1,0,roof);
  rb(3.15,.07,.09,.03,0x6e4a22,0,.15,-.6,roof);rb(3.15,.07,.09,.03,0x6e4a22,0,.15,.6,roof);
  rb(2.6,.85,.9,.06,0x8a5a2b,0,.43,.7);rb(2.75,.09,1.02,.04,0xb88452,0,.88,.7);
  rb(2.5,.2,.03,.01,0xa8302a,0,.5,1.155);for(let i=0;i<12;i++){const d=box(.09,.09,.02,i%2?0x1e1a18:0xf0e6d0,-1.1+i*.2,.5,1.175,G);d.rotation.z=.785}
  const bask=(x,cols)=>{mesh(new THREE.CylinderGeometry(.28,.22,.18,10),0x9a7a46,x,1.0,.7,G);for(let i=0;i<10;i++)mesh(new THREE.IcosahedronGeometry(.07,0),cols[i%2],x+(rnd(x*9+i)-.5)*.36,1.12+rnd(i)*.06,.7+(rnd(x+i*3)-.5)*.36,G)};
- bask(-.85,[0xa8471c,0x7c2e10]);bask(0,[0xd8c23a,0xe6d455]);bask(.85,[0xc73a22,0xe0452b]);
- const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#4a2c14';g.fillRect(0,0,512,96);g.fillStyle='#f0d9a8';g.font='600 46px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText("ABU SALEM'S STORE",256,50);
- const tex=new THREE.CanvasTexture(c);
- {const h=document.createElement('canvas');h.width=256;h.height=160;const q=h.getContext('2d');q.fillStyle='#4a2c14';q.fillRect(0,0,256,160);q.strokeStyle='#ffd48a';q.lineWidth=5;q.strokeRect(5,5,246,150);q.fillStyle='#ffd48a';q.textAlign='center';q.textBaseline='middle';
-  q.font='800 50px Rubik, sans-serif';q.fillText('STORE',128,46);q.font='600 22px Rubik, sans-serif';q.fillText('Sun–Thu · 10am–5pm',128,100);q.fillText('Closed Fri & Sat',128,130);
-  for(const px of[-.42,.42])mesh(new THREE.CylinderGeometry(.04,.04,1.05,6),0x5a3519,-1.75+px,.52,1.75,G);
-  const hb=new THREE.Mesh(new THREE.PlaneGeometry(1,.62),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(h)}));hb.position.set(-1.75,.85,1.8);hb.rotation.x=-.35;G.add(hb);M[4][22]=M[4][23]=26} // opening hours board, tilted toward the camera
- const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.42),new THREE.MeshLambertMaterial({map:tex}));sign.position.set(0,1.85,1.36);G.add(sign);
-}
+ if(k==0){bask(-.5,[0xf4ead8,0xe6cfa6]);bask(.5,[0xf4ead8,0xe6cfa6])}
+ if(k==1){for(const x of[-.85,-.4]){rb(.3,.4,.28,.04,0xb8bfc4,x,1.13,.7);rb(.18,.08,.18,.03,0x8a9298,x,1.36,.7)}mesh(rbox(.7,.32,.42,.08),hayMat,.6,1.09,.7,G);box(.72,.33,.03,0x8a6a30,.6,1.09,.7,G)}
+ if(k==2){bask(-.85,[0xa8471c,0x7c2e10]);bask(0,[0xd8c23a,0xe6d455]);bask(.85,[0xc73a22,0xe0452b])}
+ if(k==3){for(let i=0;i<3;i++)rb(1,.07,.22,.02,[0xc9a06a,0xb88452,0xd9b07a][i],-.4,.97+i*.075,.67);for(let i=0;i<4;i++)rb(.2,.1,.12,.02,0xc08d57,.45+(i%2)*.22,.98+(i>>1)*.11,.7)}
+ const c=document.createElement('canvas');c.width=320;c.height=216;const q=c.getContext('2d');q.fillStyle='#4a2c14';q.fillRect(0,0,320,216);q.fillStyle='#'+new THREE.Color(h.c).getHexString();q.fillRect(0,0,320,58);q.strokeStyle='#ffd48a';q.lineWidth=6;q.strokeRect(5,5,310,206);q.textAlign='center';q.textBaseline='middle';
+ q.fillStyle='#fff';q.font='800 40px Rubik, sans-serif';q.fillText(h.n.toUpperCase(),160,33);q.fillStyle='#ffd48a';q.font='700 34px Rubik, sans-serif';q.fillText(h.t,160,92);q.font='600 26px Rubik, sans-serif';q.fillText('Sun–Thu · 10am–5pm',160,140);q.fillText('Closed Fri & Sat',160,178);
+ for(const px of[-.55,.55])mesh(new THREE.CylinderGeometry(.04,.04,1.25,6),0x5a3519,-2.3+px,.62,1.2,G);
+ const hb=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.88),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}));hb.position.set(-2.3,.95,1.25);hb.rotation.x=-.35;G.add(hb)} // board tilted toward the camera
 // shipping crate: bigger, with a sign and a floating coin so it's easy to find
 let coin;{const G=new THREE.Group();scene.add(G);G.position.set(18,0,3);G.scale.setScalar(1.35);
  box(.8,.6,.7,0x9c6a3a,0,.3,0,G);box(.86,.08,.76,0xb98552,0,.62,0,G);
@@ -595,7 +600,8 @@ function palm(x,z,seed,trackKey){
   mesh(new THREE.IcosahedronGeometry(.22,0),0x6a8a35,0,0,0,crown);
   if(trackKey){const list=[];for(let k=0;k<3;k++){const a=k*2.1+seed;for(let j=0;j<16;j++){const m=mesh(new THREE.IcosahedronGeometry(.06,0),dateRipe,Math.cos(a)*.3+(rnd(seed+k*20+j)-.5)*.18,-.2-rnd(seed+k*7+j)*.45,Math.sin(a)*.3+(rnd(seed*5+j)-.5)*.18,crown);list.push(m)}}palmDates[trackKey]=list}
   return G}
-for(let i=0;i<26;i++){const a=rnd(i*5.1)*6.28,d=15+rnd(i*2.3)*14;const x=MW/2+Math.cos(a)*d*1.2,z=MH/2+Math.sin(a)*d;if(z<-1||Math.abs(x-MW/2)>MW/2+1||Math.abs(z-MH/2)>MH/2+1)palm(x,z,i+50)}
+for(let i=0;i<26;i++){const a=rnd(i*5.1)*6.28,d=15+rnd(i*2.3)*14;const x=MW/2+Math.cos(a)*d*1.2,z=MH/2+Math.sin(a)*d;if(z<-TH-2||Math.abs(x-MW/2)>MW/2+1||z>MH+1)palm(x,z,i+50)}
+palm(2,-1,77);palm(38,-1,78);
 const isDate=o=>o.material===dateRipe||o.material===dateRaw;
 const prepFade=G=>{G.userData.fade=1;G.traverse(o=>{if(o.isMesh&&!isDate(o)){o.material=o.material.clone();o.material.transparent=true}})};
 palmGroups.forEach(prepFade);
@@ -674,17 +680,17 @@ function outline(G,small){G.updateWorldMatrix(true,true);const s=new THREE.Vecto
   for(let k=0;k<p.count;k++)p.setXYZ(k,p.getX(k)+n.getX(k)*t,p.getY(k)+n.getY(k)*t,p.getZ(k)+n.getZ(k)*t);m.add(new THREE.Mesh(g,OLM))}}
 const blink=(L,now,ph)=>{if(!L)return;const c=(now+ph)%4.2<.12;for(const e of L){if(e.userData.sy==null)e.userData.sy=e.scale.y;e.scale.y=c?e.userData.sy*.12:e.userData.sy}};
 function farmer(o={}){ // v30: toy-style characters from the user's concept art
- const sm=(c,o)=>mat(c,Object.assign({flatShading:false,roughness:.8},o)),KM=toonM({map:kTex,roughness:.9});
- const SKIN=o.skin||0xe0b080,BR=o.vest||0x6e4a2c,BRD=o.vest2||0x5a3a22,BLK=0x1c1612,HR=o.hair||BLK,SND=o.sandal||BR,WH=0xf7f5ef;
+ const sm=(c,o)=>mat(c,Object.assign({flatShading:false,roughness:.8},o)),KM=o.f?sm(0x1c1612):toonM({map:kTex,roughness:.9});
+ const BLK=0x1c1612,WH=o.f?0x24201e:0xf7f5ef,SKIN=o.skin||0xe0b080,BR=o.f?WH:o.vest||0x6e4a2c,BRD=o.f?WH:o.vest2||0x5a3a22,HR=o.hair||BLK,SND=o.sandal||BR; // o.f: woman in abaya and shayla
  const G=new THREE.Group(),b=(w,h,d,rr,c,x,y,z,p=G)=>mesh(rbox(w,h,d,rr),typeof c=='object'?c:sm(c),x,y,z,p);
  // feet: sandals with toes
  const feet=[];for(const sx of[-1,1]){const F=new THREE.Group();F.position.x=sx*.1;G.add(F);feet.push(F);b(.13,.04,.24,.018,SND,0,.02,.02,F);b(.11,.05,.08,.02,SKIN,0,.06,.09,F);b(.12,.03,.05,.01,SND,0,.07,.06,F)}
  // thobe
- b(.46,.8,.32,.1,WH,0,.48,0);b(.14,.04,.12,.02,WH,0,.89,.05);for(let k=0;k<3;k++)b(.018,.018,.01,.009,0xdedad0,0,.82-k*.06,.162);
+ b(.46,.8,.32,.1,WH,0,.48,0);b(.14,.04,.12,.02,WH,0,.89,.05);if(!o.f)for(let k=0;k<3;k++)b(.018,.018,.01,.009,0xdedad0,0,.82-k*.06,.162);
  // vest: two front halves + back, with pockets and flag
- for(const sx of[-1,1]){b(.2,.5,.35,.06,BR,sx*.135,.63,0);b(.11,.1,.025,.02,BRD,sx*.13,.5,.175);b(.11,.025,.03,.01,0x4a2c18,sx*.13,.55,.178)}
- b(.09,.08,.025,.02,BRD,-.13,.74,.175);
- if(!o.old){const fl=new THREE.Mesh(new THREE.PlaneGeometry(.1,.05),toonM({map:flagTex,roughness:.8}));fl.position.set(.13,.76,.178);G.add(fl)}
+ if(!o.f)for(const sx of[-1,1]){b(.2,.5,.35,.06,BR,sx*.135,.63,0);b(.11,.1,.025,.02,BRD,sx*.13,.5,.175);b(.11,.025,.03,.01,0x4a2c18,sx*.13,.55,.178)}
+ if(!o.f)b(.09,.08,.025,.02,BRD,-.13,.74,.175);
+ if(!o.old&&!o.f){const fl=new THREE.Mesh(new THREE.PlaneGeometry(.1,.05),toonM({map:flagTex,roughness:.8}));fl.position.set(.13,.76,.178);G.add(fl)}
  // arms (pivot at the shoulder so the game can swing them)
  const arms=[];for(const sx of[-1,1]){const A=new THREE.Group();A.position.set(sx*.29,.84,0);A.rotation.z=sx*.08;G.add(A);arms.push(A);
   b(.13,.36,.14,.06,WH,0,-.15,0,A);b(.15,.16,.16,.06,BR,0,-.03,0,A);b(.12,.12,.12,.045,SKIN,0,-.38,0,A);if(sx<0)b(.135,.035,.135,.015,BLK,0,-.31,0,A)}
@@ -693,13 +699,13 @@ function farmer(o={}){ // v30: toy-style characters from the user's concept art
  for(const sx of[-1,1]){{const e=mesh(new THREE.SphereGeometry(1,16,12),sm(0x1a1210),sx*.075,.02,.163,Hd);e.scale.set(.03,.042,.015);const w=mesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshBasicMaterial({color:0xffffff}),sx*.075+.01,.035,.176,Hd);w.scale.setScalar(.011);G.userData.eyes=(G.userData.eyes||[]).concat(e,w)}
   const br=b(.085,o.old?.034:.026,.03,.012,HR,sx*.08,.095,.16,Hd);br.rotation.z=-sx*.12;b(.05,.2,.2,.02,HR,sx*.165,-.05,.03,Hd)} // eyes, brows, sideburns
  b(o.old?.065:.045,o.old?.07:.05,o.old?.05:.03,.02,0xd09a6a,0,-.025,.172,Hd);if(o.old)for(const sx of[-1,1])b(.05,.008,.01,.004,0xb07a50,sx*.075,-.025,.17,Hd); // nose
- b(.34,o.old?.2:.12,.16,.05,HR,0,o.old?-.19:-.155,.1,Hd); // beard
- b(o.old?.2:.16,o.old?.05:.04,.04,.018,HR,0,-.075,.17,Hd); // moustache
+ if(!o.f){b(.34,o.old?.2:.12,.16,.05,HR,0,o.old?-.19:-.155,.1,Hd); // beard
+ b(o.old?.2:.16,o.old?.05:.04,.04,.018,HR,0,-.075,.17,Hd)} // moustache
  mesh(new THREE.CircleGeometry(.04,16,Math.PI,Math.PI),sm(0x5a1e14),0,-.1,.181,Hd);b(.06,.015,.005,.006,0xffffff,0,-.105,.183,Hd); // smile
  // ghutra: cap, sides and back drape, front tails over the shoulders
  b(.43,.17,.39,.08,KM,0,.14,-.005,Hd);for(const sx of[-1,1]){b(.04,.4,.37,.02,KM,sx*.215,-.07,-.01,Hd);const t=b(.1,.3,.03,.015,KM,sx*.19,-.33,.19,Hd);t.rotation.z=sx*.08}
  b(.4,.56,.045,.02,KM,0,-.21,-.19,Hd).rotation.x=.1;
- for(const y of[.19,.145]){const a=mesh(new THREE.TorusGeometry(.225,.03,10,28),sm(BLK,{roughness:.6}),0,y,0,Hd);a.rotation.x=Math.PI/2;a.scale.set(1,.93,1)}
+ if(!o.f)for(const y of[.19,.145]){const a=mesh(new THREE.TorusGeometry(.225,.03,10,28),sm(BLK,{roughness:.6}),0,y,0,Hd);a.rotation.x=Math.PI/2;a.scale.set(1,.93,1)}
  return {G,arms,feet}}
 
 const ABUO={old:1,vest:0x26221f,vest2:0x1a1715,hair:0xc9c6c0,skin:0xd9a478,sandal:0x1c1612};
@@ -803,7 +809,7 @@ function sleep(passed){
   let gone=0;if(S.day==1)for(const key in S.F){const c=S.F[key].c;if(c&&!c.dead&&c.k!='alf'&&!inS(CROPS[c.k],S.season)){c.dead=true;gone++;rebuild(key)}}
   S.min=360;S.energy=passed?Math.round(S.maxE*.6):S.maxE;if(passed){S.in=null;S.p={x:3,y:4.2,a:0}}else{S.in='house';S.p={x:ROOMS.house.ox+3,y:ROOMS.house.oz+3,a:0}}snapCam=true;
   save();hud();
-  dialog(`<h2>Good morning</h2><p>${passed?'You collapsed outside from exhaustion and woke up stiff. ':''}${wd()}, ${SEASONS[S.season]} day ${S.day}. ${WX[S.wx].today}${hatch?' A chick hatched in the incubator!':''}${S.dn%7>=5?" It's the weekend: Abu Salem's store is closed today.":''}</p><div class="row"><span>Yesterday's sales</span><b>$${earn}</b></div><div class="row"><span>Money now</span><b>$${S.money}</b></div>${S.day==1?`<p style="margin-top:10px"><b>${SEASONS[S.season]} is here.</b> ${S.season==3?'Nothing grows in winter: the field rests until spring.':`New seeds at Abu Salem's: ${Object.values(CROPS).filter(c=>inS(c,S.season)).map(c=>c.n).join(', ')}.`}${gone?` ${gone} plant${gone>1?'s':''} from last season died off.`:''}</p>`:''}${built?`<p style="margin-top:10px">The builders finished: your ${built.toLowerCase()} is bigger now.</p>`:''}${S.an.some(a=>a.r)?'<p style="margin-top:10px">Your animals have eggs, milk or wool ready in the coop and barn.</p>':''}${died?`<p style="margin-top:10px">${died} plant${died>1?'s':''} withered after two days without water. Clear ${died>1?'them':'it'} with any tool.</p>`:''}<div class="btns"><button class="b1" data-x="close">Get to work</button></div>`);
+  dialog(`<h2>Good morning</h2><p>${passed?'You collapsed outside from exhaustion and woke up stiff. ':''}${wd()}, ${SEASONS[S.season]} day ${S.day}. ${WX[S.wx].today}${hatch?' A chick hatched in the incubator!':''}${S.dn%7>=5?" It's the weekend: the market is closed today.":''}</p><div class="row"><span>Yesterday's sales</span><b>$${earn}</b></div><div class="row"><span>Money now</span><b>$${S.money}</b></div>${S.day==1?`<p style="margin-top:10px"><b>${SEASONS[S.season]} is here.</b> ${S.season==3?'Nothing grows in winter: the field rests until spring.':`New seeds at Abu Salem's: ${Object.values(CROPS).filter(c=>inS(c,S.season)).map(c=>c.n).join(', ')}.`}${gone?` ${gone} plant${gone>1?'s':''} from last season died off.`:''}</p>`:''}${built?`<p style="margin-top:10px">The builders finished: your ${built.toLowerCase()} is bigger now.</p>`:''}${S.an.some(a=>a.r)?'<p style="margin-top:10px">Your animals have eggs, milk or wool ready in the coop and barn.</p>':''}${died?`<p style="margin-top:10px">${died} plant${died>1?'s':''} withered after two days without water. Clear ${died>1?'them':'it'} with any tool.</p>`:''}<div class="btns"><button class="b1" data-x="close">Get to work</button></div>`);
   if(earn)stat('earned',earn);
 }
 function shop(){
@@ -870,13 +876,13 @@ $('box').onclick=e=>{
   if(b.dataset.buy){const k=b.dataset.buy,c=CROPS[k]||PALM,n=+b.dataset.n||1;if(S.money>=c.buy*n){S.money-=c.buy*n;S.seeds[k]+=n;save();hud();setTool();const t=$('box').scrollTop;shop();$('box').scrollTop=t;toast(`Bought ${n} ${k=='palm'?'palm sapling':c.n.toLowerCase()+' seed bag'}${n>1?'s':''}. You have ${S.seeds[k]} now.`)}}
   if(b.dataset.sd){const k=b.dataset.sd,v=b.dataset.v;sel[k]=v=='all'?S.bag[k]:Math.max(0,Math.min(S.bag[k],sel[k]+(+v)));sellDlg()}
   const x=b.dataset.x;
-  if(x=='seeds')shop();if(x=='tools')tools();if(x=='animals')animals();if(x=='builds')builds();
+  if(x=='seeds')shop();if(x=='tools')tools();if(x=='coop'||x=='barn')animals(x);if(x=='builds')builds();
   if(b.dataset.kit){const k=b.dataset.kit,u=UT[k];if(!S.kit[k]&&S.money>=u.c){S.money-=u.c;S.kit[k]=1;save();hud();const t=$('box').scrollTop;tools();$('box').scrollTop=t;toast(`Bought a ${u.n.toLowerCase()} for your kitchen.`)}}
   if(b.dataset.cook){const r=RECIPES[+b.dataset.cook];if(canCook(r)){for(const k in r.need)S.bag[k]-=r.need[k];S.bag[r.k]=(S.bag[r.k]||0)+1;S.min+=20;stat('cooked');save();hud();const t=$('box').scrollTop;kitchen();$('box').scrollTop=t;toast(`You cooked ${r.n.toLowerCase()}. It's in your bag.`)}}
   if(b.dataset.eat){const r=RK[b.dataset.eat];if(S.bag[r.k]>0){S.bag[r.k]--;S.energy=Math.min(S.maxE,S.energy+r.e);save();hud();const inK=$('box').querySelector('h2').textContent=='Kitchen',t=$('box').scrollTop;inK?kitchen():bag();$('box').scrollTop=t;toast(`Ate the ${r.n.toLowerCase()}. +${r.e/20} heart${r.e>20?'s':''}.`)}}
   if(b.dataset.bld){const k=b.dataset.bld,c=BLD[k].c[lvl(k)];if(c&&!S.bld&&S.money>=c){S.money-=c;S.bld=k;save();hud();builds();toast(`The builders start on your ${BLD[k].n.toLowerCase()}. Done by tomorrow morning.`)}}
-  if(b.dataset.an){const k=b.dataset.an,a=AN[k];if(S.money>=a.buy&&used(a.home)<capOf(a.home)){S.money-=a.buy;S.an.push({t:k,f:0,r:0,d:0});drawAnimals();save();hud();const t=$('box').scrollTop;animals();$('box').scrollTop=t;toast(`Your new ${a.n.toLowerCase()} is waiting in the ${a.home}.`)}}
-  if(b.dataset.fod){const n=+b.dataset.fod;if(S.money>=FOD*n){S.money-=FOD*n;S.bag.alf=(S.bag.alf||0)+n;save();hud();const t=$('box').scrollTop;animals();$('box').scrollTop=t;toast(`Bought ${n} fodder. You have ${S.bag.alf} now.`)}}
+  if(b.dataset.an){const k=b.dataset.an,a=AN[k];if(S.money>=a.buy&&used(a.home)<capOf(a.home)){S.money-=a.buy;S.an.push({t:k,f:0,r:0,d:0});drawAnimals();save();hud();const t=$('box').scrollTop;animals(a.home);$('box').scrollTop=t;toast(`Your new ${a.n.toLowerCase()} is waiting in the ${a.home}.`)}}
+  if(b.dataset.fod){const n=+b.dataset.fod;if(S.money>=FOD*n){S.money-=FOD*n;S.bag.alf=(S.bag.alf||0)+n;save();hud();const t=$('box').scrollTop;animals('barn');$('box').scrollTop=t;toast(`Bought ${n} fodder. You have ${S.bag.alf} now.`)}}
   if(b.dataset.upg){const k=b.dataset.upg;let ok;
     if(k=='spr'){if(!S.up.spr&&S.money>=SPR){S.money-=SPR;S.up.spr=true;applyUnlocks();for(const q in S.F){const f=S.F[q];if(f.c){f.w=true;rebuild(q)}}ok='sprinklers'}}
     else{const T=k=='hoe'?HOE:CAN,l=k=='hoe'?'hl':'cl',nx=T[S.up[l]+1];if(nx&&S.money>=nx.c){S.money-=nx.c;S.up[l]++;if(k=='can')S.water=nx.cap;ok=nx.n.toLowerCase()}}
@@ -907,21 +913,26 @@ function play(k,hit,tiles){anim={k,t:0,d:AD[k][0],hp:AD[k][1],hit,tiles}}
 function putAway(){if(paused)return;if(!tl(S.tool))return toast('Your hands are already empty');const n=tl(S.tool).n;S.tool=null;setTool();hud();save();toast(n+' put back in the bag')}
 const WX={sun:{n:'Sunny',today:'',tv:'Clear skies and sun all day.'},rain:{n:'Rain',today:'It rained in the night: every planted plot is watered.',tv:'Rain! Every planted plot gets watered for you.'},
   snow:{n:'Snow',today:'Snow fell in the night. The farm is white!',tv:'Snow! A cold, white winter day.'},
-  sand:{n:'Sandstorm',today:"A sandstorm is blowing. Abu Salem's store is closed today.",tv:"A sandstorm. Abu Salem closes the store for the day, and it's hard to see outside."}};
+  sand:{n:'Sandstorm',today:"A sandstorm is blowing. The market is closed today.",tv:"A sandstorm. The market closes for the day, and it's hard to see outside."}};
 const lvl=k=>S.up[k]||0,capOf=r=>lvl(r)>=1?10:5;
 const ROOMS={house:{ox:100,oz:100,exit:{x:3,y:4.4,a:0},lv:[['33333333333333','3bb00t00000c03','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],['33333333333333333','3bb00t0000c0vov03','30000000000000003','30000000000ii0003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','33333333733333333'],['33333333333333333333','3dd0w003000t0c00vov3','3dd00003000000000003','30000003000000000003','3000000300000000ii03','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','33333333337333333333']],floor:0xd9b98a,wall:0xe0c49a},
-  store:{ox:140,oz:100,exit:{x:24,y:4.4,a:0},rows:['33333333333333','3s00000n0000r3','3s0000kkk000r3','3s0000000000r3','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],floor:0x9a7048,wall:0xd8bc90},
+  store:{ox:140,oz:100,exit:{x:31,y:-3.6,a:0},kp:{n:'Abu Salem',o:ABUO,b:[['seeds','Seeds and saplings']],say:["Ahlan, ya jaar! The tomatoes this year are as red as the sunset.","My grandfather dug this falaj with his own hands. Keep it clean and it will keep you.",
+  "Water early, before the sun climbs. The plants drink better.","A palm takes patience. Plant one today and your grandchildren will thank you.",
+  "If the TV says sandstorm, stay home and drink gahwa. I close the shop.","Rain in the desert is a gift. Your crops drink without you lifting a can."]},rows:['33333333333333','3s00000n000003','3s0000kkk00003','3s000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],floor:0x9a7048,wall:0xd8bc90},
   coop:{ox:180,oz:100,exit:{x:31.3,y:7,a:-Math.PI/2},lv:[['33333333333333','3fffff00000u03','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],['33333333333333333','3ffffffffff000u03','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','33333333733333333'],['33333333333333333333','3ffffffffff00000u003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','33333333337333333333']],floor:0xc9a35e,wall:0xd9b98a},
-  barn:{ox:220,oz:100,exit:{x:31.3,y:13.5,a:-Math.PI/2},lv:[['33333333333333','3fffff00000003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],['33333333333333333','3ffffffffff000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','33333333733333333'],['33333333333333333333','3ffffffffff000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','33333333337333333333']],floor:0xc9a35e,wall:0xc28a5a}}; // rooms 40 apart so a big room never sees the next one
+  barn:{ox:220,oz:100,exit:{x:31.3,y:13.5,a:-Math.PI/2},lv:[['33333333333333','3fffff00000003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],['33333333333333333','3ffffffffff000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','33333333733333333'],['33333333333333333333','3ffffffffff000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','33333333337333333333']],floor:0xc9a35e,wall:0xc28a5a},
+  poultry:{ox:260,oz:100,straw:1,exit:{x:11,y:-3.6,a:0},kp:{n:'Umm Ali',o:{f:1,skin:0xd9a478},b:[['coop','Chickens']],say:["Ahlan, habibi! A hen fed every day gives an egg every day.","Keep a few eggs for the incubator. Five nights and you have a chick.","My hens sing when the sun comes up. Yours will too."]},rows:['33333333333333','3000000n000003','300000kkk00003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],floor:0xc9a35e,wall:0xe8d0a0},
+  ranch:{ox:300,oz:100,straw:1,exit:{x:17,y:-3.6,a:0},kp:{n:'Abu Fahad',o:{old:1,vest:0x3f5f3a,vest2:0x2f4a2c,hair:0x5a5450,skin:0xc98f5e,sandal:0x4a2c18},b:[['barn','Cows, sheep and fodder']],say:["Marhaba! A cow fed every day gives milk every day.","Sheep take their time. Four fed days and the wool is ready.","Grow grass in your field and you never pay me for fodder. I don't mind!"]},rows:['33333333333333','3000000n000003','300000kkk00003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],floor:0xc9a35e,wall:0xb07a50},
+  build:{ox:340,oz:100,exit:{x:37,y:-3.6,a:0},kp:{n:'Bu Nasser',o:{vest:0xe07a1f,vest2:0xb85e12,skin:0xd9a478,sandal:0x4a2c18},b:[['builds','Buildings'],['tools','Tools and kitchen']],say:["Yalla! My builders work through the night. Order today, done tomorrow.","A gold hoe tills nine plots at once. Your back will thank you.","A bigger coop, a bigger barn, a bigger house. Just say the word."]},rows:['33333333333333','3000000n0000r3','300000kkk000r3','300000000000r3','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],floor:0x9a7048,wall:0xc8c0b0}}; // rooms 40 apart so a big room never sees the next one
 const door=R=>({x:R.ox+R.rows[R.rows.length-1].indexOf('7'),y:R.oz+R.rows.length-2,a:Math.PI}); // one step inside the door
 const RC={'3':3,'0':0,'7':7,b:10,c:11,t:12,k:13,s:14,r:15,n:17,f:20,o:22,v:23,i:24,w:25,d:10,u:27};
-const tileAt=(x,y)=>{if(!S.in)return M[y]?.[x];const R=ROOMS[S.in];return R.g[y-R.oz]?.[x-R.ox]};
-let snapCam=true,abu;
+const tileAt=(x,y)=>{if(!S.in)return y<0?T[y+TH]?.[x]:M[y]?.[x];const R=ROOMS[S.in];return R.g[y-R.oz]?.[x-R.ox]};
+let snapCam=true;
 function buildRoom(name){drawRoom(name);outline(ROOMS[name].G,1);if(EXT[name])grow(name)}
 function grow(k){const s=1+.1*lvl(k);EXT[k].scale.set(s,s,1)} // wider and taller, same depth so doors stay on the path; shortcut: walls pass the tiles by up to .4 at level 2, grow the tiles if players notice
 function drawRoom(name){const R=ROOMS[name];if(R.G)scene.remove(R.G);if(R.lv)R.rows=R.lv[lvl(name)];const w=R.rows[0].length,h=R.rows.length,G=R.G=new THREE.Group();scene.add(G);
   R.g=R.rows.map(r=>[...r].map(c=>RC[c]));R.cx=R.ox+(w-1)/2;R.cz=R.oz+(h-1)/2;
-  const wood=name=='coop'||name=='barn',ft=(wood?strawTex:woodTex).clone();ft.repeat.set(w/2,h/2);ft.needsUpdate=true;
+  const wood=name=='coop'||name=='barn'||R.straw,ft=(wood?strawTex:woodTex).clone();ft.repeat.set(w/2,h/2);ft.needsUpdate=true;
   mesh(new THREE.BoxGeometry(w,.1,h),toonM({color:R.floor,map:ft,roughness:1}),R.cx,-.05,R.cz,G).castShadow=false;const WM=wood?wmat(R.wall):R.wall;
   const L=new THREE.PointLight(0xffd9a0,1.1,Math.max(14,w+6),1.5);L.position.set(R.cx,3,R.cz+.5);G.add(L);
   let bed=0,shelf=0,dbl=0;const sm=c=>mat(c,{flatShading:false,roughness:.85}),rb=(w,h,d,r,c,x,y,z)=>mesh(rbox(w,h,d,r),typeof c=='object'?c:sm(c),x,y,z,G);
@@ -948,7 +959,7 @@ function drawRoom(name){const R=ROOMS[name];if(R.G)scene.remove(R.G);if(R.lv)R.r
       mesh(new THREE.CylinderGeometry(.22,.18,.06,16),sm(0xd9c27a),x,.49,z,G);if(d){const e=mesh(new THREE.SphereGeometry(1,14,10),sm(0xf2e2c4),x,.58,z,G);e.scale.set(.075,.095,.075);if(d==1)for(let k=0;k<4;k++)box(.03,.006,.006,0x5a4630,x-.03+k*.02,.6+(k%2)*.012,z+.07,G).rotation.z=k%2?.6:-.6}
       const dm=mesh(new THREE.SphereGeometry(.34,24,12,0,6.29,0,1.5),toonM({color:0xcfeaf2,transparent:true,opacity:.28,roughness:.1,depthWrite:false}),x,.46,z,G);dm.castShadow=false;
       rb(.06,.08,.06,.02,0x3a3a3a,x,.83,z);mesh(new THREE.SphereGeometry(.05,12,10),new THREE.MeshBasicMaterial({color:d?0xffb050:0x6a5a4a}),x,.78,z,G)}
-    if(c=='n'){abu=farmer(ABUO).G;abu.position.set(x,0,z);abu.scale.setScalar(1.1);G.add(abu);outline(abu)}
+    if(c=='n'){const k=R.kp.G=farmer(R.kp.o).G;k.position.set(x,0,z);k.scale.setScalar(1.1);G.add(k);outline(k)}
   }));
   const back=R.oz+.53;for(const k of[2,w-3].concat(w>16&&name!='house'?[w>>1]:[]))if(!'wsr'.includes(R.rows[1][k]))win(R.ox+k,.85,back,G);
   if(name=='house'){const rg=mesh(new THREE.BoxGeometry(2.4,.02,1.6),toonM({map:rugTex,roughness:1}),R.cx,.01,R.cz,G);rg.receiveShadow=true;
@@ -957,7 +968,7 @@ function drawRoom(name){const R=ROOMS[name];if(R.G)scene.remove(R.G);if(R.lv)R.r
     {const tx=R.cx,tz=R.cz;mesh(new THREE.CylinderGeometry(.3,.3,.03,20),sm(0xd9a43a),tx,.03,tz,G);mesh(new THREE.CylinderGeometry(.05,.09,.18,12),sm(0xd9b45a),tx-.08,.13,tz,G);mesh(new THREE.ConeGeometry(.06,.08,12),sm(0xd9b45a),tx-.08,.26,tz,G);const sp=mesh(new THREE.CylinderGeometry(.012,.02,.16,6),sm(0xd9b45a),tx+.02,.18,tz,G);sp.rotation.z=-.9;
      for(let k=0;k<3;k++)mesh(new THREE.CylinderGeometry(.03,.022,.05,10),sm(0xf4f0e6),tx+.12,.06,tz-.12+k*.12,G)}box(.42,.32,.05,0x7ab0c8,R.ox+w/2-.5,.95,back+.01,G)}
   else{for(const k of[1,w-2]){box(.1,.25,.1,0x3a2210,R.ox+k,1.05,back,G);mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshBasicMaterial({color:0xffc870}),R.ox+k,.9,back+.05,G)}
-    if(name!='coop')for(const x of[1,w-2]){const z=R.oz+h-2;for(const[dx,dy]of[[-.2,.25],[.2,.25],[0,.7]]){mesh(rbox(.42,.42,.8,.08),hayMat,R.ox+x+dx,dy,z,G);box(.44,.44,.04,0x8a6a30,R.ox+x+dx,dy,z+.2,G)}R.g[h-2][x]=26}}
+    if(name!='coop'&&name!='build')for(const x of[1,w-2]){const z=R.oz+h-2;for(const[dx,dy]of[[-.2,.25],[.2,.25],[0,.7]]){mesh(rbox(.42,.42,.8,.08),hayMat,R.ox+x+dx,dy,z,G);box(.44,.44,.04,0x8a6a30,R.ox+x+dx,dy,z+.2,G)}R.g[h-2][x]=26}}
 }
 for(const name in ROOMS)buildRoom(name);
 if(S.in)S.p=door(ROOMS[S.in]); // v67 moved the rooms: a game saved inside one starts at its door
@@ -1010,29 +1021,25 @@ function stepAnimals(dt,now){for(const v of AV){const G=v.G,a=v.a;if(S.in!=v.r)c
       if((v.wait-=dt)<=0){v.tx=v.minx+Math.random()*(v.maxx-v.minx);v.tz=v.minz+Math.random()*(v.maxz-v.minz);v.wait=2+Math.random()*4}}}}}
 function nearAnimal(){const px=S.p.x+Math.sin(S.p.a)*.75,pz=S.p.y+Math.cos(S.p.a)*.75;let best=null,bd=.75;
   for(const v of AV)if(v.r==S.in){const d=Math.hypot(v.G.position.x-px,v.G.position.z-pz);if(d<bd){bd=d;best=v}}return best}
-function animals(){const cnt=used;
-  dialog(`<h2>Animals</h2><p>Animals live in the coop and barn. Fill their trough with fodder every day and they give eggs, milk or wool. You have <b>$${S.money}</b>.</p>`+Object.entries(AN).map(([k,a])=>`<div class="row"><span class="lab">${ico(k)}<span><b>${a.n}</b> · $${a.buy}<small>${a.d}. ${nm(a.p)} sells for $${price(a.p)}.</small><span class="have">${a.home=='coop'?'Coop':'Barn'} ${cnt(a.home)}/${capOf(a.home)}</span></span></span><button class="b1" data-an="${k}" ${S.money<a.buy||cnt(a.home)>=capOf(a.home)?'disabled':''}>Buy</button></div>`).join('')+
-   `<div class="row"><span class="lab">${ico('alf')}<span><b>Fodder bundle</b> · $${FOD}<small>Feeds one animal for a day. Grow your own in the field, spring to autumn.</small><span class="have">You have ${S.bag.alf||0}</span></span></span><span class="buy2"><button class="b1" data-fod="1" ${S.money<FOD?'disabled':''}>Buy 1</button><button class="b2" data-fod="5" ${S.money<FOD*5?'disabled':''}>Buy 5 · $${FOD*5}</button></span></div><div class="btns"><button class="b2" data-x="close">Close</button></div>`)}
+function animals(h){const cnt=used,bn=h=='barn';
+  dialog(`<h2>${bn?"Abu Fahad's Ranch":"Umm Ali's Poultry"}</h2><p>${bn?'Cows and sheep live in the barn':'Chickens live in the coop'}. Fill their trough with fodder every day and they give ${bn?'milk or wool':'eggs'}. You have <b>$${S.money}</b>.</p>`+Object.entries(AN).filter(([k,a])=>a.home==h).map(([k,a])=>`<div class="row"><span class="lab">${ico(k)}<span><b>${a.n}</b> · $${a.buy}<small>${a.d}. ${nm(a.p)} sells for $${price(a.p)}.</small><span class="have">${a.home=='coop'?'Coop':'Barn'} ${cnt(a.home)}/${capOf(a.home)}</span></span></span><button class="b1" data-an="${k}" ${S.money<a.buy||cnt(a.home)>=capOf(a.home)?'disabled':''}>Buy</button></div>`).join('')+(bn?
+   `<div class="row"><span class="lab">${ico('alf')}<span><b>Fodder bundle</b> · $${FOD}<small>Feeds one animal for a day. Grow your own in the field, spring to autumn.</small><span class="have">You have ${S.bag.alf||0}</span></span></span><span class="buy2"><button class="b1" data-fod="1" ${S.money<FOD?'disabled':''}>Buy 1</button><button class="b2" data-fod="5" ${S.money<FOD*5?'disabled':''}>Buy 5 · $${FOD*5}</button></span></div>`:'')+`<div class="btns"><button class="b2" data-x="close">Close</button></div>`)}
 const BLD={house:{n:'House',c:[4700,10000],d:['adds a kitchen','adds a bedroom with a double bed']},coop:{n:'Chicken coop',c:[5000,13000],d:['holds 10 chickens','the trough fills itself every morning from your fodder']},barn:{n:'Barn',c:[6800,16000],d:['holds 10 cows and sheep','the trough fills itself every morning from your fodder']}};
 const canCook=r=>(!r.u||S.kit[r.u])&&Object.entries(r.need).every(([k,n])=>(S.bag[k]||0)>=n);
 function kitchen(){const dish=RECIPES.filter(r=>S.bag[r.k]>0);
-  dialog(`<h2>Kitchen</h2><p>Cook with what's in your bag. Eat a dish for energy, or sell it at the crate. Buy pots and pans from Abu Salem (Tools).</p>`+RECIPES.map((r,i)=>`<div class="row"><span class="lab">${ico(r.k)}<span><b>${r.n}</b> · +${r.e/20} ♥ · sells $${r.sell}<small>${Object.entries(r.need).map(([k,n])=>`<span style="${(S.bag[k]||0)>=n?'':'color:#c0392b'}">${n} ${nm(k)} (${S.bag[k]||0})</span>`).join(' + ')}${r.u?` · <span style="${S.kit[r.u]?'':'color:#c0392b'}">${UT[r.u].n}</span>`:' · oven'}</small></span></span><button class="b1" data-cook="${i}" ${canCook(r)?'':'disabled'}>Cook</button></div>`).join('')+
+  dialog(`<h2>Kitchen</h2><p>Cook with what's in your bag. Eat a dish for energy, or sell it at the crate. Buy pots and pans from Bu Nasser at the market.</p>`+RECIPES.map((r,i)=>`<div class="row"><span class="lab">${ico(r.k)}<span><b>${r.n}</b> · +${r.e/20} ♥ · sells $${r.sell}<small>${Object.entries(r.need).map(([k,n])=>`<span style="${(S.bag[k]||0)>=n?'':'color:#c0392b'}">${n} ${nm(k)} (${S.bag[k]||0})</span>`).join(' + ')}${r.u?` · <span style="${S.kit[r.u]?'':'color:#c0392b'}">${UT[r.u].n}</span>`:' · oven'}</small></span></span><button class="b1" data-cook="${i}" ${canCook(r)?'':'disabled'}>Cook</button></div>`).join('')+
    (dish.length?`<h3>Your dishes</h3>`+dish.map(r=>`<div class="row"><span class="lab">${ico(r.k)}<span><b>${r.n}</b> ×${S.bag[r.k]}</span></span><button class="b2" data-eat="${r.k}">Eat</button></div>`).join(''):'')+`<div class="btns"><button class="b2" data-x="close">Close</button></div>`)}
-function builds(){dialog(`<h2>Buildings</h2><p>Abu Salem's builders work overnight, one job at a time. You have <b>$${S.money}</b>.</p>`+Object.entries(BLD).map(([k,b])=>{const l=lvl(k),c=b.c[l];return `<div class="row"><span><b>${b.n}</b> · level ${l+1}<small>${S.bld==k?'The builders are working on it tonight':c?`Level ${l+2} ${b.d[l]}`:'Fully built'}</small></span>${c?`<button class="b1" data-bld="${k}" ${S.money<c||S.bld?'disabled':''}>$${c}</button>`:'<b>Max</b>'}</div>`}).join('')+`<div class="btns"><button class="b2" data-x="close">Close</button></div>`)}
-const ABU=["Ahlan, ya jaar! The tomatoes this year are as red as the sunset.","My grandfather dug this falaj with his own hands. Keep it clean and it will keep you.",
-  "Water early, before the sun climbs. The plants drink better.","A palm takes patience. Plant one today and your grandchildren will thank you.",
-  "Watermelons sell well in the souq. Heavy, but worth the carry.","If the TV says sandstorm, stay home and drink gahwa. I close the shop.",
-  "Rain in the desert is a gift. Your crops drink without you lifting a can."];
+function builds(){dialog(`<h2>Buildings</h2><p>Bu Nasser's builders work overnight, one job at a time. You have <b>$${S.money}</b>.</p>`+Object.entries(BLD).map(([k,b])=>{const l=lvl(k),c=b.c[l];return `<div class="row"><span><b>${b.n}</b> · level ${l+1}<small>${S.bld==k?'The builders are working on it tonight':c?`Level ${l+2} ${b.d[l]}`:'Fully built'}</small></span>${c?`<button class="b1" data-bld="${k}" ${S.money<c||S.bld?'disabled':''}>$${c}</button>`:'<b>Max</b>'}</div>`}).join('')+`<div class="btns"><button class="b2" data-x="close">Close</button></div>`)}
 function tools(){const row=(k,T,l)=>{const cur=T[S.up[l]],nx=T[S.up[l]+1];
     return `<div class="row"><span class="lab">${ico(k)}<span><b>${cur.n}</b><small>${nx?`Upgrade to ${nx.n}: ${k=='hoe'?`${nx.e} energy a swing, tills ${nx.w==9?'9 plots (3×3)':nx.w+' plot'+(nx.w>1?'s':'')}`:`${nx.e} energy a pour, holds ${nx.cap} water, waters ${nx.w==9?'9 plots (3×3)':nx.w+' plot'+(nx.w>1?'s':'')}`}`:'The best there is'}</small></span></span>${nx?`<button class="b1" data-upg="${k}" ${S.money<nx.c?'disabled':''}>$${nx.c}</button>`:'<b>Max</b>'}</div>`};
-  dialog(`<h2>Tool upgrades</h2><p>Abu Salem can upgrade your tools: bronze, then steel, then gold. You have <b>$${S.money}</b>.</p>`+row('hoe',HOE,'hl')+row('can',CAN,'cl')+
+  dialog(`<h2>Tool upgrades</h2><p>Bu Nasser can upgrade your tools: bronze, then steel, then gold. You have <b>$${S.money}</b>.</p>`+row('hoe',HOE,'hl')+row('can',CAN,'cl')+
    `<div class="row"><span><b>Sprinklers</b><small>Every planted plot is watered each morning</small></span>${S.up.spr?'<b>Owned</b>':`<button class="b1" data-upg="spr" ${S.money<SPR?'disabled':''}>$${SPR}</button>`}</div><h3>Kitchen things</h3>`+Object.entries(UT).map(([k,u])=>`<div class="row"><span class="lab">${ico(k)}<span><b>${u.n}</b><small>${u.d}. Cook in your kitchen (house level 2).</small></span></span>${S.kit[k]?'<b>Owned</b>':`<button class="b1" data-kit="${k}" ${S.money<u.c?'disabled':''}>$${u.c}</button>`}</div>`).join('')+`<div class="btns"><button class="b2" data-x="close">Close</button></div>`)}
 function chest(){const ks=[...new Set([...Object.keys(S.bag),...Object.keys(S.chest)])].filter(k=>(S.bag[k]||0)+(S.chest[k]||0)>0);
   const html=`<h2>Storage chest</h2><p>Keep harvest here so it's safe and out of your bag.</p>`+(ks.length?ks.map(k=>`<div class="row"><span class="lab">${ico(k)}<span><b>${nm(k)}</b><small>Bag ${S.bag[k]||0} · Chest ${S.chest[k]||0}</small></span></span>
     <span class="buy2"><button class="b1" data-ch="${k}" data-d="in" ${S.bag[k]?'':'disabled'}>Put in</button><button class="b2" data-ch="${k}" data-d="out" ${S.chest[k]?'':'disabled'}>Take out</button></span></div>`).join(''):'<p>Nothing to store yet.</p>')+
     `<div class="btns"><button class="b2" data-x="close">Close</button></div>`;
   if($('dlg').hidden)dialog(html);else{const t=$('box').scrollTop;$('box').innerHTML=html;$('box').scrollTop=t}}
-function enterRoom(r){if(r=='store'&&!storeOpen())return toast(S.dn%7>=5?"Abu Salem's store is closed on Fridays and Saturdays.":"Abu Salem's store is open from 10 am to 5 pm.");if(r=='store'&&S.wx=='sand')return toast("Abu Salem closed the store for the sandstorm. Come back tomorrow.");
+function enterRoom(r){const K=ROOMS[r].kp;if(K&&!storeOpen())return toast(S.dn%7>=5?`${K.n}'s shop is closed on Fridays and Saturdays.`:`${K.n}'s shop is open from 10 am to 5 pm.`);if(K&&S.wx=='sand')return toast(`${K.n} closed the shop for the sandstorm. Come back tomorrow.`);
   S.in=r;S.p=door(ROOMS[r]);snapCam=true;done()}
 function exitRoom(){S.p=Object.assign({},ROOMS[S.in].exit);S.in=null;snapCam=true;done()}
 function incubate(){if(S.inc)return toast(S.inc.d==1?'The egg hatches tomorrow morning.':`The egg hatches in ${S.inc.d} days.`);
@@ -1040,8 +1047,8 @@ function incubate(){if(S.inc)return toast(S.inc.d==1?'The egg hatches tomorrow m
   if(used('coop')>=capOf('coop'))return toast('The coop is full. There is no room for another chick.');
   S.bag.eggs--;S.inc={d:5};buildRoom('coop');play('pick');done();toast('You put an egg in the incubator. It hatches in 5 days.')}
 function roomAct(t,fx){
-  if(t==20){const all=inRoom(S.in),hungry=all.filter(a=>!a.f);if(!all.length)return toast('No animals here yet. Buy some from Abu Salem.');if(!hungry.length)return toast('The trough is full. Everyone has eaten today.');
-    const n=Math.min(hungry.length,S.bag.alf||0);if(!n)return toast('You need fodder. Grow grass in the field or buy it from Abu Salem.');
+  if(t==20){const all=inRoom(S.in),hungry=all.filter(a=>!a.f);if(!all.length)return toast('No animals here yet. Buy some at the market.');if(!hungry.length)return toast('The trough is full. Everyone has eaten today.');
+    const n=Math.min(hungry.length,S.bag.alf||0);if(!n)return toast('You need fodder. Grow grass in the field or buy it from Abu Fahad at the market.');
     hungry.slice(0,n).forEach(a=>a.f=1);S.bag.alf-=n;play('pick');drawAnimals();done();return toast(n<hungry.length?`Fed ${n} of ${hungry.length}. Not enough fodder for the rest.`:`Filled the trough with ${n} fodder.`)}
   if(t==27)return incubate();
   if(S.in=='coop'){const px=S.p.x+Math.sin(S.p.a)*.6,pz=S.p.y+Math.cos(S.p.a)*.6,v=AV.find(v=>v.egg&&Math.hypot(v.egg.position.x-px,v.egg.position.z-pz)<.6);
@@ -1054,7 +1061,7 @@ function roomAct(t,fx){
   if(t==10)return dialog(`<h2>Bed</h2><p>Go to sleep and start a new day?</p><div class="btns"><button class="b1" data-x="sleep">Sleep</button><button class="b2" data-x="close">Not yet</button></div>`);
   if(t==11)return chest();
   if(t==12)return dialog(`<h2>Weather</h2><div class="row"><span>Today</span><b>${WX[S.wx].n}</b></div><div class="row"><span>Tomorrow</span><b>${WX[S.fc].n}</b></div><p style="margin-top:10px">${WX[S.fc].tv}</p><div class="btns"><button class="b2" data-x="close">Turn off</button></div>`);
-  if(t==13)return dialog(`<h2>Abu Salem</h2><p>“${ABU[(S.day+S.season*10)%ABU.length]}”</p><div class="btns"><button class="b1" data-x="seeds">Seeds and saplings</button><button class="b1" data-x="tools">Tools</button><button class="b1" data-x="animals">Animals</button><button class="b1" data-x="builds">Buildings</button><button class="b2" data-x="close">Ma'a salama</button></div>`);
+  if(t==13){const K=ROOMS[S.in].kp;return dialog(`<h2>${K.n}</h2><p>“${K.say[(S.day+S.season*10)%K.say.length]}”</p><div class="btns">${K.b.map(([x,l])=>`<button class="b1" data-x="${x}">${l}</button>`).join('')}<button class="b2" data-x="close">Ma'a salama</button></div>`)}
   if(t==14)return shop();
   if(t==15)return tools();
   toast('Walk out through the door to leave')}
@@ -1074,8 +1081,9 @@ function act(){
   if(t==5){if(S.pp[key]>0)return toast(`This palm is still young. ${S.pp[key]} more day${S.pp[key]>1?'s':''} before it gives dates.`);if(S.P[key]>0)return toast("The dates aren't ripe yet");S.bag.dates=(S.bag.dates||0)+3;S.P[key]=3;play('reach',()=>{updatePalms();emit(8,tp(fx,fy,2.3),0xa8471c,{s:.06,vy:.2,vx:.8,life:1.1})});toast('Picked 3 dates from the palm');done();return stat('dates',3)}
   if(t==2){S.water=CAN[S.up.cl].cap;play('fill',()=>emit(12,tp(fx,fy,.1),0x9adcff,{s:.045,vy:2.4,vx:1.4,life:.6}));toast('Filled the watering can from the falaj');return done()}
   if(t==8){if(!Object.values(S.bag).some(v=>v))return toast('Nothing to sell. Harvest crops or pick dates first.');done();return sellDlg(true)}
-  if(t==26&&fy==4&&(fx==22||fx==23))return dialog(`<h2>Abu Salem's Store</h2><p>Open <b>Sunday to Thursday</b>, from <b>10 am to 5 pm</b>.</p><p>Closed on <b>Friday and Saturday</b>.</p><div class="row"><span>${wd()}, ${Math.floor(S.min/60)%12||12}:${String(Math.floor(S.min%60)).padStart(2,'0')} ${S.min<720?'am':'pm'}</span><b>${storeOpen()?'Open now':'Closed now'}</b></div><div class="btns"><button class="b2" data-x="close">OK</button></div>`);
-  if(t==9)return enterRoom('store');
+  if(t==29)return dialog(`<h2>The market</h2><p>Open <b>Sunday to Thursday</b>, from <b>10 am to 5 pm</b>.</p><p>Closed on <b>Friday and Saturday</b>.</p><div class="row"><span>${wd()}, ${Math.floor(S.min/60)%12||12}:${String(Math.floor(S.min%60)).padStart(2,'0')} ${S.min<720?'am':'pm'}</span><b>${storeOpen()?'Open now':'Closed now'}</b></div><div class="btns"><button class="b2" data-x="close">OK</button></div>`);
+  if(t>=30)return enterRoom(SHOPS[t-30].r);
+  if(fy<0)return toast('This is the market. Walk up to a shop door and press A.');
   if(t==18)return enterRoom('coop');if(t==19)return enterRoom('barn');
   if(t==4)return enterRoom('house');
   const tool=tl(S.tool)?.k;
@@ -1093,7 +1101,7 @@ function act(){
     ks.forEach(k=>S.F[k]={t:true,w:false,c:null});play('hoe',()=>ks.forEach(k=>{rebuild(k);const[a,b]=k.split(',').map(Number);emit(9,tp(a,b,.12),0x6b4526,{s:.06,vy:2.2,vx:1.6,life:.7})}));S.energy=Math.max(0,S.energy-HOE[S.up.hl].e);done();return stat('tilled',ks.length)}
   else if(tool=='can'){const ks=area2(CAN[S.up.cl].w).filter(k=>S.F[k]&&S.F[k].t);if(!ks.length)return toast('Till the soil first');if(S.water<=0)return toast('The can is empty. Refill it at the falaj.');if(tired())return;
     let n=0;const wk=[];for(const k of ks){if(S.water<=0)break;const g=S.F[k];if(!g.w&&g.c)n++;g.w=true;S.water--;wk.push(k)}play('can',()=>wk.forEach(rebuild),wk.map(k=>k.split(',').map(Number)));S.energy=Math.max(0,S.energy-CAN[S.up.cl].e);done();return n?stat('watered',n):undefined}
-  else{if(!inS(CROPS[tool],S.season))return toast(S.season==3?'Nothing grows in winter. Wait for spring.':`${CROPS[tool].n} only grows in ${SEASONS[CROPS[tool].s]}.`);if(S.seeds[tool]<=0)return toast('Out of seed bags. Buy more at the store.');
+  else{if(!inS(CROPS[tool],S.season))return toast(S.season==3?'Nothing grows in winter. Wait for spring.':`${CROPS[tool].n} only grows in ${SEASONS[CROPS[tool].s]}.`);if(S.seeds[tool]<=0)return toast('Out of seed bags. Buy more at the market.');
     const ks=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const k=(fx+a)+','+(fy+b),g=S.F[k];if(M[fy+b]?.[fx+a]==1&&g&&g.t&&!g.c)ks.push(k)}
     if(!ks.length)return toast(f&&f.c?'Something is already growing here':'Till the soil first');
     if(tired())return;S.seeds[tool]--;ks.forEach(k=>S.F[k].c={k:tool,age:0});S.energy=Math.max(0,S.energy-1);play('seed',()=>ks.forEach(k=>{rebuild(k);const[a,b]=k.split(',').map(Number);emit(4,tp(a,b,.55),0xd9c27a,{s:.03,vy:.4,vx:.7,life:.5})}));toast(`Sowed ${ks.length} plot${ks.length>1?'s':''} of ${CROPS[tool].n.toLowerCase()}.${tool=='alf'?'':' Remember to water them.'}`);done()}
@@ -1156,7 +1164,7 @@ function update(dt){
   frame++;water.geometry.attributes.position.array.forEach((v,i,arr)=>{if(i%3==2)arr[i]=Math.sin(frame*.05+arr[i-2]*1.7)*.025});water.geometry.attributes.position.needsUpdate=true;
   if(paused)return;
   S.min+=dt*1.2;if(S.min>=1440){sleep(S.in!='house');return}
-  if(S.in=='store'&&!storeOpen()){exitRoom();toast("It's 5 pm. Abu Salem closes the store for the day.")}
+  if(S.in&&ROOMS[S.in].kp&&!storeOpen()){toast(`It's 5 pm. ${ROOMS[S.in].kp.n} closes the shop for the day.`);exitRoom()}
   if(frame%30==0)hud();if(frame%600==0)save();
   let vx=0,vz=0,mag=1;if(held.has(0))vz-=1;if(held.has(2))vz+=1;if(held.has(3))vx-=1;if(held.has(1))vx+=1;
   if(!vx&&!vz&&(padV.x||padV.y)){vx=padV.x;vz=padV.y;mag=Math.min(1,Math.hypot(vx,vz))}
@@ -1189,12 +1197,12 @@ function render(dt){
   armR.rotation.x=aR;armL.rotation.x=aL;body.rotation.x=bend;toolG.rotation.x=tilt;
   const fx=Math.round(S.p.x+Math.sin(S.p.a)*.75),fy=Math.round(S.p.y+Math.cos(S.p.a)*.75);target=[fx,fy];marker.position.set(fx,.08,fy);
   marker.visible=!(fx==Math.round(S.p.x)&&fy==Math.round(S.p.y));
-  const cx=Math.max(4,Math.min(MW-5,S.p.x)),cz=Math.max(2,Math.min(MH-3,S.p.y));
+  const cx=Math.max(4,Math.min(MW-5,S.p.x)),cz=Math.max(2-TH,Math.min(MH-3,S.p.y));
   const RM=S.in&&ROOMS[S.in],fit=(p,o,n,c,v)=>o-.5+v>o+n-.5-v?c:Math.max(o-.5+v,Math.min(o+n-.5-v,p)),want=RM?new THREE.Vector3(fit(S.p.x,RM.ox,RM.g[0].length,RM.cx,6),10,fit(S.p.y,RM.oz,RM.g.length,RM.cz,4.6)+6.6):new THREE.Vector3(cx,13,cz+8.5),off=RM?6.4:8.5-.4; // inside: follow the player, stop at the walls (a room smaller than the view stays centred)
   if(snapCam){cam.position.copy(want);snapCam=false}else cam.position.lerp(want,.08);cam.lookAt(cam.position.x,0,cam.position.z-off);
-  if(abu){const dx=S.p.x-abu.parent.position.x-abu.position.x,dz=S.p.y-abu.position.z;abu.rotation.y=Math.atan2(dx,dz);abu.position.y=Math.sin(performance.now()/700)*.01;abu.scale.y=1.1*(1+Math.sin(now*2)*.01);blink(abu.userData.eyes,now,1.7)}
+  const abu=S.in&&ROOMS[S.in].kp?.G;if(abu){const dx=S.p.x-abu.parent.position.x-abu.position.x,dz=S.p.y-abu.position.z;abu.rotation.y=Math.atan2(dx,dz);abu.position.y=Math.sin(performance.now()/700)*.01;abu.scale.y=1.1*(1+Math.sin(now*2)*.01);blink(abu.userData.eyes,now,1.7)}
   stepAnimals(dt,now);
-  coin.rotation.y+=.03;coin.position.y=2.1+Math.sin(performance.now()/400)*.12;seedMark.position.y=3.5+Math.sin(performance.now()/500+1)*.1;
+  coin.rotation.y+=.03;coin.position.y=2.1+Math.sin(performance.now()/400)*.12;gateMark.position.y=2.9+Math.sin(performance.now()/500+1)*.1;
   stepParts(dt);waterTex.offset.x-=dt*.22;
   for(const k in plots){const G=plots[k],q=G&&G.userData.p;if(q){q.rotation.z=Math.sin(now*1.7+G.userData.sw)*.05;q.rotation.x=Math.cos(now*1.3+G.userData.sw)*.035}}
   for(const c of crowns){c.rotation.z=Math.sin(now*.9+c.userData.ph)*.035;c.rotation.x=Math.cos(now*.7+c.userData.ph*2)*.03}
@@ -1202,7 +1210,7 @@ function render(dt){
 }
 $('ver').textContent='v'+VERSION;$('ver2').textContent='Version '+VERSION;
 applyUnlocks();drawAnimals();for(const k in S.F)rebuild(k);updatePalms();setTool();hud();
-cam.position.set(Math.max(4,Math.min(MW-5,S.p.x)),13,Math.max(2,Math.min(MH-3,S.p.y))+8.5);
+cam.position.set(Math.max(4,Math.min(MW-5,S.p.x)),13,Math.max(2-TH,Math.min(MH-3,S.p.y))+8.5);
 let last=performance.now();
 const padV={x:0,y:0};let padRun=false,padPrev=[];
 addEventListener('gamepadconnected',()=>{document.body.classList.add('gpad');toast('Controller connected. Menu → Controls shows every button.')});
@@ -1219,7 +1227,7 @@ let inkN=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!(inkN++%60))outline(scene,1);pollPad();update(dt);render(dt);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 window.__sleep=sleep;window.__close=()=>{while(queue.length)queue.pop();closeDlg()};window._farm={act,putAway,get anim(){return anim},set running(v){running=v},get S(){return S},rebuild,updatePalms,hud,setTool,checkQ};
-if(S.day==1&&S.season==0&&S.min==360)dialog(`<h2>Welcome to Oasis Farm</h2><p>You've inherited a small farm beside the falaj, with $500, five hearts and a few seeds.</p><p>Buy seeds at Abu Salem's store (the green SEEDS sign, open 10 am to 5 pm, closed Friday and Saturday) and sell at the crate with the spinning coin. Water every day: a plant left dry for two days withers. Cucumbers and strawberries keep fruiting after each harvest.</p><p>Follow the quests in the top corner to earn hearts, money and free upgrades.</p><div class="btns"><button class="b1" data-x="close">Let's begin</button></div>`);
+if(S.day==1&&S.season==0&&S.min==360)dialog(`<h2>Welcome to Oasis Farm</h2><p>You've inherited a small farm beside the falaj, with $500, five hearts and a few seeds.</p><p>Buy seeds and animals at the market through the gate in the top wall (open 10 am to 5 pm, closed Friday and Saturday) and sell at the crate with the spinning coin. Water every day: a plant left dry for two days withers. Cucumbers and strawberries keep fruiting after each harvest.</p><p>Follow the quests in the top corner to earn hearts, money and free upgrades.</p><div class="btns"><button class="b1" data-x="close">Let's begin</button></div>`);
 }
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body>
