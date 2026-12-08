@@ -322,7 +322,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('load').textContent='Could not load the 3D engine. Check your connection and reload.';throw new Error('no three')}
-const VERSION='66';
+const VERSION='67';
 const MW=40,MH=24,FY=22;
 const SEASONS=['Spring','Summer','Autumn','Winter'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
@@ -508,7 +508,7 @@ function shed(cx,cz,w,d,wall,roof,label,barn){const G=new THREE.Group();scene.ad
   if(barn){xdoor(.6,.55,0,b+H+rh*.4,d/2+.03,0x7a3020,T,G);rb(.12,.12,.5,.04,0x5a3519,0,b+H+rh*.75,d/2+.2)}
   const c=document.createElement('canvas');c.width=256;c.height=80;const g=c.getContext('2d');g.fillStyle='#4a2c14';g.fillRect(0,0,256,80);g.strokeStyle='#ffd48a';g.lineWidth=5;g.strokeRect(4,4,248,72);g.fillStyle='#ffd48a';g.font='800 46px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(label,128,42);
   const sg=new THREE.Mesh(new THREE.PlaneGeometry(1,.32),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));sg.position.set(0,b+dh+.26,d/2+.07);G.add(sg);return G}
-shed(33,7,3,3,0xd9b98a,0xa0522d,'COOP').rotation.y=-Math.PI/2;shed(34,13.5,4,5,0xb04a32,0x6a3a2a,'BARN',1).rotation.y=-Math.PI/2; // doors face the path at x=30
+const EXT={};(EXT.coop=shed(33,7,3,3,0xd9b98a,0xa0522d,'COOP')).rotation.y=-Math.PI/2;(EXT.barn=shed(34,13.5,4,5,0xb04a32,0x6a3a2a,'BARN',1)).rotation.y=-Math.PI/2; // doors face the path at x=30
 {const si=new THREE.Group();scene.add(si);si.position.set(37.55,0,12.5);mesh(new THREE.CylinderGeometry(.72,.75,3.2,20),mat(0xb8bfc4,{flatShading:false,metalness:.3,roughness:.5}),0,1.6,0,si);
  mesh(new THREE.SphereGeometry(.74,20,10,0,6.28,0,1.57),mat(0x8a9298,{flatShading:false,metalness:.4,roughness:.45}),0,3.2,0,si);for(let k=1;k<6;k++)mesh(new THREE.TorusGeometry(.755,.025,6,24),0x7a8288,0,k*.55,0,si).rotation.x=Math.PI/2;
  box(.3,3,.04,0x5a5f66,.2,1.5,.74,si);for(let k=0;k<10;k++)box(.3,.03,.06,0x5a5f66,.2,.2+k*.3,.76,si);}
@@ -516,7 +516,7 @@ shed(33,7,3,3,0xd9b98a,0xa0522d,'COOP').rotation.y=-Math.PI/2;shed(34,13.5,4,5,0
 {for(const x of[2.35,3.65]){mesh(new THREE.CylinderGeometry(.16,.11,.3,10),0xb0623a,x,.15,3.62);const pl=mesh(new THREE.IcosahedronGeometry(.2,1),0x4f8a2e,x,.42,3.62);pl.scale.y=1.2}
  box(1,.06,.32,0x8a5a2b,5,.34,3.6);for(const x of[4.6,5.4])box(.06,.32,.28,0x6a4220,x,.17,3.6);
  mesh(new THREE.CylinderGeometry(.14,.18,.4,10),mat(0xc9a06a,{flatShading:false}),1.55,.2,3.55);mesh(new THREE.SphereGeometry(.17,10,8),mat(0xc9a06a,{flatShading:false}),1.55,.45,3.55)}
-{const H=new THREE.Group();scene.add(H);H.position.set(3.5,0,2);
+{const H=EXT.house=new THREE.Group();scene.add(H);H.position.set(3.5,0,2);
  const sm=c=>mat(c,{flatShading:false,roughness:.85}),rb=(w,h,d,r,c,x,y,z,p=H)=>mesh(rbox(w,h,d,r),typeof c=='object'?c:sm(c),x,y,z,p);const wall=toonM({color:0xdcae76,map:plasterTex,roughness:1}),CR=0xf0d6a8;
  rb(4,2.4,3,.1,wall,0,1.2,0);rb(4.12,.3,3.12,.08,0xb98a58,0,.15,0);rb(4.14,.14,3.14,.05,CR,0,2.44,0);
  const tooth=(x,z,ry,p=H,y=2.51)=>{const t=new THREE.Group();t.position.set(x,y,z);t.rotation.y=ry;p.add(t);rb(.24,.12,.12,.04,CR,0,.06,0,t);rb(.12,.12,.1,.04,CR,0,.17,0,t)};
@@ -909,21 +909,21 @@ const WX={sun:{n:'Sunny',today:'',tv:'Clear skies and sun all day.'},rain:{n:'Ra
   snow:{n:'Snow',today:'Snow fell in the night. The farm is white!',tv:'Snow! A cold, white winter day.'},
   sand:{n:'Sandstorm',today:"A sandstorm is blowing. Abu Salem's store is closed today.",tv:"A sandstorm. Abu Salem closes the store for the day, and it's hard to see outside."}};
 const lvl=k=>S.up[k]||0,capOf=r=>lvl(r)>=1?10:5;
-const ROOMS={house:{ox:100,oz:100,exit:{x:3,y:4.4,a:0},lv:[['3333333333','3bb0t00c03','3000000003','3000000003','3000000003','3000000003','3333733333'],
-   ['3333333333333','3bb0t0c00vov3','3000000000003','300000000ii03','3000000000003','3000000000003','3000000000003','3333733333333'],
-   ['33333333333333','3dd0w030000t03','3dd0003000c003','30000000000003','3vov000000ii03','30000000000003','30000000000003','30000000000003','33337333333333']],floor:0xd9b98a,wall:0xe0c49a},
-  store:{ox:120,oz:100,exit:{x:24,y:4.4,a:0},rows:['3333333333','3s000n00r3','3s00kkk0r3','3s00000003','3000000003','3000000003','3333733333'],floor:0x9a7048,wall:0xd8bc90},
-  coop:{ox:140,oz:100,exit:{x:31.3,y:7,a:-Math.PI/2},lv:[['3333333333','3fffff00u3','3000000003','3000000003','3000000003','3000000003','3333733333'],['33333333333333','3ffffffffff0u3','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333733333333'],['33333333333333','3ffffffffff0u3','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333733333333']],floor:0xc9a35e,wall:0xd9b98a},
-  barn:{ox:160,oz:100,exit:{x:31.3,y:13.5,a:-Math.PI/2},lv:[['3333333333','3fffff0003','3000000003','3000000003','3000000003','3000000003','3333733333'],['33333333333333','3ffffffffff003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333733333333'],['33333333333333','3ffffffffff003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333733333333']],floor:0xc9a35e,wall:0xc28a5a}};
+const ROOMS={house:{ox:100,oz:100,exit:{x:3,y:4.4,a:0},lv:[['33333333333333','3bb00t00000c03','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],['33333333333333333','3bb00t0000c0vov03','30000000000000003','30000000000ii0003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','33333333733333333'],['33333333333333333333','3dd0w003000t0c00vov3','3dd00003000000000003','30000003000000000003','3000000300000000ii03','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','33333333337333333333']],floor:0xd9b98a,wall:0xe0c49a},
+  store:{ox:140,oz:100,exit:{x:24,y:4.4,a:0},rows:['33333333333333','3s00000n0000r3','3s0000kkk000r3','3s0000000000r3','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],floor:0x9a7048,wall:0xd8bc90},
+  coop:{ox:180,oz:100,exit:{x:31.3,y:7,a:-Math.PI/2},lv:[['33333333333333','3fffff00000u03','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],['33333333333333333','3ffffffffff000u03','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','33333333733333333'],['33333333333333333333','3ffffffffff00000u003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','33333333337333333333']],floor:0xc9a35e,wall:0xd9b98a},
+  barn:{ox:220,oz:100,exit:{x:31.3,y:13.5,a:-Math.PI/2},lv:[['33333333333333','3fffff00000003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],['33333333333333333','3ffffffffff000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','33333333733333333'],['33333333333333333333','3ffffffffff000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','33333333337333333333']],floor:0xc9a35e,wall:0xc28a5a}}; // rooms 40 apart so a big room never sees the next one
+const door=R=>({x:R.ox+R.rows[R.rows.length-1].indexOf('7'),y:R.oz+R.rows.length-2,a:Math.PI}); // one step inside the door
 const RC={'3':3,'0':0,'7':7,b:10,c:11,t:12,k:13,s:14,r:15,n:17,f:20,o:22,v:23,i:24,w:25,d:10,u:27};
 const tileAt=(x,y)=>{if(!S.in)return M[y]?.[x];const R=ROOMS[S.in];return R.g[y-R.oz]?.[x-R.ox]};
 let snapCam=true,abu;
-function buildRoom(name){drawRoom(name);outline(ROOMS[name].G,1)}
+function buildRoom(name){drawRoom(name);outline(ROOMS[name].G,1);if(EXT[name])grow(name)}
+function grow(k){const s=1+.1*lvl(k);EXT[k].scale.set(s,s,1)} // wider and taller, same depth so doors stay on the path; shortcut: walls pass the tiles by up to .4 at level 2, grow the tiles if players notice
 function drawRoom(name){const R=ROOMS[name];if(R.G)scene.remove(R.G);if(R.lv)R.rows=R.lv[lvl(name)];const w=R.rows[0].length,h=R.rows.length,G=R.G=new THREE.Group();scene.add(G);
   R.g=R.rows.map(r=>[...r].map(c=>RC[c]));R.cx=R.ox+(w-1)/2;R.cz=R.oz+(h-1)/2;
   const wood=name=='coop'||name=='barn',ft=(wood?strawTex:woodTex).clone();ft.repeat.set(w/2,h/2);ft.needsUpdate=true;
   mesh(new THREE.BoxGeometry(w,.1,h),toonM({color:R.floor,map:ft,roughness:1}),R.cx,-.05,R.cz,G).castShadow=false;const WM=wood?wmat(R.wall):R.wall;
-  const L=new THREE.PointLight(0xffd9a0,1.1,14,1.5);L.position.set(R.cx,3,R.cz+.5);G.add(L);
+  const L=new THREE.PointLight(0xffd9a0,1.1,Math.max(14,w+6),1.5);L.position.set(R.cx,3,R.cz+.5);G.add(L);
   let bed=0,shelf=0,dbl=0;const sm=c=>mat(c,{flatShading:false,roughness:.85}),rb=(w,h,d,r,c,x,y,z)=>mesh(rbox(w,h,d,r),typeof c=='object'?c:sm(c),x,y,z,G);
   R.rows.forEach((row,j)=>[...row].forEach((c,i)=>{const x=R.ox+i,z=R.oz+j;
     if(c=='3'){box(1,1.3,1,WM,x,.65,z,G);box(1.02,.08,1.02,0xf0d8b0,x,1.34,z,G)}
@@ -950,7 +950,7 @@ function drawRoom(name){const R=ROOMS[name];if(R.G)scene.remove(R.G);if(R.lv)R.r
       rb(.06,.08,.06,.02,0x3a3a3a,x,.83,z);mesh(new THREE.SphereGeometry(.05,12,10),new THREE.MeshBasicMaterial({color:d?0xffb050:0x6a5a4a}),x,.78,z,G)}
     if(c=='n'){abu=farmer(ABUO).G;abu.position.set(x,0,z);abu.scale.setScalar(1.1);G.add(abu);outline(abu)}
   }));
-  const back=R.oz+.53;for(const k of[2,w-3])if(R.rows[0][k]=='3')win(R.ox+k,.85,back,G);
+  const back=R.oz+.53;for(const k of[2,w-3].concat(w>16&&name!='house'?[w>>1]:[]))if(!'wsr'.includes(R.rows[1][k]))win(R.ox+k,.85,back,G);
   if(name=='house'){const rg=mesh(new THREE.BoxGeometry(2.4,.02,1.6),toonM({map:rugTex,roughness:1}),R.cx,.01,R.cz,G);rg.receiveShadow=true;
     for(const k of[1,w-2]){box(.08,.3,.08,0x5a3519,R.ox+k,.9,R.oz+.55,G);mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffd48a}),R.ox+k,1.08,R.oz+.6,G)}
     box(.5,.4,.04,0x6a4220,R.ox+w/2-.5,.95,back,G);{const px=R.ox+w-2,pz=R.oz+h-2;mesh(new THREE.CylinderGeometry(.18,.13,.32,12),sm(0xb0623a),px+.2,.16,pz+.2,G);const pl=mesh(new THREE.IcosahedronGeometry(.28,1),sm(0x4f8a2e),px+.2,.5,pz+.2,G);pl.scale.y=1.3;R.g[h-2][w-2]=26}
@@ -960,6 +960,7 @@ function drawRoom(name){const R=ROOMS[name];if(R.G)scene.remove(R.G);if(R.lv)R.r
     if(name!='coop')for(const x of[1,w-2]){const z=R.oz+h-2;for(const[dx,dy]of[[-.2,.25],[.2,.25],[0,.7]]){mesh(rbox(.42,.42,.8,.08),hayMat,R.ox+x+dx,dy,z,G);box(.44,.44,.04,0x8a6a30,R.ox+x+dx,dy,z+.2,G)}R.g[h-2][x]=26}}
 }
 for(const name in ROOMS)buildRoom(name);
+if(S.in)S.p=door(ROOMS[S.in]); // v67 moved the rooms: a game saved inside one starts at its door
 const inRoom=r=>S.an.filter(a=>AN[a.t].home==r),used=r=>inRoom(r).length+(r=='coop'&&S.inc?1:0); // an egg in the incubator keeps a coop place
 let animG=null,AV=[];const SPH=new THREE.SphereGeometry(1,20,14);
 function drawAnimals(){const prev=new Map(AV.map(v=>[v.a,v]));if(animG)scene.remove(animG);animG=new THREE.Group();scene.add(animG);AV=[];
@@ -1032,7 +1033,7 @@ function chest(){const ks=[...new Set([...Object.keys(S.bag),...Object.keys(S.ch
     `<div class="btns"><button class="b2" data-x="close">Close</button></div>`;
   if($('dlg').hidden)dialog(html);else{const t=$('box').scrollTop;$('box').innerHTML=html;$('box').scrollTop=t}}
 function enterRoom(r){if(r=='store'&&!storeOpen())return toast(S.dn%7>=5?"Abu Salem's store is closed on Fridays and Saturdays.":"Abu Salem's store is open from 10 am to 5 pm.");if(r=='store'&&S.wx=='sand')return toast("Abu Salem closed the store for the sandstorm. Come back tomorrow.");
-  const R=ROOMS[r];S.in=r;S.p={x:R.ox+4,y:R.oz+4,a:Math.PI};snapCam=true;done()}
+  S.in=r;S.p=door(ROOMS[r]);snapCam=true;done()}
 function exitRoom(){S.p=Object.assign({},ROOMS[S.in].exit);S.in=null;snapCam=true;done()}
 function incubate(){if(S.inc)return toast(S.inc.d==1?'The egg hatches tomorrow morning.':`The egg hatches in ${S.inc.d} days.`);
   if(!S.bag.eggs)return toast('Put an egg from your bag in the incubator. It hatches into a chick after 5 days.');
@@ -1189,7 +1190,7 @@ function render(dt){
   const fx=Math.round(S.p.x+Math.sin(S.p.a)*.75),fy=Math.round(S.p.y+Math.cos(S.p.a)*.75);target=[fx,fy];marker.position.set(fx,.08,fy);
   marker.visible=!(fx==Math.round(S.p.x)&&fy==Math.round(S.p.y));
   const cx=Math.max(4,Math.min(MW-5,S.p.x)),cz=Math.max(2,Math.min(MH-3,S.p.y));
-  const RM=S.in&&ROOMS[S.in],ch=RM?Math.max(8.5,RM.g[0].length*.62+RM.g.length*.3):0,want=RM?new THREE.Vector3(RM.cx,ch,RM.cz+ch*.66):new THREE.Vector3(cx,13,cz+8.5),off=RM?ch*.66-.2:8.5-.4;
+  const RM=S.in&&ROOMS[S.in],fit=(p,o,n,c,v)=>o-.5+v>o+n-.5-v?c:Math.max(o-.5+v,Math.min(o+n-.5-v,p)),want=RM?new THREE.Vector3(fit(S.p.x,RM.ox,RM.g[0].length,RM.cx,6),10,fit(S.p.y,RM.oz,RM.g.length,RM.cz,4.6)+6.6):new THREE.Vector3(cx,13,cz+8.5),off=RM?6.4:8.5-.4; // inside: follow the player, stop at the walls (a room smaller than the view stays centred)
   if(snapCam){cam.position.copy(want);snapCam=false}else cam.position.lerp(want,.08);cam.lookAt(cam.position.x,0,cam.position.z-off);
   if(abu){const dx=S.p.x-abu.parent.position.x-abu.position.x,dz=S.p.y-abu.position.z;abu.rotation.y=Math.atan2(dx,dz);abu.position.y=Math.sin(performance.now()/700)*.01;abu.scale.y=1.1*(1+Math.sin(now*2)*.01);blink(abu.userData.eyes,now,1.7)}
   stepAnimals(dt,now);
