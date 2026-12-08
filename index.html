@@ -320,7 +320,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('load').textContent='Could not load the 3D engine. Check your connection and reload.';throw new Error('no three')}
-const VERSION='61';
+const VERSION='63';
 const MW=40,MH=24,FY=22;
 const SEASONS=['Spring','Summer','Autumn','Winter'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
@@ -415,7 +415,10 @@ sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-16,righ
 scene.add(sun,sun.target);
 
 const MC={};
-const mat=(c,o={})=>{const k=c+JSON.stringify(o);return MC[k]||(MC[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.95,metalness:0},o)))};
+// cartoon shading: 3 flat light steps instead of smooth light
+const GM=new THREE.DataTexture(new Uint8Array([80,125,170]),3,1,THREE.LuminanceFormat);GM.minFilter=GM.magFilter=THREE.NearestFilter;GM.generateMipmaps=false;GM.needsUpdate=true;
+const toonM=o=>{const{roughness,metalness,flatShading,...r}=o;return new THREE.MeshToonMaterial(Object.assign({gradientMap:GM},r))};
+const mat=(c,o={})=>{const k=c+JSON.stringify(o);return MC[k]||(MC[k]=toonM(Object.assign({color:c,flatShading:true,roughness:.95,metalness:0},o)))};
 function mesh(geo,c,x=0,y=0,z=0,parent=scene,o){const m=new THREE.Mesh(geo,typeof c=='object'?c:mat(c,o));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 const box=(w,h,d,c,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),c,x,y,z,p);
 const jitter=(g,a,seed=1)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){p.setXYZ(i,p.getX(i)+(rnd(seed+i)-.5)*a,p.getY(i)+(rnd(seed+i*3)-.5)*a,p.getZ(i)+(rnd(seed+i*7)-.5)*a)}g.computeVertexNormals();return g};
@@ -428,14 +431,14 @@ const sandDraw=(g,w,h)=>{g.fillStyle='#f4ead8';g.fillRect(0,0,w,h);g.strokeStyle
   g.globalAlpha=1;grain(g,w,h,5000,['#fffaf0','#d8c09a','#c9ad84','#efe0c4'])};
 const sandTex=ctex(256,256,sandDraw,MW/3,MH/3),duneTex=ctex(256,256,sandDraw,36,36);
 const soilTex=ctex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);grain(g,w,h,1800,['#7a6a5a','#c8b8a8','#ffffff','#5a4a3a'],[1,4])});
-const soilM=(c,r=1)=>new THREE.MeshStandardMaterial({color:c,map:soilTex,roughness:r,metalness:0});
+const soilM=(c,r=1)=>toonM({color:c,map:soilTex,roughness:r,metalness:0});
 const SOIL={dry:soilM(0x8a5d36),wet:soilM(0x4f321d,.75),rdry:soilM(0x9a6a40),rwet:soilM(0x5e3c22,.75)};
-const bedTex=soilTex.clone();bedTex.repeat.set(9,7);bedTex.needsUpdate=true;const bedMat=new THREE.MeshStandardMaterial({color:0xb48c5a,map:bedTex,roughness:1});
+const bedTex=soilTex.clone();bedTex.repeat.set(9,7);bedTex.needsUpdate=true;const bedMat=toonM({color:0xb48c5a,map:bedTex,roughness:1});
 const brickTex=ctex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);grain(g,w,h,1400,['#d8cfc4','#ffffff','#bfb2a2'],[1,3]);g.strokeStyle='#9a8670';g.globalAlpha=.55;g.lineWidth=2;
   for(let r=0;r<4;r++){const y=r*32+1;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();for(let k=0;k<2;k++){const x=k*64+(r%2)*32;g.beginPath();g.moveTo(x,y);g.lineTo(x,y+32);g.stroke()}}g.globalAlpha=1});
-const wallMat=new THREE.MeshStandardMaterial({color:0xc08d57,map:brickTex,roughness:1,flatShading:true});
+const wallMat=toonM({color:0xc08d57,map:brickTex,roughness:1,flatShading:true});
 const plasterTex=ctex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);grain(g,w,h,2500,['#e4dace','#ffffff','#cfc3b4'],[1,5])});
-const pathMat=new THREE.MeshStandardMaterial({roughness:1,map:ctex(128,128,(g,w,h)=>{g.fillStyle='#b89a6a';g.fillRect(0,0,w,h);
+const pathMat=toonM({roughness:1,map:ctex(128,128,(g,w,h)=>{g.fillStyle='#b89a6a';g.fillRect(0,0,w,h);
   const st=[[2,2,60,60],[66,2,60,40],[66,46,60,80],[2,66,60,60]];st.forEach(([x,y,a,b],i)=>{g.fillStyle=['#dcc08e','#d4b583','#e0c696','#d8bb88'][i];g.beginPath();g.roundRect(x+2,y+2,a-4,b-4,10);g.fill()});grain(g,w,h,900,['#fff6e0','#a88a5a'],[1,3])})});
 const waterTex=ctex(128,32,(g,w,h)=>{g.fillStyle='#d8eef4';g.fillRect(0,0,w,h);g.strokeStyle='#ffffff';g.lineWidth=2;for(let i=0;i<10;i++){g.globalAlpha=.3+Math.random()*.5;const y=Math.random()*h,x=Math.random()*w;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+12,y-3,x+26,y);g.stroke()}g.globalAlpha=1},MW/2,1);
 const leafG=new THREE.IcosahedronGeometry(1,0),stakeG=new THREE.CylinderGeometry(.015,.02,1,5),fruitG=new THREE.IcosahedronGeometry(1,1),melG=new THREE.SphereGeometry(1,14,10),cucG=new THREE.CylinderGeometry(.04,.035,.26,7),bladeG=new THREE.ConeGeometry(.022,.3,3).translate(0,.15,0);
@@ -451,7 +454,7 @@ ground.rotation.x=-Math.PI/2;ground.position.set(MW/2-.5,0,MH/2-.5);ground.recei
  for(let i=0;i<p.count;i++){const x=p.getX(i)+MW/2,z=-p.getY(i)+MH/2;const dx=Math.max(0,Math.abs(x-MW/2)-MW/2-1),dz=Math.max(0,Math.abs(z-MH/2)-MH/2-1),d=Math.hypot(dx,dz);
   const h=Math.min(1,d/6)*(Math.sin(x*.18)*Math.cos(z*.13)*2.2+Math.sin(x*.07+z*.05)*3+2.5);p.setZ(i,h-.05);const v=.86+h*.03;col.push(.9*v,.74*v,.5*v)}
  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
- const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,map:duneTex,flatShading:true,roughness:1,metalness:0}));m.rotation.x=-Math.PI/2;m.position.set(MW/2-.5,-.01,MH/2-.5);m.receiveShadow=true;scene.add(m);SNOWM.push([m.material,[1.12,1.42,2.4]])}
+ const m=new THREE.Mesh(g,toonM({vertexColors:true,map:duneTex,flatShading:true,roughness:1,metalness:0}));m.rotation.x=-Math.PI/2;m.position.set(MW/2-.5,-.01,MH/2-.5);m.receiveShadow=true;scene.add(m);SNOWM.push([m.material,[1.12,1.42,2.4]])}
 
 // tiles
 for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
@@ -479,8 +482,8 @@ const shingTex=ctex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.s
 const strawTex=ctex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.lineWidth=1.5;for(let i=0;i<500;i++){g.strokeStyle=['#d9c27a','#bfa55a','#efe0a0','#a88a40'][i%4];g.globalAlpha=.7;const x=Math.random()*w,y=Math.random()*h,a=Math.random()*6.28,l=4+Math.random()*10;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}g.globalAlpha=1},3,3);
 const rugTex=ctex(128,96,(g,w,h)=>{g.fillStyle='#9a2a2a';g.fillRect(0,0,w,h);const st=[['#e8d8b0',6],['#2a2a3a',10],['#d9a43a',4],['#e8d8b0',6]];let y=8;for(const[c,t]of st){g.fillStyle=c;g.fillRect(8,y,w-16,t);g.fillRect(8,h-y-t,w-16,t);y+=t+4}
   g.fillStyle='#e8d8b0';for(let x=14;x<w-14;x+=12){g.beginPath();g.moveTo(x,h/2);g.lineTo(x+6,h/2-7);g.lineTo(x+12,h/2);g.lineTo(x+6,h/2+7);g.fill()}g.strokeStyle='#e8d8b0';g.lineWidth=3;g.strokeRect(4,4,w-8,h-8)});
-const hayMat=new THREE.MeshStandardMaterial({color:0xd9c27a,map:strawTex,roughness:1});
-const wmat=c=>new THREE.MeshStandardMaterial({color:c,map:woodTex,roughness:.95,flatShading:true});
+const hayMat=toonM({color:0xd9c27a,map:strawTex,roughness:1});
+const wmat=c=>toonM({color:c,map:woodTex,roughness:.95,flatShading:true});
 function xdoor(w,h,x,y,z,col,trim,G){box(w,h,.06,col,x,y,z,G);const a=Math.atan2(h,w),L=Math.hypot(w,h)-.1;for(const s of[-1,1]){const b=box(L,.07,.04,trim,x,y,z+.05,G);b.rotation.z=s*a}
   box(w+.12,.08,.08,trim,x,y+h/2,z+.02,G);box(w+.12,.08,.08,trim,x,y-h/2+.04,z+.02,G);for(const s of[-1,1])box(.08,h,.08,trim,x+s*w/2,y,z+.02,G)}
 function win(x,y,z,G,ry=0){const W=new THREE.Group();W.position.set(x,y,z);W.rotation.y=ry;G.add(W);box(.56,.5,.05,0xf4ead8,0,0,0,W);box(.44,.38,.06,0x2a4a5a,0,0,.01,W);box(.04,.38,.07,0xf4ead8,0,0,.02,W);box(.44,.04,.07,0xf4ead8,0,0,.02,W);box(.62,.06,.12,0xf4ead8,0,-.27,.04,W)}
@@ -488,7 +491,7 @@ function shed(cx,cz,w,d,wall,roof,label,barn){const G=new THREE.Group();scene.ad
   const sm=c=>mat(c,{flatShading:false,roughness:.85}),rb=(w,h,d,r,c,x,y,z)=>mesh(rbox(w,h,d,r),typeof c=='object'?c:sm(c),x,y,z,G);rb(w+.2,b+.04,d+.2,.05,0x9a8a74,0,b/2,0);mesh(new THREE.BoxGeometry(w,H,d),wmat(wall),0,b+H/2,0,G);
   const sh=new THREE.Shape();sh.moveTo(-w/2,0);sh.lineTo(w/2,0);sh.lineTo(0,rh);sh.lineTo(-w/2,0);
   for(const sz of[-1,1])mesh(new THREE.ExtrudeGeometry(sh,{depth:.08,bevelEnabled:false}),wmat(wall),0,b+H,sz>0?d/2-.08:-d/2,G);
-  const ang=Math.atan2(rh,w/2),L=Math.hypot(w/2,rh)+.22;for(const sx of[-1,1]){const r=mesh(rbox(L,.12,d+.4,.05),new THREE.MeshStandardMaterial({color:roof,map:shingTex,roughness:.9}),sx*(w/4+.05),b+H+rh/2+.02,0,G);r.rotation.z=-sx*ang}
+  const ang=Math.atan2(rh,w/2),L=Math.hypot(w/2,rh)+.22;for(const sx of[-1,1]){const r=mesh(rbox(L,.12,d+.4,.05),toonM({color:roof,map:shingTex,roughness:.9}),sx*(w/4+.05),b+H+rh/2+.02,0,G);r.rotation.z=-sx*ang}
   rb(.2,.2,d+.5,.07,0x5a3519,0,b+H+rh+.05,0);
   for(const sx of[-1,1])for(const sz of[-1,1])rb(.14,H,.14,.05,T,sx*(w/2+.01),b+H/2,sz*(d/2+.01));
   for(const sx of[-1,1]){const e=box(Math.hypot(w/2,rh)+.05,.08,.08,T,sx*w/4,b+H+rh/2,d/2+.05,G);e.rotation.z=-sx*ang}
@@ -507,7 +510,7 @@ shed(33,7,3,3,0xd9b98a,0xa0522d,'COOP').rotation.y=-Math.PI/2;shed(34,13.5,4,5,0
  box(1,.06,.32,0x8a5a2b,5,.34,3.6);for(const x of[4.6,5.4])box(.06,.32,.28,0x6a4220,x,.17,3.6);
  mesh(new THREE.CylinderGeometry(.14,.18,.4,10),mat(0xc9a06a,{flatShading:false}),1.55,.2,3.55);mesh(new THREE.SphereGeometry(.17,10,8),mat(0xc9a06a,{flatShading:false}),1.55,.45,3.55)}
 {const H=new THREE.Group();scene.add(H);H.position.set(3.5,0,2);
- const sm=c=>mat(c,{flatShading:false,roughness:.85}),rb=(w,h,d,r,c,x,y,z,p=H)=>mesh(rbox(w,h,d,r),typeof c=='object'?c:sm(c),x,y,z,p);const wall=new THREE.MeshStandardMaterial({color:0xdcae76,map:plasterTex,roughness:1}),CR=0xf0d6a8;
+ const sm=c=>mat(c,{flatShading:false,roughness:.85}),rb=(w,h,d,r,c,x,y,z,p=H)=>mesh(rbox(w,h,d,r),typeof c=='object'?c:sm(c),x,y,z,p);const wall=toonM({color:0xdcae76,map:plasterTex,roughness:1}),CR=0xf0d6a8;
  rb(4,2.4,3,.1,wall,0,1.2,0);rb(4.12,.3,3.12,.08,0xb98a58,0,.15,0);rb(4.14,.14,3.14,.05,CR,0,2.44,0);
  const tooth=(x,z,ry,p=H,y=2.51)=>{const t=new THREE.Group();t.position.set(x,y,z);t.rotation.y=ry;p.add(t);rb(.24,.12,.12,.04,CR,0,.06,0,t);rb(.12,.12,.1,.04,CR,0,.17,0,t)};
  for(let i=0;i<11;i++){const x=-1.8+i*.36;tooth(x,-1.5,0);tooth(x,1.5,0)}for(let i=1;i<8;i++){const z=-1.5+i*.375;tooth(-2,z,Math.PI/2);tooth(2,z,Math.PI/2)}
@@ -560,7 +563,7 @@ let coin;{const G=new THREE.Group();scene.add(G);G.position.set(18,0,3);G.scale.
  const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#4a2c14';g.fillRect(0,0,256,128);g.strokeStyle='#ffd48a';g.lineWidth=6;g.strokeRect(6,6,244,116);g.fillStyle='#ffd48a';g.font='800 50px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('SELL',128,48);g.font='600 24px Rubik, sans-serif';g.fillText('paid next morning',128,94);
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(1,.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));sg.position.set(.5,1.25,.27);G.add(sg);
  coin=new THREE.Group();coin.position.set(18,2.1,3);scene.add(coin);
- const cm=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.07,20),new THREE.MeshStandardMaterial({color:0xffc23a,emissive:0x7a4a00,metalness:.6,roughness:.35}));cm.rotation.x=Math.PI/2;coin.add(cm);
+ const cm=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.07,20),toonM({color:0xffc23a,emissive:0x7a4a00,metalness:.6,roughness:.35}));cm.rotation.x=Math.PI/2;coin.add(cm);
  const cd=document.createElement('canvas');cd.width=cd.height=64;const g2=cd.getContext('2d');g2.fillStyle='#e0a020';g2.beginPath();g2.arc(32,32,30,0,7);g2.fill();g2.fillStyle='#7a4a00';g2.font='800 40px Rubik, sans-serif';g2.textAlign='center';g2.textBaseline='middle';g2.fillText('$',32,34);
  for(const z of [.04,-.04]){const d=new THREE.Mesh(new THREE.CircleGeometry(.24,20),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cd)}));d.position.z=z;if(z<0)d.rotation.y=Math.PI;coin.add(d)}}
 
@@ -605,7 +608,8 @@ function applyUnlocks(){
 // crops
 const plots={};
 function leaf(G,x,y,z,sz,c,ry,flat=.4){const m=mesh(leafG,c,x,y,z,G);m.scale.set(sz,sz*flat,sz*1.25);m.rotation.set(.35,ry,0);return m}
-function rebuild(key){
+function rebuild(key){drawPlot(key);if(plots[key])outline(plots[key],1)}
+function drawPlot(key){
   if(plots[key]){scene.remove(plots[key]);plots[key]=null}
   const f=S.F[key];if(!f||!f.t)return;
   const [x,z]=key.split(',').map(Number),G=new THREE.Group();G.position.set(x,0,z);scene.add(G);plots[key]=G;
@@ -657,12 +661,13 @@ function rbox(w,h,d,rr,seg=5){const g=new THREE.BoxGeometry(w,h,d,seg,seg,seg),p
  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);q.set(cl(v.x,hx),cl(v.y,hy),cl(v.z,hz));v.sub(q).normalize();n.setXYZ(i,v.x,v.y,v.z);v.multiplyScalar(rr).add(q);p.setXYZ(i,v.x,v.y,v.z)}return g}
 // cartoon outline: a dark back-face shell pushed out along the normals (inverted hull)
 const OLM=new THREE.MeshBasicMaterial({color:0x2a1a10,side:THREE.BackSide});
-function outline(G){G.updateWorldMatrix(true,true);const s=new THREE.Vector3(),L=[];G.traverse(m=>{if(m.isMesh&&!m.material.isMeshBasicMaterial&&!m.material.transparent)L.push(m)});
+// small: only things under 6 wide and not flat (skips ground and floors); each mesh is checked once (userData.ol)
+function outline(G,small){G.updateWorldMatrix(true,true);const s=new THREE.Vector3(),L=[];G.traverse(m=>{if(m.isMesh&&!m.userData.ol&&!m.material.isMeshBasicMaterial&&!m.material.transparent){m.userData.ol=1;if(!small||(new THREE.Box3().setFromObject(m).getSize(s),Math.max(s.x,s.z)<6&&s.y>.02))L.push(m)}});
  for(const m of L){m.getWorldScale(s);const t=.012/((s.x+s.y+s.z)/3),g=m.geometry.clone(),p=g.attributes.position,n=g.attributes.normal;
   for(let k=0;k<p.count;k++)p.setXYZ(k,p.getX(k)+n.getX(k)*t,p.getY(k)+n.getY(k)*t,p.getZ(k)+n.getZ(k)*t);m.add(new THREE.Mesh(g,OLM))}}
 const blink=(L,now,ph)=>{if(!L)return;const c=(now+ph)%4.2<.12;for(const e of L){if(e.userData.sy==null)e.userData.sy=e.scale.y;e.scale.y=c?e.userData.sy*.12:e.userData.sy}};
 function farmer(o={}){ // v30: toy-style characters from the user's concept art
- const sm=(c,o)=>mat(c,Object.assign({flatShading:false,roughness:.8},o)),KM=new THREE.MeshStandardMaterial({map:kTex,roughness:.9});
+ const sm=(c,o)=>mat(c,Object.assign({flatShading:false,roughness:.8},o)),KM=toonM({map:kTex,roughness:.9});
  const SKIN=o.skin||0xe0b080,BR=o.vest||0x6e4a2c,BRD=o.vest2||0x5a3a22,BLK=0x1c1612,HR=o.hair||BLK,SND=o.sandal||BR,WH=0xf7f5ef;
  const G=new THREE.Group(),b=(w,h,d,rr,c,x,y,z,p=G)=>mesh(rbox(w,h,d,rr),typeof c=='object'?c:sm(c),x,y,z,p);
  // feet: sandals with toes
@@ -672,7 +677,7 @@ function farmer(o={}){ // v30: toy-style characters from the user's concept art
  // vest: two front halves + back, with pockets and flag
  for(const sx of[-1,1]){b(.2,.5,.35,.06,BR,sx*.135,.63,0);b(.11,.1,.025,.02,BRD,sx*.13,.5,.175);b(.11,.025,.03,.01,0x4a2c18,sx*.13,.55,.178)}
  b(.09,.08,.025,.02,BRD,-.13,.74,.175);
- if(!o.old){const fl=new THREE.Mesh(new THREE.PlaneGeometry(.1,.05),new THREE.MeshStandardMaterial({map:flagTex,roughness:.8}));fl.position.set(.13,.76,.178);G.add(fl)}
+ if(!o.old){const fl=new THREE.Mesh(new THREE.PlaneGeometry(.1,.05),toonM({map:flagTex,roughness:.8}));fl.position.set(.13,.76,.178);G.add(fl)}
  // arms (pivot at the shoulder so the game can swing them)
  const arms=[];for(const sx of[-1,1]){const A=new THREE.Group();A.position.set(sx*.29,.84,0);A.rotation.z=sx*.08;G.add(A);arms.push(A);
   b(.13,.36,.14,.06,WH,0,-.15,0,A);b(.15,.16,.16,.06,BR,0,-.03,0,A);b(.12,.12,.12,.045,SKIN,0,-.38,0,A);if(sx<0)b(.135,.035,.135,.015,BLK,0,-.31,0,A)}
@@ -850,7 +855,7 @@ $('box').onclick=e=>{
   if(b.dataset.x=='close')closeDlg();
   if(b.dataset.tool){S.tool=b.dataset.tool;setTool();hud();save();closeDlg()}
   if(b.dataset.x=='sleep'){closeDlg();sleep(false)}
-  if(b.dataset.x=='reset'){for(const k in plots)rebuild(k);fresh();for(const k in plots)rebuild(k);updatePalms();setTool();save();hud();closeDlg()}
+  if(b.dataset.x=='reset'){fresh();save();location.reload()} // reload clears every old mesh: animals, built rooms, plots
   if(b.dataset.buy){const k=b.dataset.buy,c=CROPS[k]||PALM,n=+b.dataset.n||1;if(S.money>=c.buy*n){S.money-=c.buy*n;S.seeds[k]+=n;save();hud();setTool();const t=$('box').scrollTop;shop();$('box').scrollTop=t;toast(`Bought ${n} ${k=='palm'?'palm sapling':c.n.toLowerCase()+' seed bag'}${n>1?'s':''}. You have ${S.seeds[k]} now.`)}}
   if(b.dataset.sd){const k=b.dataset.sd,v=b.dataset.v;sel[k]=v=='all'?S.bag[k]:Math.max(0,Math.min(S.bag[k],sel[k]+(+v)));sellDlg()}
   const x=b.dataset.x;
@@ -879,7 +884,7 @@ $('box').onclick=e=>{
 $('newg').onclick=()=>dialog(`<h2>Start a new game?</h2><p>Your farm and all your money will be lost.</p><div class="btns"><button class="b1" data-x="reset">Yes, start over</button><button class="b2" data-x="close">No, keep playing</button></div>`);
 
 const parts=[],pGeo=new THREE.BoxGeometry(1,1,1),tp=(x,z,y)=>({x,y,z});
-function emit(n,pos,c,o={}){for(let i=0;i<n;i++){const m=new THREE.Mesh(pGeo,mat(c));const z=(o.s||.05)*(.6+Math.random()*.8);m.scale.setScalar(z);const sp=o.spread??.3;
+function emit(n,pos,c,o={}){for(let i=0;i<n;i++){const m=new THREE.Mesh(pGeo,mat(c));m.userData.ol=1;const z=(o.s||.05)*(.6+Math.random()*.8);m.scale.setScalar(z);const sp=o.spread??.3;
   m.position.set(pos.x+(Math.random()-.5)*sp,pos.y,pos.z+(Math.random()-.5)*sp);scene.add(m);
   parts.push({m,v:new THREE.Vector3((Math.random()-.5)*(o.vx??1),(o.vy??1.5)*(.6+Math.random()*.6),(Math.random()-.5)*(o.vx??1)),life:(o.life||.8)*(.8+Math.random()*.4),t:0,g:o.g??9,z,shrink:o.shrink})}}
 function stepParts(dt){for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.t+=dt;q.v.y-=q.g*dt;q.m.position.addScaledVector(q.v,dt);
@@ -902,10 +907,11 @@ const ROOMS={house:{ox:100,oz:100,exit:{x:3,y:4.4,a:0},lv:[['3333333333','3bb0t0
 const RC={'3':3,'0':0,'7':7,b:10,c:11,t:12,k:13,s:14,r:15,n:17,f:20,o:22,v:23,i:24,w:25,d:10,u:27};
 const tileAt=(x,y)=>{if(!S.in)return M[y]?.[x];const R=ROOMS[S.in];return R.g[y-R.oz]?.[x-R.ox]};
 let snapCam=true,abu;
-function buildRoom(name){const R=ROOMS[name];if(R.G)scene.remove(R.G);if(R.lv)R.rows=R.lv[lvl(name)];const w=R.rows[0].length,h=R.rows.length,G=R.G=new THREE.Group();scene.add(G);
+function buildRoom(name){drawRoom(name);outline(ROOMS[name].G,1)}
+function drawRoom(name){const R=ROOMS[name];if(R.G)scene.remove(R.G);if(R.lv)R.rows=R.lv[lvl(name)];const w=R.rows[0].length,h=R.rows.length,G=R.G=new THREE.Group();scene.add(G);
   R.g=R.rows.map(r=>[...r].map(c=>RC[c]));R.cx=R.ox+(w-1)/2;R.cz=R.oz+(h-1)/2;
   const wood=name=='coop'||name=='barn',ft=(wood?strawTex:woodTex).clone();ft.repeat.set(w/2,h/2);ft.needsUpdate=true;
-  mesh(new THREE.BoxGeometry(w,.1,h),new THREE.MeshStandardMaterial({color:R.floor,map:ft,roughness:1}),R.cx,-.05,R.cz,G).castShadow=false;const WM=wood?wmat(R.wall):R.wall;
+  mesh(new THREE.BoxGeometry(w,.1,h),toonM({color:R.floor,map:ft,roughness:1}),R.cx,-.05,R.cz,G).castShadow=false;const WM=wood?wmat(R.wall):R.wall;
   const L=new THREE.PointLight(0xffd9a0,1.1,14,1.5);L.position.set(R.cx,3,R.cz+.5);G.add(L);
   let bed=0,shelf=0,dbl=0;const sm=c=>mat(c,{flatShading:false,roughness:.85}),rb=(w,h,d,r,c,x,y,z)=>mesh(rbox(w,h,d,r),typeof c=='object'?c:sm(c),x,y,z,G);
   R.rows.forEach((row,j)=>[...row].forEach((c,i)=>{const x=R.ox+i,z=R.oz+j;
@@ -929,12 +935,12 @@ function buildRoom(name){const R=ROOMS[name];if(R.G)scene.remove(R.G);if(R.lv)R.
     if(c=='u'){const d=S.inc&&S.inc.d,p=document.createElement('canvas');p.width=128;p.height=64;const g=p.getContext('2d');g.fillStyle='#1c2a1c';g.fillRect(0,0,128,64);g.fillStyle=d?'#7dff8a':'#3a5a3a';g.font='800 '+(d==1?22:30)+'px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(d?(d==1?'TOMORROW':d+' DAYS'):'EMPTY',64,34);
       rb(.8,.42,.7,.07,0x8a5a2b,x,.21,z);rb(.84,.05,.74,.02,0xb88452,x,.44,z);rb(.42,.24,.02,.02,0x3a2210,x,.24,z+.345);const pn=new THREE.Mesh(new THREE.PlaneGeometry(.36,.18),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(p)}));pn.position.set(x,.24,z+.36);G.add(pn);
       mesh(new THREE.CylinderGeometry(.22,.18,.06,16),sm(0xd9c27a),x,.49,z,G);if(d){const e=mesh(new THREE.SphereGeometry(1,14,10),sm(0xf2e2c4),x,.58,z,G);e.scale.set(.075,.095,.075);if(d==1)for(let k=0;k<4;k++)box(.03,.006,.006,0x5a4630,x-.03+k*.02,.6+(k%2)*.012,z+.07,G).rotation.z=k%2?.6:-.6}
-      const dm=mesh(new THREE.SphereGeometry(.34,24,12,0,6.29,0,1.5),new THREE.MeshStandardMaterial({color:0xcfeaf2,transparent:true,opacity:.28,roughness:.1,depthWrite:false}),x,.46,z,G);dm.castShadow=false;
+      const dm=mesh(new THREE.SphereGeometry(.34,24,12,0,6.29,0,1.5),toonM({color:0xcfeaf2,transparent:true,opacity:.28,roughness:.1,depthWrite:false}),x,.46,z,G);dm.castShadow=false;
       rb(.06,.08,.06,.02,0x3a3a3a,x,.83,z);mesh(new THREE.SphereGeometry(.05,12,10),new THREE.MeshBasicMaterial({color:d?0xffb050:0x6a5a4a}),x,.78,z,G)}
     if(c=='n'){abu=farmer(ABUO).G;abu.position.set(x,0,z);abu.scale.setScalar(1.1);G.add(abu);outline(abu)}
   }));
   const back=R.oz+.53;for(const k of[2,w-3])if(R.rows[0][k]=='3')win(R.ox+k,.85,back,G);
-  if(name=='house'){const rg=mesh(new THREE.BoxGeometry(2.4,.02,1.6),new THREE.MeshStandardMaterial({map:rugTex,roughness:1}),R.cx,.01,R.cz,G);rg.receiveShadow=true;
+  if(name=='house'){const rg=mesh(new THREE.BoxGeometry(2.4,.02,1.6),toonM({map:rugTex,roughness:1}),R.cx,.01,R.cz,G);rg.receiveShadow=true;
     for(const k of[1,w-2]){box(.08,.3,.08,0x5a3519,R.ox+k,.9,R.oz+.55,G);mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffd48a}),R.ox+k,1.08,R.oz+.6,G)}
     box(.5,.4,.04,0x6a4220,R.ox+w/2-.5,.95,back,G);{const px=R.ox+w-2,pz=R.oz+h-2;mesh(new THREE.CylinderGeometry(.18,.13,.32,12),sm(0xb0623a),px+.2,.16,pz+.2,G);const pl=mesh(new THREE.IcosahedronGeometry(.28,1),sm(0x4f8a2e),px+.2,.5,pz+.2,G);pl.scale.y=1.3;R.g[h-2][w-2]=26}
     {const tx=R.cx,tz=R.cz;mesh(new THREE.CylinderGeometry(.3,.3,.03,20),sm(0xd9a43a),tx,.03,tz,G);mesh(new THREE.CylinderGeometry(.05,.09,.18,12),sm(0xd9b45a),tx-.08,.13,tz,G);mesh(new THREE.ConeGeometry(.06,.08,12),sm(0xd9b45a),tx-.08,.26,tz,G);const sp=mesh(new THREE.CylinderGeometry(.012,.02,.16,6),sm(0xd9b45a),tx+.02,.18,tz,G);sp.rotation.z=-.9;
@@ -1196,7 +1202,8 @@ function pollPad(){const gp=[...(navigator.getGamepads?navigator.getGamepads():[
   padV.x=Math.abs(x)>.2?x:0;padV.y=Math.abs(y)>.2?y:0;padRun=B[7]||B[6];
   if(hit(0))act();if(hit(1))putAway();if(hit(2))bag();if(hit(3))questLog();if(hit(9)||hit(8))menu();
   if(hit(4)||hit(5)){const l=inv(),k=l.findIndex(t=>t.k==S.tool),n=l[(k+(hit(5)?1:-1)+l.length)%l.length];if(n){S.tool=n.k;setTool();hud();toast('In hand: '+n.n)}}}
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;pollPad();update(dt);render(dt);requestAnimationFrame(loop)}
+let inkN=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!(inkN++%60))outline(scene,1);pollPad();update(dt);render(dt);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 window.__sleep=sleep;window.__close=()=>{while(queue.length)queue.pop();closeDlg()};window._farm={act,putAway,get anim(){return anim},set running(v){running=v},get S(){return S},rebuild,updatePalms,hud,setTool,checkQ};
 if(S.day==1&&S.season==0&&S.min==360)dialog(`<h2>Welcome to Oasis Farm</h2><p>You've inherited a small farm beside the falaj, with $500, five hearts and a few seeds.</p><p>Buy seeds at Abu Salem's store (the green SEEDS sign, open 10 am to 5 pm, closed Friday and Saturday) and sell at the crate with the spinning coin. Water every day: a plant left dry for two days withers. Cucumbers and strawberries keep fruiting after each harvest.</p><p>Follow the quests in the top corner to earn hearts, better tools and more land.</p><div class="btns"><button class="b1" data-x="close">Let's begin</button></div>`);
