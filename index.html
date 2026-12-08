@@ -320,7 +320,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('load').textContent='Could not load the 3D engine. Check your connection and reload.';throw new Error('no three')}
-const VERSION='53';
+const VERSION='54';
 const MW=40,MH=24,FY=22;
 const SEASONS=['Spring','Summer','Autumn','Winter'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
@@ -438,15 +438,17 @@ const melMat=new THREE.MeshStandardMaterial({map:melTex,roughness:.55});
 const leafG=new THREE.IcosahedronGeometry(1,0),stakeG=new THREE.CylinderGeometry(.015,.02,1,5),fruitG=new THREE.IcosahedronGeometry(1,1),melG=new THREE.SphereGeometry(1,14,10),cucG=new THREE.CylinderGeometry(.04,.035,.26,7),bladeG=new THREE.ConeGeometry(.022,.3,3).translate(0,.15,0);
 const LEAF=[0x4f8a2e,0x3f7a26,0x5f9a35];
 // ground inside the wall
+const SNOWM=[];let snowOn=false;
+const snowGround=on=>{if(on==snowOn)return;snowOn=on;for(const[m,c]of SNOWM){if(!m.userData.c0)m.userData.c0=m.color.clone();on?m.color.setRGB(...c):m.color.copy(m.userData.c0)}};
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(MW,MH,MW*2,MH*2),new THREE.MeshLambertMaterial({vertexColors:true,map:sandTex}));
 {const g=ground.geometry,p=g.attributes.position,col=[];for(let i=0;i<p.count;i++){const v=.9+rnd(i*1.7)*.12;col.push(.89*v,.76*v,.55*v)}g.setAttribute('color',new THREE.Float32BufferAttribute(col,3))}
-ground.rotation.x=-Math.PI/2;ground.position.set(MW/2-.5,0,MH/2-.5);ground.receiveShadow=true;scene.add(ground);
+ground.rotation.x=-Math.PI/2;ground.position.set(MW/2-.5,0,MH/2-.5);ground.receiveShadow=true;scene.add(ground);SNOWM.push([ground.material,[1.1,1.38,2.3]],[bedMat,[1.2,1.4,1.8]],[pathMat,[1.08,1.25,1.75]]);
 // dunes beyond the wall
 {const g=new THREE.PlaneGeometry(160,160,80,80),p=g.attributes.position,col=[];
  for(let i=0;i<p.count;i++){const x=p.getX(i)+MW/2,z=-p.getY(i)+MH/2;const dx=Math.max(0,Math.abs(x-MW/2)-MW/2-1),dz=Math.max(0,Math.abs(z-MH/2)-MH/2-1),d=Math.hypot(dx,dz);
   const h=Math.min(1,d/6)*(Math.sin(x*.18)*Math.cos(z*.13)*2.2+Math.sin(x*.07+z*.05)*3+2.5);p.setZ(i,h-.05);const v=.86+h*.03;col.push(.9*v,.74*v,.5*v)}
  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
- const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,map:duneTex,flatShading:true,roughness:1,metalness:0}));m.rotation.x=-Math.PI/2;m.position.set(MW/2-.5,-.01,MH/2-.5);m.receiveShadow=true;scene.add(m)}
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,map:duneTex,flatShading:true,roughness:1,metalness:0}));m.rotation.x=-Math.PI/2;m.position.set(MW/2-.5,-.01,MH/2-.5);m.receiveShadow=true;scene.add(m);SNOWM.push([m.material,[1.12,1.42,2.4]])}
 
 // tiles
 for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
@@ -772,7 +774,7 @@ function sleep(passed){
   for(const a of S.an)if(lvl(AN[a.t].home)>=2){const src=S.bag.alf>0?S.bag:S.chest.alf>0?S.chest:null;if(src){src.alf--;a.f=1}}drawAnimals();
   for(const k in S.pp)if(S.pp[k]>0){S.pp[k]--;if(!S.pp[k])S.P[k]=3;plantPalm(k)}
   for(const k in S.P)S.P[k]=Math.max(0,S.P[k]-1);updatePalms();
-  S.wx=S.fc;const r=Math.random(),win=(S.day==30?S.season+1:S.season)%4==3;S.fc=r<(win?.35:.15)?(win?'snow':'rain'):r<(win?.4:.25)?'sand':'sun';
+  S.wx=S.fc;const r=Math.random(),win=(S.day==30?S.season+1:S.season)%4==3;S.fc=win?'snow':r<.15?'rain':r<.25?'sand':'sun';
   if(S.wx=='rain')for(const key in S.F){const f=S.F[key];if(f.c&&!f.c.dead){f.w=true;rebuild(key)}}
   S.day++;S.dn++;if(S.day>30){S.day=1;S.season=(S.season+1)%4}
   let gone=0;if(S.day==1)for(const key in S.F){const c=S.F[key].c;if(c&&!c.dead&&!inS(CROPS[c.k],S.season)){c.dead=true;gone++;rebuild(key)}}
@@ -1103,7 +1105,7 @@ let swing=0,walkT=0,frame=0;
 const wxN=500,wxA=new Float32Array(wxN*3),wxG=new THREE.BufferGeometry();wxG.setAttribute('position',new THREE.BufferAttribute(wxA,3));
 const wxM=new THREE.PointsMaterial({size:.08,color:0xb8dcff,transparent:true,opacity:.75,depthWrite:false}),wxP=new THREE.Points(wxG,wxM);wxP.frustumCulled=false;scene.add(wxP);
 const C_RAIN=new THREE.Color(0x6a7480),C_SNOW=new THREE.Color(0xdfe6ee),C_SAND=new THREE.Color(0xd2a86a),C_IN=new THREE.Color(0x24160c);
-function stepWx(dt){const out=!S.in,w=out?S.wx:'sun';
+function stepWx(dt){const out=!S.in,w=out?(S.season==3?'snow':S.wx):'sun';snowGround(S.season==3);
   if(S.in)scene.background.copy(C_IN);
   else if(w=='rain'){sun.intensity*=.35;hemi.intensity*=.85;scene.background.lerp(C_RAIN,.6);scene.fog.color.lerp(C_RAIN,.5)}
   else if(w=='snow'){sun.intensity*=.6;scene.background.lerp(C_SNOW,.7);scene.fog.color.lerp(C_SNOW,.6)}
