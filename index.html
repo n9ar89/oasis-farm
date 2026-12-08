@@ -285,7 +285,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="hud">
     <span><b id="wday">Sunday</b> · <b id="season">Spring</b> · Day <b id="day">1</b></span>
     <span>Time <b id="clock">6:00 am</b></span>
-    <span>Money <b id="money">$100</b></span>
+    <span>Money <b id="money">$500</b></span>
     <span class="en" aria-label="Energy"><span class="hearts" id="hearts"></span></span>
   </div>
   <div class="screen" id="screen">
@@ -320,53 +320,57 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('load').textContent='Could not load the 3D engine. Check your connection and reload.';throw new Error('no three')}
-const VERSION='54';
+const VERSION='61';
 const MW=40,MH=24,FY=22;
 const SEASONS=['Spring','Summer','Autumn','Winter'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
 const CROPS={
- tom:{n:'Tomato',s:0,v:'bush',fc:0xd3341f,fz:.065,d:4,re:2,max:4,y:2,buy:48,sell:5},
- cuc:{n:'Cucumber',s:0,v:'trellis',fc:0x2f6a22,d:3,re:2,max:4,y:2,buy:36,sell:4},
- let:{n:'Lettuce',s:0,v:'head',fc:0x9fd06a,d:3,y:1,buy:24,sell:14},
- mel:{n:'Watermelon',s:1,v:'vine',fc:0x2f7a2a,d:7,y:1,buy:90,sell:40},
- okr:{n:'Okra',s:1,v:'bush',fc:0x5f9a35,long:1,fz:.6,d:4,re:2,max:4,y:2,buy:60,sell:5},
- pep:{n:'Chili pepper',s:1,v:'bush',fc:0xd8281a,long:1,fz:.5,d:5,re:3,max:4,y:3,buy:72,sell:4},
- egg:{n:'Eggplant',s:2,v:'bush',fc:0x4a2060,fz:.06,tall:1.6,d:5,re:2,max:4,y:2,buy:60,sell:5},
- pum:{n:'Pumpkin',s:2,v:'vine',fc:0xe07a1f,d:8,y:1,buy:120,sell:55},
- alf:{n:'Grass',s:9,v:'grass',d:4,re:3,max:6,y:2,buy:60,sell:2},
- car:{n:'Carrot',s:2,v:'root',fc:0xe8741c,d:4,y:1,buy:36,sell:17},};
+ tur:{n:'Turnip',s:0,v:'root',fc:0xf2eee2,d:4,buy:120,sell:60},
+ ptt:{n:'Potato',s:0,v:'bush',low:1,fc:0xf4f0e6,fz:.035,d:7,buy:150,sell:80},
+ cuc:{n:'Cucumber',s:0,v:'trellis',fc:0x2f6a22,d:9,re:5,buy:200,sell:60},
+ str:{n:'Strawberry',s:0,v:'bush',low:1,fc:0xd8283a,fz:.045,tall:1.2,d:8,re:2,buy:150,sell:30},
+ cab:{n:'Cabbage',s:0,v:'head',fc:0xc4dc96,d:14,buy:500,sell:250},
+ tom:{n:'Tomato',s:1,v:'bush',fc:0xd3341f,fz:.065,d:9,re:3,buy:200,sell:60},
+ crn:{n:'Corn',s:1,v:'stalk',fc:0xf0c840,d:14,re:3,buy:300,sell:100},
+ oni:{n:'Onion',s:1,v:'root',fc:0xd9a066,d:7,buy:150,sell:80},
+ pum:{n:'Pumpkin',s:1,v:'vine',fc:0xe07a1f,d:14,buy:500,sell:250},
+ pin:{n:'Pineapple',s:1,v:'pine',fc:0xd9a030,d:20,re:5,buy:1000,sell:500},
+ egg:{n:'Eggplant',s:2,v:'bush',fc:0x4a2060,fz:.06,tall:1.6,d:9,re:3,buy:120,sell:80},
+ car:{n:'Carrot',s:2,v:'root',fc:0xe8741c,d:7,buy:300,sell:120},
+ swp:{n:'Sweet potato',s:2,v:'vine',fc:0xa0384a,fz:.35,d:5,re:2,buy:300,sell:120},
+ pep:{n:'Green pepper',s:2,v:'bush',fc:0x5cb83a,fz:.08,tall:1.2,d:7,re:2,buy:150,sell:40},
+ spi:{n:'Spinach',s:2,v:'head',fc:0x3f7a2e,d:5,buy:200,sell:80},
+ alf:{n:'Grass',s:9,v:'grass',d:12,re:10,buy:500,sell:10},};
 // tool tiers: m metal, hi/lo icon shades, h handle, ring trim (null = none)
 const TIER=[{m:0x9aa3a8,hi:'#c9d0d4',lo:'#5f6b70',h:0x8a5a2b,ring:null},{m:0xb0773a,hi:'#e0a868',lo:'#7a4a1c',h:0x6e4322,ring:0xb0773a},{m:0x8fa6b8,hi:'#e4eef4',lo:'#4f6476',h:0x2a2a2e,ring:0xc8d4dc},{m:0xe0b030,hi:'#ffe58a',lo:'#9a7010',h:0x4a2c14,ring:0xe0b030}];
-const HOE=[{n:'Hoe',c:0,e:5,w:1},{n:'Bronze hoe',c:250,e:4,w:3},{n:'Steel hoe',c:700,e:3,w:3},{n:'Gold hoe',c:1600,e:2,w:9}];
-const CAN=[{n:'Watering can',c:0,cap:20,w:1},{n:'Bronze can',c:250,cap:30,w:3},{n:'Steel can',c:700,cap:50,w:3},{n:'Gold can',c:1600,cap:80,w:9}];
-const DATES={n:'Dates',sell:5};
+const HOE=[{n:'Hoe',c:0,e:1,w:1},{n:'Bronze hoe',c:1000,e:2,w:3},{n:'Steel hoe',c:2000,e:3,w:6},{n:'Gold hoe',c:3000,e:4,w:9}];
+const CAN=[{n:'Watering can',c:0,e:1,cap:20,w:1},{n:'Bronze can',c:1000,e:2,cap:30,w:3},{n:'Steel can',c:2000,e:3,cap:50,w:6},{n:'Gold can',c:3000,e:4,cap:80,w:9}];
+const DATES={n:'Dates',sell:40};
 const inS=(c,s)=>c.s==s||(c.s==9&&s<3); // s:9 = spring to autumn
-const GOODS={dates:DATES,alf:{n:'Fodder',sell:2},eggs:{n:'Egg',sell:27},milk:{n:'Milk',sell:40},wool:{n:'Wool',sell:135}};
-const UT={pot:{n:'Cooking pot',c:400,d:'For stews, soups and karak'},pan:{n:'Frying pan',c:300,d:'For shakshuka'},knife:{n:'Knife and board',c:250,d:'For salads'}};
-const RECIPES=[{k:'d_sal',n:'Salad',need:{tom:1,cuc:1},u:'knife',e:20,sell:30},{k:'d_tea',n:'Karak tea',need:{milk:1},u:'pot',e:20,sell:55},
- {k:'d_shk',n:'Shakshuka',need:{eggs:2,tom:1},u:'pan',e:40,sell:80},{k:'d_okr',n:'Okra stew',need:{okr:2,tom:1},u:'pot',e:40,sell:60},
- {k:'d_pum',n:'Pumpkin soup',need:{pum:1},u:'pot',e:40,sell:90},{k:'d_cak',n:'Date cake',need:{dates:3,eggs:1,milk:1},u:null,e:60,sell:115}];
+const GOODS={dates:DATES,alf:{n:'Fodder',sell:10},eggs:{n:'Egg',sell:50},milk:{n:'Milk',sell:150},wool:{n:'Wool',sell:400}};
+const UT={pot:{n:'Cooking pot',c:2000,d:'For stews, soups and karak'},pan:{n:'Frying pan',c:2500,d:'For shakshuka'},knife:{n:'Knife and board',c:3000,d:'For salads'}};
+const RECIPES=[{k:'d_sal',n:'Salad',need:{tom:1,cuc:1},u:'knife',e:20,sell:230},{k:'d_tea',n:'Karak tea',need:{milk:1},u:'pot',e:20,sell:410},
+ {k:'d_shk',n:'Shakshuka',need:{eggs:2,tom:1},u:'pan',e:40,sell:600},{k:'d_veg',n:'Vegetable stew',need:{ptt:2,oni:1},u:'pot',e:40,sell:450},
+ {k:'d_pum',n:'Pumpkin soup',need:{pum:1},u:'pot',e:40,sell:680},{k:'d_cak',n:'Date cake',need:{dates:3,eggs:1,milk:1},u:null,e:60,sell:860}];
 const RK={};RECIPES.forEach(r=>{GOODS[r.k]={n:r.n,sell:r.sell};RK[r.k]=r});
-const AN={chick:{n:'Chicken',buy:150,p:'eggs',home:'coop',d:'Lays an egg every day it is fed. Hatch your own eggs in the coop incubator'},cow:{n:'Cow',buy:800,p:'milk',home:'barn',d:'Gives milk every day it is fed'},sheep:{n:'Sheep',buy:600,p:'wool',home:'barn',d:'Grows a fleece after 4 days of feeding'}};
+const AN={chick:{n:'Chicken',buy:1500,p:'eggs',home:'coop',d:'Lays an egg every day it is fed. Hatch your own eggs in the coop incubator'},cow:{n:'Cow',buy:6000,p:'milk',home:'barn',d:'Gives milk every day it is fed'},sheep:{n:'Sheep',buy:4000,p:'wool',home:'barn',d:'Grows a fleece after 4 days of feeding'}};
 const QUESTS=[
  {t:'Break ground',d:'Till 40 plots of soil with the hoe',k:'tilled',n:40,r:{heart:1},rt:'+1 heart (6 hearts)'},
- {t:'Sow the field',d:'Plant 36 plots (a seed bag sows 3×3)',k:'planted',n:36,r:{money:40},rt:'$40'},
- {t:'A drink for the crops',d:'Water planted plots 100 times',k:'watered',n:100,r:{money:60},rt:'$60'},
+ {t:'Sow the field',d:'Plant 36 plots (a seed bag sows 3×3)',k:'planted',n:36,r:{money:400},rt:'$400'},
+ {t:'A drink for the crops',d:'Water planted plots 100 times',k:'watered',n:100,r:{money:600},rt:'$600'},
  {t:'First baskets',d:'Harvest 40 crops',k:'harvested',n:40,r:{heart:1},rt:'+1 heart'},
- {t:'Sweet dates',d:'Pick 30 dates from your own palms (buy saplings from Abu Salem)',k:'dates',n:30,r:{money:100},rt:'$100'},
- {t:'Open for business',d:'Sell 150 items at the SELL crate (the spinning coin, by the path above the field)',k:'shipped',n:150,r:{money:150},rt:'$150'},
- {t:'Making a living',d:'Earn $1,500 from sales',k:'earned',n:1500,r:{heart:1,seeds:{mel:1}},rt:'+1 heart and a bag of watermelon seeds'},
- {t:'Melon season',d:'Harvest 15 watermelons (they grow in Summer)',k:'mel',n:15,r:{seeds:{palm:6}},rt:'6 palm saplings to plant'},
- {t:'Growing farm',d:'Earn $6,000 from sales',k:'earned',n:6000,r:{money:500},rt:'$500'},
+ {t:'Sweet dates',d:'Pick 30 dates from your own palms (buy saplings from Abu Salem)',k:'dates',n:30,r:{money:1000},rt:'$1,000'},
+ {t:'Open for business',d:'Sell 150 items at the SELL crate (the spinning coin, by the path above the field)',k:'shipped',n:150,r:{money:1500},rt:'$1,500'},
+ {t:'Making a living',d:'Earn $15,000 from sales',k:'earned',n:15000,r:{heart:1,seeds:{pum:1}},rt:'+1 heart and a bag of pumpkin seeds'},
+ {t:'Pumpkin season',d:'Harvest 15 pumpkins (they grow in Summer)',k:'pum',n:15,r:{seeds:{palm:6}},rt:'6 palm saplings to plant'},
+ {t:'Growing farm',d:'Earn $60,000 from sales',k:'earned',n:60000,r:{money:5000},rt:'$5,000'},
  {t:'Master of the oasis',d:'Harvest 500 crops in total',k:'harvested',n:500,r:{heart:2},rt:'+2 hearts'}];
 const tl=k=>k=='hoe'?{k,n:HOE[S.up.hl].n}:k=='can'?{k,n:CAN[S.up.cl].n}:k=='palm'?{k,n:'Palm sapling'}:CROPS[k]?{k,n:CROPS[k].n+' seed bag'}:null;
 const inv=()=>['hoe','can',...Object.keys(CROPS).filter(k=>S.seeds[k]>0),...(S.seeds.palm>0?['palm']:[])].map(tl);
-const PALM={n:'Palm sapling',buy:30,grow:6};
+const PALM={n:'Palm sapling',buy:450,grow:6};
 // v36 medium difficulty: buying costs 1.5x, selling pays 0.75x, work tires you 1.5x
-const BUYX=1.5,SELLX=.75,TIRE=1.5,bp=v=>Math.round(v*BUYX),sp=v=>Math.max(1,Math.round(v*SELLX)),FOD=bp(10),SPR=bp(1500);
-for(const c of Object.values(CROPS)){c.buy=bp(c.buy);c.sell=sp(c.sell)}
-for(const k in GOODS)GOODS[k].sell=sp(GOODS[k].sell);RECIPES.forEach(r=>r.sell=GOODS[r.k].sell);
-[...HOE,...CAN].forEach(t=>t.c=bp(t.c));HOE.forEach(t=>t.e*=TIRE);for(const u of Object.values(UT))u.c=bp(u.c);for(const a of Object.values(AN))a.buy=bp(a.buy);PALM.buy=bp(PALM.buy);
+// prices are Harvest Moon: Back to Nature's; dates, palms, dishes, sprinkler and coop/barn level 2 have no match there and keep their old balance
+const FOD=20,SPR=22500;
 const rnd=s=>{s=Math.sin(s*12.9898)*43758.5453;return s-Math.floor(s)};
 
 // map: 0 sand,1 field,2 falaj,3 wall,4 house,5 palm,6 path,8 crate,9 store
@@ -386,10 +390,12 @@ M[3][18]=8;
 
 // ---------- state ----------
 let S;
-function fresh(){S={day:1,dn:0,season:0,min:360,money:50,energy:100,maxE:100,q:0,st:{},up:{can:20,hoe:5,wcan:false,whoe:false,spr:false},water:20,tool:'hoe',bags:1,map2:1,an:[],kit:{},seeds:{tom:1,cuc:1,palm:0},bag:{},box:{},F:{},pp:{},chest:{},wx:'sun',fc:'sun',in:null,P:{},p:{x:3,y:5,a:0}};S.up.hl=S.up.cl=0;for(const k in CROPS)S.seeds[k]=S.seeds[k]||0}
+function fresh(){S={day:1,dn:0,season:0,min:360,money:500,x10:1,btn:1,energy:100,maxE:100,q:0,st:{},up:{spr:false,hl:0,cl:0},water:20,tool:'hoe',an:[],kit:{},seeds:{tur:1,ptt:1,palm:0},bag:{},box:{},F:{},pp:{},chest:{},wx:'sun',fc:'sun',in:null,P:{},p:{x:3,y:5,a:0}}}
 try{S=JSON.parse(localStorage.getItem('oasis-farm-3d'))}catch(e){}
 if(!S||!S.p)fresh();
-S.st=S.st||{};S.up=Object.assign({can:20,hoe:5,wcan:false,whoe:false,spr:false},S.up||{});S.maxE=S.maxE||100;for(const k in CROPS)S.seeds[k]=S.seeds[k]||0;if(typeof S.tool=='number')S.tool=['hoe','can','tom','cuc','mel','palm'][S.tool]||null;if(S.up.hl==null){S.up.hl=S.up.hoe<=2?3:S.up.whoe?1:0;S.up.cl=S.up.can>=50?2:S.up.wcan?1:0}if(S.water>CAN[S.up.cl].cap)S.water=CAN[S.up.cl].cap;S.seeds.palm=S.seeds.palm||0;S.an=S.an||[];S.kit=S.kit||{};if(!S.map2){const old={oni:14,cab:22,str:4},n={};for(const k in S.F){const c=S.F[k].c;if(c&&!c.dead&&CROPS[c.k])n[c.k]=(n[c.k]||0)+1}for(const k in n)S.seeds[k]+=Math.ceil(n[k]/9);S.seeds.palm+=Object.keys(S.pp||{}).length;S.F={};S.pp={};S.P={};S.in=null;S.p={x:3,y:5,a:0};for(const o of [S.bag,S.box,S.chest||{}])for(const k in old)if(o[k]){S.money+=o[k]*old[k];delete o[k]}for(const k in old)delete S.seeds[k];if(old[S.tool])S.tool='hoe';S.map2=1}if(!S.bags){for(const k in CROPS)S.seeds[k]=Math.ceil(S.seeds[k]/9);S.bags=1}S.pp=S.pp||{};S.chest=S.chest||{};S.wx=S.wx||'sun';S.fc=S.fc||'sun';S.in=S.in||null;if(S.up.hoe==3)S.up.hoe=5;S.q=S.q||0;S.money=Math.min(S.money,S.money>250&&!S.usd?100:S.money);S.usd=1;if(S.dn==null)S.dn=S.season*30+S.day-1;
+S.st=S.st||{};if(!S.x10){S.money*=10;S.st.earned=(S.st.earned||0)*10;S.x10=1} // v57 prices are x10: keep old saves just as rich
+S.maxE=S.maxE||100;for(const k in CROPS)S.seeds[k]=S.seeds[k]||0;if(S.water>CAN[S.up.cl].cap)S.water=CAN[S.up.cl].cap;S.seeds.palm=S.seeds.palm||0;S.an=S.an||[];S.kit=S.kit||{};if(!S.btn){const gone={let:[120,60],mel:[500,250],okr:[200,60]},n={};for(const k in S.F){const c=S.F[k].c;if(c&&gone[c.k]){if(!c.dead)n[c.k]=(n[c.k]||0)+1;S.F[k].c=null}}for(const k in gone){S.money+=((S.seeds[k]||0)+Math.ceil((n[k]||0)/9))*gone[k][0];delete S.seeds[k];for(const o of[S.bag,S.box,S.chest||{}]){S.money+=(o[k]||0)*gone[k][1];delete o[k]}}for(const o of[S.bag,S.box,S.chest||{}])if(o.d_okr){o.d_veg=(o.d_veg||0)+o.d_okr;delete o.d_okr}if(S.st.mel){S.st.pum=S.st.mel;delete S.st.mel}if(gone[S.tool])S.tool='hoe';S.btn=1} // v61: crops Back to Nature lacks are sold back
+S.pp=S.pp||{};S.chest=S.chest||{};S.wx=S.wx||'sun';S.fc=S.fc||'sun';S.in=S.in||null;S.q=S.q||0;if(S.dn==null)S.dn=S.season*30+S.day-1;
 const save=()=>{try{localStorage.setItem('oasis-farm-3d',JSON.stringify(S))}catch(e){}};
 
 // ---------- three setup ----------
@@ -429,12 +435,9 @@ const brickTex=ctex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);gra
   for(let r=0;r<4;r++){const y=r*32+1;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();for(let k=0;k<2;k++){const x=k*64+(r%2)*32;g.beginPath();g.moveTo(x,y);g.lineTo(x,y+32);g.stroke()}}g.globalAlpha=1});
 const wallMat=new THREE.MeshStandardMaterial({color:0xc08d57,map:brickTex,roughness:1,flatShading:true});
 const plasterTex=ctex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);grain(g,w,h,2500,['#e4dace','#ffffff','#cfc3b4'],[1,5])});
-const plaster=c=>new THREE.MeshStandardMaterial({color:c,map:plasterTex,roughness:1,flatShading:true});
 const pathMat=new THREE.MeshStandardMaterial({roughness:1,map:ctex(128,128,(g,w,h)=>{g.fillStyle='#b89a6a';g.fillRect(0,0,w,h);
   const st=[[2,2,60,60],[66,2,60,40],[66,46,60,80],[2,66,60,60]];st.forEach(([x,y,a,b],i)=>{g.fillStyle=['#dcc08e','#d4b583','#e0c696','#d8bb88'][i];g.beginPath();g.roundRect(x+2,y+2,a-4,b-4,10);g.fill()});grain(g,w,h,900,['#fff6e0','#a88a5a'],[1,3])})});
 const waterTex=ctex(128,32,(g,w,h)=>{g.fillStyle='#d8eef4';g.fillRect(0,0,w,h);g.strokeStyle='#ffffff';g.lineWidth=2;for(let i=0;i<10;i++){g.globalAlpha=.3+Math.random()*.5;const y=Math.random()*h,x=Math.random()*w;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+12,y-3,x+26,y);g.stroke()}g.globalAlpha=1},MW/2,1);
-const melTex=ctex(64,64,(g,w,h)=>{g.fillStyle='#5a9a40';g.fillRect(0,0,w,h);g.strokeStyle='#1f4a1c';g.lineWidth=4;for(let i=0;i<8;i++){g.beginPath();for(let y=0;y<=h;y+=4){const x=i*8+4+Math.sin(y/5+i)*1.8;y?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}});
-const melMat=new THREE.MeshStandardMaterial({map:melTex,roughness:.55});
 const leafG=new THREE.IcosahedronGeometry(1,0),stakeG=new THREE.CylinderGeometry(.015,.02,1,5),fruitG=new THREE.IcosahedronGeometry(1,1),melG=new THREE.SphereGeometry(1,14,10),cucG=new THREE.CylinderGeometry(.04,.035,.26,7),bladeG=new THREE.ConeGeometry(.022,.3,3).translate(0,.15,0);
 const LEAF=[0x4f8a2e,0x3f7a26,0x5f9a35];
 // ground inside the wall
@@ -498,7 +501,7 @@ function shed(cx,cz,w,d,wall,roof,label,barn){const G=new THREE.Group();scene.ad
 shed(33,7,3,3,0xd9b98a,0xa0522d,'COOP').rotation.y=-Math.PI/2;shed(34,13.5,4,5,0xb04a32,0x6a3a2a,'BARN',1).rotation.y=-Math.PI/2; // doors face the path at x=30
 {const si=new THREE.Group();scene.add(si);si.position.set(37.55,0,12.5);mesh(new THREE.CylinderGeometry(.72,.75,3.2,20),mat(0xb8bfc4,{flatShading:false,metalness:.3,roughness:.5}),0,1.6,0,si);
  mesh(new THREE.SphereGeometry(.74,20,10,0,6.28,0,1.57),mat(0x8a9298,{flatShading:false,metalness:.4,roughness:.45}),0,3.2,0,si);for(let k=1;k<6;k++)mesh(new THREE.TorusGeometry(.755,.025,6,24),0x7a8288,0,k*.55,0,si).rotation.x=Math.PI/2;
- const lad=box(.3,3,.04,0x5a5f66,.2,1.5,.74,si);for(let k=0;k<10;k++)box(.3,.03,.06,0x5a5f66,.2,.2+k*.3,.76,si);}
+ box(.3,3,.04,0x5a5f66,.2,1.5,.74,si);for(let k=0;k<10;k++)box(.3,.03,.06,0x5a5f66,.2,.2+k*.3,.76,si);}
 // house with barjeel
 {for(const x of[2.35,3.65]){mesh(new THREE.CylinderGeometry(.16,.11,.3,10),0xb0623a,x,.15,3.62);const pl=mesh(new THREE.IcosahedronGeometry(.2,1),0x4f8a2e,x,.42,3.62);pl.scale.y=1.2}
  box(1,.06,.32,0x8a5a2b,5,.34,3.6);for(const x of[4.6,5.4])box(.06,.32,.28,0x6a4220,x,.17,3.6);
@@ -621,12 +624,19 @@ function rebuild(key){
     const nf=r>=1?3:(r>=.7||regrow)?2:0;
     for(let j=0;j<nf;j++){const m=mesh(d.long?cucG:fruitG,r>=1?mat(fc,{roughness:.4}):mat(0x8fbf4a),px+Math.cos(j*2.1)*.09,(d.low?.17:.28)+j*.06*hh,Math.sin(j*2.1)*.09+.04,Gp);
       if(d.long)m.scale.setScalar(d.fz);else m.scale.set(d.fz,d.fz*(d.tall||1),d.fz)}}
+  if(d.v=='stalk')for(const px of[-.2,.2]){const H=.2+.9*sz;mesh(stakeG,0x6a9a3a,px,.08+H/2,0,Gp).scale.set(2.4,H,2.4);
+    for(let j=0;j<5;j++){const bl=mesh(bladeG,LEAF[j%3],px,.15+j*.16*sz,0,Gp);bl.scale.set(1.6,1.6*sz,1.6);bl.rotation.set(0,j*2.4+px*5,1.1)}
+    if(r>=.8)mesh(bladeG,0xd9c27a,px,.08+H,0,Gp).scale.set(1.2,.6,1.2);
+    if(r>=1||(regrow&&r>=.7)){const c=mesh(cucG,mat(r>=1?fc:0x8fbf4a,{roughness:.6}),px+.07,.1+H*.55,.04,Gp);c.scale.set(1.5,1.1,1.5);c.rotation.z=-.35}}
+  if(d.v=='pine'){for(let j=0;j<10+Math.round(6*r);j++){const bl=mesh(bladeG,j%2?0x4f7a5a:0x5f8a4a,0,.1,0,Gp);bl.scale.set(2.2,1.8*sz,2.2);bl.rotation.set(0,j*2.4,.5+(j%3)*.25)}
+    if(r>=.6||regrow){const ps=.11+.06*Math.min(1,(r-.6)/.4),fr=mesh(fruitG,mat(r>=1?fc:0x7a9a4a,{roughness:.7}),0,.12+ps*1.4,0,Gp);fr.scale.set(ps,ps*1.5,ps);
+      for(let j=0;j<6;j++){const bl=mesh(bladeG,0x4f7a5a,0,.12+ps*2.8,0,Gp);bl.scale.set(1.2,.5,1.2);bl.rotation.set(0,j*1.05,.45)}}}
   if(d.v=='head'){const n=3+Math.round(7*r);for(let j=0;j<n;j++){const a=j*2.39,rr=.05+.1*sz;leaf(Gp,Math.cos(a)*rr,.13+(j%3)*.025,Math.sin(a)*rr,.07+.07*sz,j%2?fc:LEAF[j%3],a,.45)}
-    if(r>=.6)mesh(fruitG,fc,0,.18,0,Gp).scale.setScalar(.08+.08*(r-.6)/.4)}
+    if(r>=.6&&k=='cab')mesh(fruitG,fc,0,.18,0,Gp).scale.setScalar(.09+.09*(r-.6)/.4)}
   if(d.v=='grass'&&r>.2)mesh(leafG,0x5a9a34,0,.1,0,Gp).scale.set(.34*sz,.09*sz,.34*sz);
   if(d.v=='grass')for(let j=0;j<16+Math.round(34*r);j++){const bl=mesh(bladeG,[0x6aa83a,0x4f8a2e,0x8cc450][j%3],(rnd(sd+j)-.5)*.8,.1,(rnd(sd*3+j)-.5)*.8,Gp);bl.scale.set(1.6,sz*(1.2+rnd(sd+j*3)*.8),1.6);bl.rotation.set((rnd(sd+j*5)-.5)*.6,rnd(sd+j*11)*6,(rnd(sd+j*7)-.5)*.6)}
-  if(d.v=='root')for(const px of[-.2,.2]){for(let j=0;j<4+Math.round(4*r);j++){const bl=mesh(bladeG,k=='car'?0x5f9a35:0x7aa845,px+(rnd(sd+j)-.5)*.1,.1,(rnd(sd*3+j)-.5)*.1,Gp);bl.scale.y=sz;bl.rotation.z=(rnd(sd+j*7)-.5)*.6;bl.rotation.x=(rnd(sd+j*5)-.5)*.6}
-    if(r>=1){if(k=='car'){const c=mesh(new THREE.ConeGeometry(.06,.16,8),fc,px,.12,0,Gp);c.rotation.x=Math.PI}else mesh(fruitG,fc,px,.13,0,Gp).scale.set(.08,.065,.08)}}
+  if(d.v=='root')for(const px of[-.2,.2]){for(let j=0;j<4+Math.round(4*r);j++){const bl=mesh(bladeG,k=='car'?0x5f9a35:k=='oni'?0x4f8a5a:0x7aa845,px+(rnd(sd+j)-.5)*.1,.1,(rnd(sd*3+j)-.5)*.1,Gp);bl.scale.y=sz*(k=='oni'?1.7:1);bl.rotation.z=(rnd(sd+j*7)-.5)*.6;bl.rotation.x=(rnd(sd+j*5)-.5)*.6}
+    if(r>=1){if(k=='car'){const c=mesh(new THREE.ConeGeometry(.06,.16,8),fc,px,.12,0,Gp);c.rotation.x=Math.PI}else mesh(fruitG,fc,px,.17,0,Gp).scale.set(.12,.1,.12)}}
   if(d.v=='trellis'){
     if(r>=.35){for(const px of[-.38,.38])mesh(stakeG,0x8a6a3a,px,.42,0,Gp).scale.y=.8;box(.8,.025,.025,0x8a6a3a,0,.8,0,Gp);for(let j=0;j<3;j++)box(.006,.7,.006,0xd8d0b0,-.2+j*.2,.45,0,Gp).castShadow=false}
     for(let v=0;v<3;v++){const px=-.2+v*.2,n=2+Math.round(4*r);
@@ -635,7 +645,7 @@ function rebuild(key){
       if(r>=1){const c=mesh(cucG,mat(fc,{roughness:.6}),px+.06,.36+(v%2)*.12,.09,Gp);c.rotation.z=.15}}}
   if(d.v=='vine'){const n=3+Math.round(6*r);
     for(let j=0;j<n;j++){const a=j*2.39,rr=.08+.32*r*(j/n);leaf(Gp,Math.cos(a)*rr,.13+(j%2)*.03,Math.sin(a)*rr,.07+.05*r,LEAF[j%3],a,.22)}
-    if(r>=.5){const ms=.1+.2*(r-.5)/.5;const m=mesh(melG,k=='mel'?melMat:mat(fc,{roughness:.6}),.08,.1+ms*.75,.1,Gp);m.scale.set(ms*1.2,ms*(k=='pum'?.75:.85),ms*(k=='pum'?1.2:1));m.rotation.y=.6}}
+    if(r>=.5){const ms=(.1+.2*(r-.5)/.5)*(d.fz||1),m=mesh(melG,mat(fc,{roughness:.6}),.08,.1+ms*.75,.1,Gp);m.scale.set(ms*1.2,ms*.75,ms*1.2);m.rotation.y=.6}}
 }
 
 // player
@@ -673,7 +683,7 @@ function farmer(o={}){ // v30: toy-style characters from the user's concept art
  b(o.old?.065:.045,o.old?.07:.05,o.old?.05:.03,.02,0xd09a6a,0,-.025,.172,Hd);if(o.old)for(const sx of[-1,1])b(.05,.008,.01,.004,0xb07a50,sx*.075,-.025,.17,Hd); // nose
  b(.34,o.old?.2:.12,.16,.05,HR,0,o.old?-.19:-.155,.1,Hd); // beard
  b(o.old?.2:.16,o.old?.05:.04,.04,.018,HR,0,-.075,.17,Hd); // moustache
- const mo=mesh(new THREE.CircleGeometry(.04,16,Math.PI,Math.PI),sm(0x5a1e14),0,-.1,.181,Hd);b(.06,.015,.005,.006,0xffffff,0,-.105,.183,Hd); // smile
+ mesh(new THREE.CircleGeometry(.04,16,Math.PI,Math.PI),sm(0x5a1e14),0,-.1,.181,Hd);b(.06,.015,.005,.006,0xffffff,0,-.105,.183,Hd); // smile
  // ghutra: cap, sides and back drape, front tails over the shoulders
  b(.43,.17,.39,.08,KM,0,.14,-.005,Hd);for(const sx of[-1,1]){b(.04,.4,.37,.02,KM,sx*.215,-.07,-.01,Hd);const t=b(.1,.3,.03,.015,KM,sx*.19,-.33,.19,Hd);t.rotation.z=sx*.08}
  b(.4,.56,.045,.02,KM,0,-.21,-.19,Hd).rotation.x=.1;
@@ -712,7 +722,7 @@ const ART={pot:"<path d='M8 16h24v14a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z' fill='#6a7
 pan:"<circle cx='17' cy='22' r='12' fill='#3a3a3a'/><circle cx='17' cy='22' r='9' fill='#555'/><path d='M28 17l9-6' stroke='#6a4220' stroke-width='4' stroke-linecap='round'/>",
 knife:"<rect x='4' y='16' width='24' height='18' rx='3' fill='#c9a06a'/><path d='M12 8l22 14-3 3L10 11z' fill='#cfd6da'/><path d='M31 23l5 5' stroke='#3a2210' stroke-width='4' stroke-linecap='round'/>",
 d_sal:"<path d='M5 20h30a15 13 0 0 1-30 0z' fill='#f2ece0' stroke='#a8947a'/><ellipse cx='20' cy='20' rx='15' ry='4' fill='#7cc05a'/><circle cx='14' cy='19' r='2' fill='#d3341f'/><circle cx='24' cy='20' r='2' fill='#d3341f'/><circle cx='19' cy='18' r='1.6' fill='#2f6a22'/>",
-d_okr:"<path d='M5 20h30a15 13 0 0 1-30 0z' fill='#f2ece0' stroke='#a8947a'/><ellipse cx='20' cy='20' rx='15' ry='4' fill='#8a7a30'/><path d='M13 19l4-2M22 20l5-2' stroke='#5f9a35' stroke-width='2.5' stroke-linecap='round'/>",
+d_veg:"<path d='M5 20h30a15 13 0 0 1-30 0z' fill='#f2ece0' stroke='#a8947a'/><ellipse cx='20' cy='20' rx='15' ry='4' fill='#b8823a'/><g fill='#e8d0a0'><circle cx='13' cy='19.5' r='2'/><circle cx='26' cy='20' r='2'/></g><circle cx='20' cy='19' r='1.8' fill='#e8a050'/>",
 d_pum:"<path d='M5 20h30a15 13 0 0 1-30 0z' fill='#f2ece0' stroke='#a8947a'/><ellipse cx='20' cy='20' rx='15' ry='4' fill='#e07a1f'/><circle cx='20' cy='19' r='2' fill='#fff' opacity='.7'/>",
 d_shk:"<circle cx='18' cy='22' r='13' fill='#3a3a3a'/><circle cx='18' cy='22' r='10' fill='#c8402a'/><circle cx='14' cy='20' r='3.5' fill='#fff'/><circle cx='14' cy='20' r='1.6' fill='#f0b020'/><circle cx='22' cy='25' r='3.5' fill='#fff'/><circle cx='22' cy='25' r='1.6' fill='#f0b020'/><path d='M30 16l8-5' stroke='#6a4220' stroke-width='4' stroke-linecap='round'/>",
 d_tea:"<path d='M9 14h18v14a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6z' fill='#fff' stroke='#a8947a'/><rect x='10' y='15' width='16' height='5' fill='#c98a4a'/><path d='M27 18h4a4 4 0 0 1 0 8h-4' stroke='#a8947a' stroke-width='2' fill='none'/><path d='M15 10c-2-3 2-4 0-7M21 10c-2-3 2-4 0-7' stroke='#bbb' stroke-width='1.5' fill='none'/>",
@@ -725,13 +735,10 @@ wool:"<g fill='#f2ecdc' stroke='#c9bca0' stroke-width='1.2'><circle cx='14' cy='
 chick:"<ellipse cx='19' cy='25' rx='11' ry='9' fill='#f4f0e6' stroke='#c9bca0'/><circle cx='27' cy='14' r='6' fill='#f4f0e6' stroke='#c9bca0'/><path d='M25 7h5v4h-5z' fill='#d8281a'/><path d='M32 14l5 2-5 2z' fill='#e8a020'/><circle cx='28' cy='13' r='1.2' fill='#222'/><path d='M16 34v4M22 34v4' stroke='#e8a020' stroke-width='2'/>",
 cow:"<rect x='6' y='14' width='24' height='14' rx='3' fill='#f4f0e6' stroke='#888'/><path d='M10 14h8v8h-8z' fill='#222'/><rect x='26' y='10' width='10' height='11' rx='2' fill='#f4f0e6' stroke='#888'/><rect x='28' y='17' width='8' height='5' rx='2' fill='#e8b0a0'/><path d='M27 10l-2-4M35 10l2-4' stroke='#c9bca0' stroke-width='2'/><path d='M9 28v8M15 28v8M22 28v8M27 28v8' stroke='#333' stroke-width='3'/>",
 sheep:"<g fill='#f2ecdc' stroke='#c9bca0'><circle cx='12' cy='22' r='7'/><circle cx='20' cy='18' r='8'/><circle cx='26' cy='23' r='7'/><circle cx='18' cy='26' r='7'/></g><ellipse cx='32' cy='17' rx='5' ry='6' fill='#2a2420'/><path d='M12 30v7M18 31v7M24 30v7' stroke='#2a2420' stroke-width='3'/>",
-let:"<circle cx='20' cy='22' r='13' fill='#7cc05a'/><path d='M10 22c4-8 16-8 20 0' stroke='#cfeaa8' stroke-width='2.5' fill='none'/><path d='M13 28c4-6 10-6 14 0' stroke='#cfeaa8' stroke-width='2' fill='none'/>",
-okr:"<g transform='rotate(-30 20 20)'><path d='M20 6c4 6 5 20 0 30-5-10-4-24 0-30z' fill='#5f9a35'/><path d='M20 9v25' stroke='#3f7a26' stroke-width='1.5'/><rect x='17' y='3' width='6' height='5' rx='2' fill='#3f7a26'/></g>",
-pep:"<path d='M12 10c3 2 4 4 4 7 0 9 6 15 16 19-12 1-20-6-20-17 0-3 0-6 0-9z' fill='#d8281a'/><path d='M12 10c-1-3 1-6 4-6' stroke='#3f8a2e' stroke-width='3' fill='none' stroke-linecap='round'/>",
-egg:"<g transform='rotate(-30 20 20)'><ellipse cx='20' cy='24' rx='9' ry='13' fill='#4a2060'/><ellipse cx='17' cy='20' rx='2.5' ry='5' fill='#8a5aa8' opacity='.7'/><path d='M13 12l7-5 7 5-7 2z' fill='#3f8a2e'/></g>",
+tur:"<path d='M20 14c-4-6-9-8-12-7 4 1 7 4 9 8zM20 14c4-6 9-8 12-7-4 1-7 4-9 8zM20 14c0-6 1-9 3-11-1 4-1 7-1 11z' fill='#4f8a2e'/><circle cx='20' cy='25' r='11' fill='#f2eee2' stroke='#cfc6b0'/><path d='M9.5 22a11 11 0 0 1 21 0c-6-3-15-3-21 0z' fill='#9a4a9a'/><path d='M20 36v3' stroke='#cfc6b0' stroke-width='1.5'/>",ptt:"<ellipse cx='20' cy='22' rx='14' ry='10' fill='#c49a5a' transform='rotate(-15 20 22)'/><ellipse cx='15' cy='18' rx='4' ry='2' fill='#e0bc80' opacity='.7'/><g fill='#8a6a3a'><circle cx='14' cy='21' r='1.2'/><circle cx='22' cy='18' r='1.2'/><circle cx='26' cy='25' r='1.2'/><circle cx='18' cy='27' r='1'/></g>",str:"<path d='M10 16c0 10 6 18 10 20 4-2 10-10 10-20-6-3-14-3-20 0z' fill='#d8283a'/><g fill='#f6d860'><circle cx='15' cy='20' r='.9'/><circle cx='21' cy='19' r='.9'/><circle cx='26' cy='21' r='.9'/><circle cx='18' cy='26' r='.9'/><circle cx='24' cy='27' r='.9'/><circle cx='20' cy='32' r='.9'/></g><path d='M10 16l5-6 3 4 2-6 2 6 3-4 5 6c-6-2-14-2-20 0z' fill='#3f8a2e'/>",cab:"<circle cx='20' cy='22' r='14' fill='#a8cc78'/><circle cx='20' cy='22' r='9' fill='#d4e8b0'/><path d='M20 13v18M13 17c4 3 4 9 2 14M27 17c-4 3-4 9-2 14' stroke='#8ab45a' stroke-width='1.4' fill='none'/>",crn:"<g transform='rotate(-30 20 20)'><path d='M14 8c4-4 8-4 12 0v20c0 5-3 9-6 9s-6-4-6-9z' fill='#f0c840'/><g fill='#d9a420'><circle cx='17' cy='14' r='1.2'/><circle cx='23' cy='14' r='1.2'/><circle cx='20' cy='19' r='1.2'/><circle cx='17' cy='24' r='1.2'/><circle cx='23' cy='24' r='1.2'/><circle cx='20' cy='29' r='1.2'/></g><path d='M20 37c-6-2-10-10-9-22 3 6 5 12 9 22zM20 37c6-2 10-10 9-22-3 6-5 12-9 22z' fill='#5f9a35'/></g>",oni:"<path d='M20 10c-8 6-13 12-13 18a13 9 0 0 0 26 0c0-6-5-12-13-18z' fill='#d9a066'/><path d='M20 12c-3 6-4 14-2 24M20 12c3 6 4 14 2 24' stroke='#b07a3a' stroke-width='1.2' fill='none'/><path d='M20 11V3' stroke='#5f9a35' stroke-width='2.5' stroke-linecap='round'/>",pin:"<ellipse cx='20' cy='27' rx='9' ry='11' fill='#d9a030'/><path d='M12 21l16 10M12 29l14-9M15 37l13-12M12 25l12 12' stroke='#a8701a' stroke-width='1.1'/><path d='M20 16c-2-5-6-8-9-9 3 3 5 6 6 10zM20 16c2-5 6-8 9-9-3 3-5 6-6 10zM20 16c-1-5 0-9 1-13 1 4 1 8 0 13z' fill='#4f8a3e'/>",swp:"<g transform='rotate(-25 20 20)'><path d='M5 20c3-6 9-8 15-8s12 2 15 8c-3 6-9 8-15 8S8 26 5 20z' fill='#a0384a'/><path d='M10 18c5-2 15-2 20 0' stroke='#c86070' stroke-width='1.5' fill='none'/></g>",pep:"<path d='M11 16c0-4 4-5 9-3 5-2 9-1 9 3 2 8-1 17-9 19-8-2-11-11-9-19z' fill='#3f8a2e'/><path d='M20 13v18' stroke='#2f6a22' stroke-width='1.2'/><ellipse cx='15' cy='20' rx='2' ry='5' fill='#7cc05a' opacity='.6'/><path d='M20 13c0-4 2-7 5-8' stroke='#5a7a2a' stroke-width='2.5' fill='none' stroke-linecap='round'/>",spi:"<g fill='#3f7a2e'><path d='M20 36c-9-4-14-14-10-24 6 4 10 12 10 24z'/><path d='M20 36c9-4 14-14 10-24-6 4-10 12-10 24z'/></g><path d='M20 36c-4-10-4-20 0-30 4 10 4 20 0 30z' fill='#5f9a35'/><path d='M20 36V10' stroke='#a8d080' stroke-width='1.2'/>",egg:"<g transform='rotate(-30 20 20)'><ellipse cx='20' cy='24' rx='9' ry='13' fill='#4a2060'/><ellipse cx='17' cy='20' rx='2.5' ry='5' fill='#8a5aa8' opacity='.7'/><path d='M13 12l7-5 7 5-7 2z' fill='#3f8a2e'/></g>",
 pum:"<ellipse cx='20' cy='24' rx='15' ry='11' fill='#e07a1f'/><path d='M14 14c-2 6-2 14 0 20M26 14c2 6 2 14 0 20M20 13v22' stroke='#b85a10' stroke-width='1.5' fill='none'/><rect x='18' y='8' width='4' height='6' rx='1.5' fill='#5a7a2a'/>",
 car:"<path d='M14 14h12l-6 23z' fill='#e8741c'/><path d='M16 19h5M17 25h4' stroke='#b85a10' stroke-width='1.2'/><path d='M20 14c-3-5-6-8-9-9M20 14c0-5 0-8 1-11M20 14c3-5 6-7 9-8' stroke='#4f8a2e' stroke-width='2.5' fill='none' stroke-linecap='round'/>",
-palm:"<path d='M19 38c1-8 2-15 1-22' stroke='#8a5a2b' stroke-width='3' fill='none' stroke-linecap='round'/><path d='M20 16c-4-6-11-7-15-4 5 0 9 1 15 4zM20 16c4-6 11-7 15-4-5 0-9 1-15 4zM20 16c-2-6-1-11 2-13-1 4-1 8-2 13zM20 16c-6-1-11 3-12 8 3-4 7-6 12-8zM20 16c6-1 11 3 12 8-3-4-7-6-12-8z' fill='#4f8a2e'/><circle cx='18' cy='19' r='1.6' fill='#a8471c'/><circle cx='21' cy='19.5' r='1.6' fill='#a8471c'/>",hand:"<path d='M13 22V11a2 2 0 0 1 4 0v8V8a2 2 0 0 1 4 0v11V9a2 2 0 0 1 4 0v10v-6a2 2 0 0 1 4 0v12c0 6-4 10-10 10h-1c-4 0-6-2-8-5l-4-7a2 2 0 0 1 3.4-2.4z' fill='#e6b98c' stroke='#8a5a2b' stroke-width='1.6' stroke-linejoin='round'/>",tom:"<circle cx='20' cy='23' r='12' fill='#e2412e'/><ellipse cx='15' cy='19' rx='3.5' ry='2.2' fill='#ff8a70' opacity='.8'/><path d='M20 12l2.5 3.5 4-1-2.5 3 3 2.5-4.5-.3L20 23l-2.5-3.3-4.5.3 3-2.5-2.5-3 4 1z' fill='#3f8a2e'/><path d='M20 12V7' stroke='#3f8a2e' stroke-width='2' stroke-linecap='round'/>",cuc:"<g transform='rotate(-35 20 20)'><rect x='6' y='13' width='28' height='14' rx='7' fill='#3f8a2e'/><rect x='8' y='15' width='24' height='4' rx='2' fill='#7cc05a' opacity='.7'/><g fill='#cfeaa8'><circle cx='12' cy='23' r='1'/><circle cx='18' cy='24' r='1'/><circle cx='24' cy='23' r='1'/><circle cx='29' cy='21' r='1'/></g><path d='M34 20h3' stroke='#c9a23a' stroke-width='2' stroke-linecap='round'/></g>",mel:"<path d='M4 16a16 16 0 0 0 32 0z' fill='#2f7a2a'/><path d='M7 16a13 13 0 0 0 26 0z' fill='#e7f3c4'/><path d='M9 16a11 11 0 0 0 22 0z' fill='#e8434e'/><g fill='#2b1a0c'><ellipse cx='15' cy='20' rx='1' ry='1.6'/><ellipse cx='20' cy='23' rx='1' ry='1.6'/><ellipse cx='25' cy='20' rx='1' ry='1.6'/><ellipse cx='20' cy='18' rx='1' ry='1.6'/></g>",dates:"<path d='M20 4v8M20 8l-7 6M20 8l7 6' stroke='#c99a3a' stroke-width='2' fill='none' stroke-linecap='round'/><g fill='#8a3f1a'><ellipse cx='13' cy='20' rx='4' ry='5.5'/><ellipse cx='27' cy='20' rx='4' ry='5.5'/><ellipse cx='20' cy='17' rx='4' ry='5.5'/><ellipse cx='16' cy='29' rx='4' ry='5.5'/><ellipse cx='24' cy='29' rx='4' ry='5.5'/></g><g fill='#c46a35' opacity='.8'><ellipse cx='12' cy='18' rx='1.2' ry='2'/><ellipse cx='19' cy='15' rx='1.2' ry='2'/><ellipse cx='15' cy='27' rx='1.2' ry='2'/></g>"};
+palm:"<path d='M19 38c1-8 2-15 1-22' stroke='#8a5a2b' stroke-width='3' fill='none' stroke-linecap='round'/><path d='M20 16c-4-6-11-7-15-4 5 0 9 1 15 4zM20 16c4-6 11-7 15-4-5 0-9 1-15 4zM20 16c-2-6-1-11 2-13-1 4-1 8-2 13zM20 16c-6-1-11 3-12 8 3-4 7-6 12-8zM20 16c6-1 11 3 12 8-3-4-7-6-12-8z' fill='#4f8a2e'/><circle cx='18' cy='19' r='1.6' fill='#a8471c'/><circle cx='21' cy='19.5' r='1.6' fill='#a8471c'/>",hand:"<path d='M13 22V11a2 2 0 0 1 4 0v8V8a2 2 0 0 1 4 0v11V9a2 2 0 0 1 4 0v10v-6a2 2 0 0 1 4 0v12c0 6-4 10-10 10h-1c-4 0-6-2-8-5l-4-7a2 2 0 0 1 3.4-2.4z' fill='#e6b98c' stroke='#8a5a2b' stroke-width='1.6' stroke-linejoin='round'/>",tom:"<circle cx='20' cy='23' r='12' fill='#e2412e'/><ellipse cx='15' cy='19' rx='3.5' ry='2.2' fill='#ff8a70' opacity='.8'/><path d='M20 12l2.5 3.5 4-1-2.5 3 3 2.5-4.5-.3L20 23l-2.5-3.3-4.5.3 3-2.5-2.5-3 4 1z' fill='#3f8a2e'/><path d='M20 12V7' stroke='#3f8a2e' stroke-width='2' stroke-linecap='round'/>",cuc:"<g transform='rotate(-35 20 20)'><rect x='6' y='13' width='28' height='14' rx='7' fill='#3f8a2e'/><rect x='8' y='15' width='24' height='4' rx='2' fill='#7cc05a' opacity='.7'/><g fill='#cfeaa8'><circle cx='12' cy='23' r='1'/><circle cx='18' cy='24' r='1'/><circle cx='24' cy='23' r='1'/><circle cx='29' cy='21' r='1'/></g><path d='M34 20h3' stroke='#c9a23a' stroke-width='2' stroke-linecap='round'/></g>",dates:"<path d='M20 4v8M20 8l-7 6M20 8l7 6' stroke='#c99a3a' stroke-width='2' fill='none' stroke-linecap='round'/><g fill='#8a3f1a'><ellipse cx='13' cy='20' rx='4' ry='5.5'/><ellipse cx='27' cy='20' rx='4' ry='5.5'/><ellipse cx='20' cy='17' rx='4' ry='5.5'/><ellipse cx='16' cy='29' rx='4' ry='5.5'/><ellipse cx='24' cy='29' rx='4' ry='5.5'/></g><g fill='#c46a35' opacity='.8'><ellipse cx='12' cy='18' rx='1.2' ry='2'/><ellipse cx='19' cy='15' rx='1.2' ry='2'/><ellipse cx='15' cy='27' rx='1.2' ry='2'/></g>"};
 function icon(k,seed){const v="<svg viewBox='0 0 40 40'>";
   if(seed)return v+"<path d='M8 6h24v30H8z' fill='#e9d3a6' stroke='#a87b3f' stroke-width='1.5'/><path d='M8 6h24v5H8z' fill='#c79a5a'/><g transform='translate(9 11) scale(.55)'>"+ART[k]+"</g><g fill='#7a5a2b'><ellipse cx='13' cy='33' rx='1.3' ry='.8'/><ellipse cx='20' cy='33' rx='1.3' ry='.8'/><ellipse cx='27' cy='33' rx='1.3' ry='.8'/></g></svg>";
   if(k=='hoe'||k=='can'){const t=TIER[k=='hoe'?S.up.hl:S.up.cl],m='#'+t.m.toString(16),hc='#'+t.h.toString(16).padStart(6,'0');
@@ -766,7 +773,7 @@ function sleep(passed){
   S.money+=earn;S.box={};
   let died=0;
   for(const key in S.F){const f=S.F[key],c=f.c;
-    if(c&&!c.dead){const d=CROPS[c.k].d;if(f.w){if(c.age<d)c.age++;f.dry=0}else if(c.age<d){f.dry=(f.dry||0)+1;if(f.dry>=2){c.dead=true;died++}}}
+    if(c&&!c.dead){const d=CROPS[c.k].d;if(c.k=='alf'?S.season<3:f.w){if(c.age<d)c.age++;f.dry=0}else if(c.k!='alf'&&c.age<d){f.dry=(f.dry||0)+1;if(f.dry>=2){c.dead=true;died++}}}
     f.w=!!(S.up.spr&&f.c&&!f.c.dead);rebuild(key)}
   for(const a of S.an){if(a.f){if(a.g)a.g--;else if(a.t=='sheep'){a.d=Math.min(4,(a.d||0)+1);if(a.d>=4)a.r=1}else{a.r=1;if(a.t=='chick'){a.ex=Math.random();a.ez=Math.random()}}}a.f=0}
   const hadInc=S.inc;let hatch=0;if(S.inc&&!--S.inc.d){S.inc=null;S.an.push({t:'chick',f:0,r:0,d:0,g:7});hatch=1}if(hadInc)buildRoom('coop');
@@ -777,7 +784,7 @@ function sleep(passed){
   S.wx=S.fc;const r=Math.random(),win=(S.day==30?S.season+1:S.season)%4==3;S.fc=win?'snow':r<.15?'rain':r<.25?'sand':'sun';
   if(S.wx=='rain')for(const key in S.F){const f=S.F[key];if(f.c&&!f.c.dead){f.w=true;rebuild(key)}}
   S.day++;S.dn++;if(S.day>30){S.day=1;S.season=(S.season+1)%4}
-  let gone=0;if(S.day==1)for(const key in S.F){const c=S.F[key].c;if(c&&!c.dead&&!inS(CROPS[c.k],S.season)){c.dead=true;gone++;rebuild(key)}}
+  let gone=0;if(S.day==1)for(const key in S.F){const c=S.F[key].c;if(c&&!c.dead&&c.k!='alf'&&!inS(CROPS[c.k],S.season)){c.dead=true;gone++;rebuild(key)}}
   S.min=360;S.energy=passed?Math.round(S.maxE*.6):S.maxE;if(passed){S.in=null;S.p={x:3,y:4.2,a:0}}else{S.in='house';S.p={x:ROOMS.house.ox+3,y:ROOMS.house.oz+3,a:0}}snapCam=true;
   save();hud();
   dialog(`<h2>Good morning</h2><p>${passed?'You collapsed outside from exhaustion and woke up stiff. ':''}${wd()}, ${SEASONS[S.season]} day ${S.day}. ${WX[S.wx].today}${hatch?' A chick hatched in the incubator!':''}${S.dn%7>=5?" It's the weekend: Abu Salem's store is closed today.":''}</p><div class="row"><span>Yesterday's sales</span><b>$${earn}</b></div><div class="row"><span>Money now</span><b>$${S.money}</b></div>${S.day==1?`<p style="margin-top:10px"><b>${SEASONS[S.season]} is here.</b> ${S.season==3?'Nothing grows in winter: the field rests until spring.':`New seeds at Abu Salem's: ${Object.values(CROPS).filter(c=>inS(c,S.season)).map(c=>c.n).join(', ')}.`}${gone?` ${gone} plant${gone>1?'s':''} from last season died off.`:''}</p>`:''}${built?`<p style="margin-top:10px">The builders finished: your ${built.toLowerCase()} is bigger now.</p>`:''}${S.an.some(a=>a.r)?'<p style="margin-top:10px">Your animals have eggs, milk or wool ready in the coop and barn.</p>':''}${died?`<p style="margin-top:10px">${died} plant${died>1?'s':''} withered after two days without water. Clear ${died>1?'them':'it'} with any tool.</p>`:''}<div class="btns"><button class="b1" data-x="close">Get to work</button></div>`);
@@ -786,7 +793,7 @@ function sleep(passed){
 function shop(){
   dialog(`<h2>Abu Salem's Store</h2><p>Ahlan! What can I get you today? You have <b>$${S.money}</b>.</p>`+
    `<p>${S.season==3?'<b>Winter.</b> Nothing can be planted until spring.':`<b>${SEASONS[S.season]} seeds.</b> Seeds only grow in their own season.`} Next season (${SEASONS[(S.season+1)%4]}): ${Object.values(CROPS).filter(c=>inS(c,(S.season+1)%4)).map(c=>c.n).join(', ')||'no planting'}.</p>`+Object.entries(CROPS).filter(([k,c])=>inS(c,S.season)).map(([k,c])=>
-   `<div class="row"><span class="lab">${ico(k,1)}<span><b>${c.n} seed bag</b> · $${c.buy} · sows 3×3 plots<small>Ripe in ${c.d} days${c.re?`, then fruits every ${c.re} days (${c.max} harvests of ${c.y})`:''} · sells for $${c.sell}</small><span class="have">You have ${S.seeds[k]}</span></span></span>
+   `<div class="row"><span class="lab">${ico(k,1)}<span><b>${c.n} seed bag</b> · $${c.buy} · sows 3×3 plots<small>Ripe in ${c.d} days${c.re?`, then again every ${c.re} days until the season ends`:''}${k=='alf'?' · no watering needed, sleeps through winter':''} · sells for $${c.sell}</small><span class="have">You have ${S.seeds[k]}</span></span></span>
    <span class="buy2"><button class="b1" data-buy="${k}" data-n="1" ${S.money<c.buy?'disabled':''}>Buy 1</button><button class="b2" data-buy="${k}" data-n="5" ${S.money<c.buy*5?'disabled':''}>Buy 5 · $${c.buy*5}</button></span></div>`).join('')+
    `<div class="row"><span class="lab">${ico('palm')}<span><b>Palm sapling</b> · $${PALM.buy} each<small>Plant it on open sand. Grows for ${PALM.grow} days, then gives dates every 3 days.</small><span class="have">You have ${S.seeds.palm}</span></span></span>
    <span class="buy2"><button class="b1" data-buy="palm" data-n="1" ${S.money<PALM.buy?'disabled':''}>Buy 1</button></span></div>`+
@@ -930,7 +937,7 @@ function buildRoom(name){const R=ROOMS[name];if(R.G)scene.remove(R.G);if(R.lv)R.
   if(name=='house'){const rg=mesh(new THREE.BoxGeometry(2.4,.02,1.6),new THREE.MeshStandardMaterial({map:rugTex,roughness:1}),R.cx,.01,R.cz,G);rg.receiveShadow=true;
     for(const k of[1,w-2]){box(.08,.3,.08,0x5a3519,R.ox+k,.9,R.oz+.55,G);mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffd48a}),R.ox+k,1.08,R.oz+.6,G)}
     box(.5,.4,.04,0x6a4220,R.ox+w/2-.5,.95,back,G);{const px=R.ox+w-2,pz=R.oz+h-2;mesh(new THREE.CylinderGeometry(.18,.13,.32,12),sm(0xb0623a),px+.2,.16,pz+.2,G);const pl=mesh(new THREE.IcosahedronGeometry(.28,1),sm(0x4f8a2e),px+.2,.5,pz+.2,G);pl.scale.y=1.3;R.g[h-2][w-2]=26}
-    {const tx=R.cx,tz=R.cz;mesh(new THREE.CylinderGeometry(.3,.3,.03,20),sm(0xd9a43a),tx,.03,tz,G);const dl=mesh(new THREE.CylinderGeometry(.05,.09,.18,12),sm(0xd9b45a),tx-.08,.13,tz,G);mesh(new THREE.ConeGeometry(.06,.08,12),sm(0xd9b45a),tx-.08,.26,tz,G);const sp=mesh(new THREE.CylinderGeometry(.012,.02,.16,6),sm(0xd9b45a),tx+.02,.18,tz,G);sp.rotation.z=-.9;
+    {const tx=R.cx,tz=R.cz;mesh(new THREE.CylinderGeometry(.3,.3,.03,20),sm(0xd9a43a),tx,.03,tz,G);mesh(new THREE.CylinderGeometry(.05,.09,.18,12),sm(0xd9b45a),tx-.08,.13,tz,G);mesh(new THREE.ConeGeometry(.06,.08,12),sm(0xd9b45a),tx-.08,.26,tz,G);const sp=mesh(new THREE.CylinderGeometry(.012,.02,.16,6),sm(0xd9b45a),tx+.02,.18,tz,G);sp.rotation.z=-.9;
      for(let k=0;k<3;k++)mesh(new THREE.CylinderGeometry(.03,.022,.05,10),sm(0xf4f0e6),tx+.12,.06,tz-.12+k*.12,G)}box(.42,.32,.05,0x7ab0c8,R.ox+w/2-.5,.95,back+.01,G)}
   else{for(const k of[1,w-2]){box(.1,.25,.1,0x3a2210,R.ox+k,1.05,back,G);mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshBasicMaterial({color:0xffc870}),R.ox+k,.9,back+.05,G)}
     if(name!='coop')for(const x of[1,w-2]){const z=R.oz+h-2;for(const[dx,dy]of[[-.2,.25],[.2,.25],[0,.7]]){mesh(rbox(.42,.42,.8,.08),hayMat,R.ox+x+dx,dy,z,G);box(.44,.44,.04,0x8a6a30,R.ox+x+dx,dy,z+.2,G)}R.g[h-2][x]=26}}
@@ -987,8 +994,7 @@ function nearAnimal(){const px=S.p.x+Math.sin(S.p.a)*.75,pz=S.p.y+Math.cos(S.p.a
 function animals(){const cnt=used;
   dialog(`<h2>Animals</h2><p>Animals live in the coop and barn. Fill their trough with fodder every day and they give eggs, milk or wool. You have <b>$${S.money}</b>.</p>`+Object.entries(AN).map(([k,a])=>`<div class="row"><span class="lab">${ico(k)}<span><b>${a.n}</b> · $${a.buy}<small>${a.d}. ${nm(a.p)} sells for $${price(a.p)}.</small><span class="have">${a.home=='coop'?'Coop':'Barn'} ${cnt(a.home)}/${capOf(a.home)}</span></span></span><button class="b1" data-an="${k}" ${S.money<a.buy||cnt(a.home)>=capOf(a.home)?'disabled':''}>Buy</button></div>`).join('')+
    `<div class="row"><span class="lab">${ico('alf')}<span><b>Fodder bundle</b> · $${FOD}<small>Feeds one animal for a day. Grow your own in the field, spring to autumn.</small><span class="have">You have ${S.bag.alf||0}</span></span></span><span class="buy2"><button class="b1" data-fod="1" ${S.money<FOD?'disabled':''}>Buy 1</button><button class="b2" data-fod="5" ${S.money<FOD*5?'disabled':''}>Buy 5 · $${FOD*5}</button></span></div><div class="btns"><button class="b2" data-x="close">Close</button></div>`)}
-const BLD={house:{n:'House',c:[2000,5000],d:['adds a kitchen','adds a bedroom with a double bed']},coop:{n:'Chicken coop',c:[1500,4000],d:['holds 10 chickens','the trough fills itself every morning from your fodder']},barn:{n:'Barn',c:[3000,7000],d:['holds 10 cows and sheep','the trough fills itself every morning from your fodder']}};
-for(const b of Object.values(BLD))b.c=b.c.map(bp);
+const BLD={house:{n:'House',c:[4700,10000],d:['adds a kitchen','adds a bedroom with a double bed']},coop:{n:'Chicken coop',c:[5000,13000],d:['holds 10 chickens','the trough fills itself every morning from your fodder']},barn:{n:'Barn',c:[6800,16000],d:['holds 10 cows and sheep','the trough fills itself every morning from your fodder']}};
 const canCook=r=>(!r.u||S.kit[r.u])&&Object.entries(r.need).every(([k,n])=>(S.bag[k]||0)>=n);
 function kitchen(){const dish=RECIPES.filter(r=>S.bag[r.k]>0);
   dialog(`<h2>Kitchen</h2><p>Cook with what's in your bag. Eat a dish for energy, or sell it at the crate. Buy pots and pans from Abu Salem (Tools).</p>`+RECIPES.map((r,i)=>`<div class="row"><span class="lab">${ico(r.k)}<span><b>${r.n}</b> · +${r.e/20} ♥ · sells $${r.sell}<small>${Object.entries(r.need).map(([k,n])=>`<span style="${(S.bag[k]||0)>=n?'':'color:#c0392b'}">${n} ${nm(k)} (${S.bag[k]||0})</span>`).join(' + ')}${r.u?` · <span style="${S.kit[r.u]?'':'color:#c0392b'}">${UT[r.u].n}</span>`:' · oven'}</small></span></span><button class="b1" data-cook="${i}" ${canCook(r)?'':'disabled'}>Cook</button></div>`).join('')+
@@ -999,7 +1005,7 @@ const ABU=["Ahlan, ya jaar! The tomatoes this year are as red as the sunset.","M
   "Watermelons sell well in the souq. Heavy, but worth the carry.","If the TV says sandstorm, stay home and drink gahwa. I close the shop.",
   "Rain in the desert is a gift. Your crops drink without you lifting a can."];
 function tools(){const row=(k,T,l)=>{const cur=T[S.up[l]],nx=T[S.up[l]+1];
-    return `<div class="row"><span class="lab">${ico(k)}<span><b>${cur.n}</b><small>${nx?`Upgrade to ${nx.n}: ${k=='hoe'?`${nx.e} energy a swing, tills ${nx.w==9?'9 plots (3×3)':nx.w+' plot'+(nx.w>1?'s':'')}`:`holds ${nx.cap} water, waters ${nx.w==9?'9 plots (3×3)':nx.w+' plot'+(nx.w>1?'s':'')}`}`:'The best there is'}</small></span></span>${nx?`<button class="b1" data-upg="${k}" ${S.money<nx.c?'disabled':''}>$${nx.c}</button>`:'<b>Max</b>'}</div>`};
+    return `<div class="row"><span class="lab">${ico(k)}<span><b>${cur.n}</b><small>${nx?`Upgrade to ${nx.n}: ${k=='hoe'?`${nx.e} energy a swing, tills ${nx.w==9?'9 plots (3×3)':nx.w+' plot'+(nx.w>1?'s':'')}`:`${nx.e} energy a pour, holds ${nx.cap} water, waters ${nx.w==9?'9 plots (3×3)':nx.w+' plot'+(nx.w>1?'s':'')}`}`:'The best there is'}</small></span></span>${nx?`<button class="b1" data-upg="${k}" ${S.money<nx.c?'disabled':''}>$${nx.c}</button>`:'<b>Max</b>'}</div>`};
   dialog(`<h2>Tool upgrades</h2><p>Abu Salem can upgrade your tools: copper, then iron, then gold. You have <b>$${S.money}</b>.</p>`+row('hoe',HOE,'hl')+row('can',CAN,'cl')+
    `<div class="row"><span><b>Sprinklers</b><small>Every planted plot is watered each morning</small></span>${S.up.spr?'<b>Owned</b>':`<button class="b1" data-upg="spr" ${S.money<SPR?'disabled':''}>$${SPR}</button>`}</div><h3>Kitchen things</h3>`+Object.entries(UT).map(([k,u])=>`<div class="row"><span class="lab">${ico(k)}<span><b>${u.n}</b><small>${u.d}. Cook in your kitchen (house level 2).</small></span></span>${S.kit[k]?'<b>Owned</b>':`<button class="b1" data-kit="${k}" ${S.money<u.c?'disabled':''}>$${u.c}</button>`}</div>`).join('')+`<div class="btns"><button class="b2" data-x="close">Close</button></div>`)}
 function chest(){const ks=[...new Set([...Object.keys(S.bag),...Object.keys(S.chest)])].filter(k=>(S.bag[k]||0)+(S.chest[k]||0)>0);
@@ -1039,12 +1045,13 @@ function act(){
   const [fx,fy]=target,t=tileAt(fx,fy),key=fx+','+fy,f=S.F[key];
   if(S.in)return roomAct(t,fx);
   const tired=()=>{if(S.energy<=0){toast("You're exhausted. Go home and sleep.");return true}return false};
-  if(f&&f.c&&f.c.dead){if(tired())return;f.c=null;f.dry=0;S.energy=Math.max(0,S.energy-2*TIRE);toast('Cleared a withered plant');play('pick',()=>emit(6,tp(fx,fy,.2),0x7a5a2b,{s:.05,vy:1.5}));rebuild(key);return done()}
-  if(f&&f.c&&f.c.age>=CROPS[f.c.k].d){const hk=f.c.k,c=CROPS[hk],y=c.y||1;S.bag[hk]=(S.bag[hk]||0)+y;f.c.h=(f.c.h||0)+1;
-    const nm2=hk=='alf'?'fodder':c.n.toLowerCase()+(y>1?(hk=='tom'?'es':'s'):'');
-    if(c.re&&f.c.h<c.max){f.c.age=c.d-c.re;toast(`Picked ${y} ${nm2}. It will fruit again in ${c.re} days if you keep watering.`)}
-    else{f.c=null;f.t=false;toast(c.re?`Picked ${y} ${nm2}. That was this plant's last harvest.`:`Harvested a ${nm2}!`)}
-    play('pick');emit(y,tp(fx,fy,.35),c.fc,{s:hk=='mel'?.22:.1,vy:3.4,vx:.4,life:.65,g:8,shrink:1});S.energy=Math.max(0,S.energy-.5);rebuild(key);done();stat('harvested',y);if(hk=='mel')stat('mel');return}
+  if(f&&f.c&&f.c.dead){if(tired())return;f.c=null;f.dry=0;S.energy=Math.max(0,S.energy-1);toast('Cleared a withered plant');play('pick',()=>emit(6,tp(fx,fy,.2),0x7a5a2b,{s:.05,vy:1.5}));rebuild(key);return done()}
+  if(f&&f.c&&f.c.k=='alf'&&S.season==3)return toast('The grass sleeps through winter. It grows again in spring.');
+  if(f&&f.c&&f.c.age>=CROPS[f.c.k].d){const hk=f.c.k,c=CROPS[hk];S.bag[hk]=(S.bag[hk]||0)+1;f.c.h=(f.c.h||0)+1;
+    const nm2=hk=='alf'?'fodder':c.n.toLowerCase();
+    if(c.re){f.c.age=c.d-c.re;toast(`Picked 1 ${nm2}. It will ${hk=='alf'?'grow':'fruit'} again in ${c.re} days${hk=='alf'?'':' if you keep watering'}.`)}
+    else{f.c=null;f.t=false;toast(`Harvested 1 ${nm2}.`)}
+    play('pick');emit(2,tp(fx,fy,.35),c.fc,{s:hk=='pum'?.22:.1,vy:3.4,vx:.4,life:.65,g:8,shrink:1});rebuild(key);done();stat('harvested');if(hk=='pum')stat('pum');return}
   if(t==5){if(S.pp[key]>0)return toast(`This palm is still young. ${S.pp[key]} more day${S.pp[key]>1?'s':''} before it gives dates.`);if(S.P[key]>0)return toast("The dates aren't ripe yet");S.bag.dates=(S.bag.dates||0)+3;S.P[key]=3;play('reach',()=>{updatePalms();emit(8,tp(fx,fy,2.3),0xa8471c,{s:.06,vy:.2,vx:.8,life:1.1})});toast('Picked 3 dates from the palm');done();return stat('dates',3)}
   if(t==2){S.water=CAN[S.up.cl].cap;play('fill',()=>emit(12,tp(fx,fy,.1),0x9adcff,{s:.045,vy:2.4,vx:1.4,life:.6}));toast('Filled the watering can from the falaj');return done()}
   if(t==8){if(!Object.values(S.bag).some(v=>v))return toast('Nothing to sell. Harvest crops or pick dates first.');done();return sellDlg(true)}
@@ -1057,21 +1064,20 @@ function act(){
     if(t!==0)return toast('Plant palms on open sand.');
     if(fx==Math.round(S.p.x)&&fy==Math.round(S.p.y))return toast('Step back first');
     if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>![0,1,3,5].includes(M[fy+b]?.[fx+a])))return toast("Too close to a path or building. Pick a spot in the open.");
-    if(tired())return;S.seeds.palm--;S.pp[key]=PALM.grow;play('seed',()=>plantPalm(key));S.energy=Math.max(0,S.energy-3*TIRE);toast(`Planted a palm. It gives dates in ${PALM.grow} days.`);return done()}
+    if(tired())return;S.seeds.palm--;S.pp[key]=PALM.grow;play('seed',()=>plantPalm(key));S.energy=Math.max(0,S.energy-1);toast(`Planted a palm. It gives dates in ${PALM.grow} days.`);return done()}
   if(t!=1)return toast(tool?"You can't use that here. Head to the field.":"Nothing to do here.");
   if(!tool)return toast('Your hands are empty. Open the Bag and pick a tool or seeds.');
-  const px=Math.round(S.p.x),side=(fx!=px)?[[0,-1],[0,1]]:[[-1,0],[1,0]];
-  const area=w=>{if(w==9){const o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)o.push([fx+a,fy+b]);return o}const o=[[fx,fy]];for(let d=1;d<=(w-1)/2;d++)for(const[a,b]of side)o.push([fx+a*d,fy+b*d]);return o}
+  const sa=Math.sin(S.p.a),ca=Math.cos(S.p.a),h=Math.abs(sa)>Math.abs(ca),side=h?[[0,-1],[0,1]]:[[-1,0],[1,0]],fw=h?[Math.sign(sa),0]:[0,Math.sign(ca)];
+  const area=w=>{if(w==6)return area(3).flatMap(([x,y])=>[[x,y],[x+fw[0],y+fw[1]]]);if(w==9){const o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)o.push([fx+a,fy+b]);return o}const o=[[fx,fy]];for(let d=1;d<=(w-1)/2;d++)for(const[a,b]of side)o.push([fx+a*d,fy+b*d]);return o}
   const area2=w=>area(w).filter(([x,y])=>M[y]?.[x]==1).map(([x,y])=>x+','+y);
   if(tool=='hoe'){const ks=area2(HOE[S.up.hl].w).filter(k=>!(S.F[k]&&S.F[k].t));if(!ks.length)return toast('Already tilled');if(tired())return;
     ks.forEach(k=>S.F[k]={t:true,w:false,c:null});play('hoe',()=>ks.forEach(k=>{rebuild(k);const[a,b]=k.split(',').map(Number);emit(9,tp(a,b,.12),0x6b4526,{s:.06,vy:2.2,vx:1.6,life:.7})}));S.energy=Math.max(0,S.energy-HOE[S.up.hl].e);done();return stat('tilled',ks.length)}
   else if(tool=='can'){const ks=area2(CAN[S.up.cl].w).filter(k=>S.F[k]&&S.F[k].t);if(!ks.length)return toast('Till the soil first');if(S.water<=0)return toast('The can is empty. Refill it at the falaj.');if(tired())return;
-    let n=0;const wk=[];for(const k of ks){if(S.water<=0)break;const g=S.F[k];if(!g.w&&g.c)n++;g.w=true;S.water--;wk.push(k)}play('can',()=>wk.forEach(rebuild),wk.map(k=>k.split(',').map(Number)));S.energy=Math.max(0,S.energy-2*TIRE);done();return n?stat('watered',n):undefined}
+    let n=0;const wk=[];for(const k of ks){if(S.water<=0)break;const g=S.F[k];if(!g.w&&g.c)n++;g.w=true;S.water--;wk.push(k)}play('can',()=>wk.forEach(rebuild),wk.map(k=>k.split(',').map(Number)));S.energy=Math.max(0,S.energy-CAN[S.up.cl].e);done();return n?stat('watered',n):undefined}
   else{if(!inS(CROPS[tool],S.season))return toast(S.season==3?'Nothing grows in winter. Wait for spring.':`${CROPS[tool].n} only grows in ${SEASONS[CROPS[tool].s]}.`);if(S.seeds[tool]<=0)return toast('Out of seed bags. Buy more at the store.');
-    var ks=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const k=(fx+a)+','+(fy+b),g=S.F[k];if(M[fy+b]?.[fx+a]==1&&g&&g.t&&!g.c)ks.push(k)}
+    const ks=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const k=(fx+a)+','+(fy+b),g=S.F[k];if(M[fy+b]?.[fx+a]==1&&g&&g.t&&!g.c)ks.push(k)}
     if(!ks.length)return toast(f&&f.c?'Something is already growing here':'Till the soil first');
-    if(tired())return;S.seeds[tool]--;ks.forEach(k=>S.F[k].c={k:tool,age:0});S.energy-=2*TIRE;var sk='planted';play('seed',()=>ks.forEach(k=>{rebuild(k);const[a,b]=k.split(',').map(Number);emit(4,tp(a,b,.55),0xd9c27a,{s:.03,vy:.4,vx:.7,life:.5})}));toast(`Sowed ${ks.length} plot${ks.length>1?'s':''} of ${CROPS[tool].n.toLowerCase()}. Remember to water them.`)}
-  S.energy=Math.max(0,S.energy);done();if(sk)stat(sk,ks.length);
+    if(tired())return;S.seeds[tool]--;ks.forEach(k=>S.F[k].c={k:tool,age:0});S.energy=Math.max(0,S.energy-1);play('seed',()=>ks.forEach(k=>{rebuild(k);const[a,b]=k.split(',').map(Number);emit(4,tp(a,b,.55),0xd9c27a,{s:.03,vy:.4,vx:.7,life:.5})}));toast(`Sowed ${ks.length} plot${ks.length>1?'s':''} of ${CROPS[tool].n.toLowerCase()}.${tool=='alf'?'':' Remember to water them.'}`);done();stat('planted',ks.length)}
 }
 function done(){save();hud()}
 
@@ -1137,9 +1143,9 @@ function update(dt){
   if(!vx&&!vz&&(padV.x||padV.y)){vx=padV.x;vz=padV.y;mag=Math.min(1,Math.hypot(vx,vz))}
   if(!vx&&!vz){const jm=Math.hypot(joyV.x,joyV.y);if(jm>.18){vx=joyV.x;vz=joyV.y;mag=Math.min(1,jm*1.15)}}
   if(anim){vx=vz=0}
-  runNow=(running||runKey||padRun)&&S.energy>0;
+  runNow=running||runKey||padRun;
   if(vx||vz){const l=Math.hypot(vx,vz),sp=(runNow?4.4:2.6)*dt*mag;vx/=l;vz/=l;moving=true;
-    if(runNow){S.energy=Math.max(0,S.energy-.12*TIRE*dt);dustT-=dt;if(dustT<=0){dustT=.08;emit(1,tp(S.p.x-Math.sin(S.p.a)*.25,S.p.y-Math.cos(S.p.a)*.25,.06),0xe3cfa6,{s:.1,vy:.5,vx:.5,g:-.5,life:.55,shrink:1,spread:.15})}}
+    if(runNow){dustT-=dt;if(dustT<=0){dustT=.08;emit(1,tp(S.p.x-Math.sin(S.p.a)*.25,S.p.y-Math.cos(S.p.a)*.25,.06),0xe3cfa6,{s:.1,vy:.5,vx:.5,g:-.5,life:.55,shrink:1,spread:.15})}}
     if(free(S.p.x+vx*sp,S.p.y))S.p.x+=vx*sp;if(free(S.p.x,S.p.y+vz*sp))S.p.y+=vz*sp;
     if(S.in&&tileAt(Math.round(S.p.x),Math.round(S.p.y))==7)exitRoom();
     S.p.a=Math.atan2(vx,vz);walkT+=dt*(runNow?15:10)*mag}else{walkT=0;moving=false}
@@ -1193,7 +1199,7 @@ function pollPad(){const gp=[...(navigator.getGamepads?navigator.getGamepads():[
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;pollPad();update(dt);render(dt);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 window.__sleep=sleep;window.__close=()=>{while(queue.length)queue.pop();closeDlg()};window._farm={act,putAway,get anim(){return anim},set running(v){running=v},get S(){return S},rebuild,updatePalms,hud,setTool,checkQ};
-if(S.day==1&&S.season==0&&S.min==360)dialog(`<h2>Welcome to Oasis Farm</h2><p>You've inherited a small farm beside the falaj, with $50, five hearts and a few seeds.</p><p>Buy seeds at Abu Salem's store (the green SEEDS sign, open 10 am to 5 pm, closed Friday and Saturday) and sell at the crate with the spinning coin. Water every day: a plant left dry for two days withers. Tomatoes and cucumbers keep fruiting after each harvest.</p><p>Follow the quests in the top corner to earn hearts, better tools and more land.</p><div class="btns"><button class="b1" data-x="close">Let's begin</button></div>`);
+if(S.day==1&&S.season==0&&S.min==360)dialog(`<h2>Welcome to Oasis Farm</h2><p>You've inherited a small farm beside the falaj, with $500, five hearts and a few seeds.</p><p>Buy seeds at Abu Salem's store (the green SEEDS sign, open 10 am to 5 pm, closed Friday and Saturday) and sell at the crate with the spinning coin. Water every day: a plant left dry for two days withers. Cucumbers and strawberries keep fruiting after each harvest.</p><p>Follow the quests in the top corner to earn hearts, better tools and more land.</p><div class="btns"><button class="b1" data-x="close">Let's begin</button></div>`);
 }
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body>
