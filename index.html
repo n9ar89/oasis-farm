@@ -322,7 +322,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('load').textContent='Could not load the 3D engine. Check your connection and reload.';throw new Error('no three')}
-const VERSION='67';
+const VERSION='68';
 const MW=40,MH=24,FY=22;
 const SEASONS=['Spring','Summer','Autumn','Winter'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
@@ -1025,7 +1025,7 @@ const ABU=["Ahlan, ya jaar! The tomatoes this year are as red as the sunset.","M
   "Rain in the desert is a gift. Your crops drink without you lifting a can."];
 function tools(){const row=(k,T,l)=>{const cur=T[S.up[l]],nx=T[S.up[l]+1];
     return `<div class="row"><span class="lab">${ico(k)}<span><b>${cur.n}</b><small>${nx?`Upgrade to ${nx.n}: ${k=='hoe'?`${nx.e} energy a swing, tills ${nx.w==9?'9 plots (3×3)':nx.w+' plot'+(nx.w>1?'s':'')}`:`${nx.e} energy a pour, holds ${nx.cap} water, waters ${nx.w==9?'9 plots (3×3)':nx.w+' plot'+(nx.w>1?'s':'')}`}`:'The best there is'}</small></span></span>${nx?`<button class="b1" data-upg="${k}" ${S.money<nx.c?'disabled':''}>$${nx.c}</button>`:'<b>Max</b>'}</div>`};
-  dialog(`<h2>Tool upgrades</h2><p>Abu Salem can upgrade your tools: copper, then iron, then gold. You have <b>$${S.money}</b>.</p>`+row('hoe',HOE,'hl')+row('can',CAN,'cl')+
+  dialog(`<h2>Tool upgrades</h2><p>Abu Salem can upgrade your tools: bronze, then steel, then gold. You have <b>$${S.money}</b>.</p>`+row('hoe',HOE,'hl')+row('can',CAN,'cl')+
    `<div class="row"><span><b>Sprinklers</b><small>Every planted plot is watered each morning</small></span>${S.up.spr?'<b>Owned</b>':`<button class="b1" data-upg="spr" ${S.money<SPR?'disabled':''}>$${SPR}</button>`}</div><h3>Kitchen things</h3>`+Object.entries(UT).map(([k,u])=>`<div class="row"><span class="lab">${ico(k)}<span><b>${u.n}</b><small>${u.d}. Cook in your kitchen (house level 2).</small></span></span>${S.kit[k]?'<b>Owned</b>':`<button class="b1" data-kit="${k}" ${S.money<u.c?'disabled':''}>$${u.c}</button>`}</div>`).join('')+`<div class="btns"><button class="b2" data-x="close">Close</button></div>`)}
 function chest(){const ks=[...new Set([...Object.keys(S.bag),...Object.keys(S.chest)])].filter(k=>(S.bag[k]||0)+(S.chest[k]||0)>0);
   const html=`<h2>Storage chest</h2><p>Keep harvest here so it's safe and out of your bag.</p>`+(ks.length?ks.map(k=>`<div class="row"><span class="lab">${ico(k)}<span><b>${nm(k)}</b><small>Bag ${S.bag[k]||0} · Chest ${S.chest[k]||0}</small></span></span>
@@ -1096,7 +1096,7 @@ function act(){
   else{if(!inS(CROPS[tool],S.season))return toast(S.season==3?'Nothing grows in winter. Wait for spring.':`${CROPS[tool].n} only grows in ${SEASONS[CROPS[tool].s]}.`);if(S.seeds[tool]<=0)return toast('Out of seed bags. Buy more at the store.');
     const ks=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const k=(fx+a)+','+(fy+b),g=S.F[k];if(M[fy+b]?.[fx+a]==1&&g&&g.t&&!g.c)ks.push(k)}
     if(!ks.length)return toast(f&&f.c?'Something is already growing here':'Till the soil first');
-    if(tired())return;S.seeds[tool]--;ks.forEach(k=>S.F[k].c={k:tool,age:0});S.energy=Math.max(0,S.energy-1);play('seed',()=>ks.forEach(k=>{rebuild(k);const[a,b]=k.split(',').map(Number);emit(4,tp(a,b,.55),0xd9c27a,{s:.03,vy:.4,vx:.7,life:.5})}));toast(`Sowed ${ks.length} plot${ks.length>1?'s':''} of ${CROPS[tool].n.toLowerCase()}.${tool=='alf'?'':' Remember to water them.'}`);done();stat('planted',ks.length)}
+    if(tired())return;S.seeds[tool]--;ks.forEach(k=>S.F[k].c={k:tool,age:0});S.energy=Math.max(0,S.energy-1);play('seed',()=>ks.forEach(k=>{rebuild(k);const[a,b]=k.split(',').map(Number);emit(4,tp(a,b,.55),0xd9c27a,{s:.03,vy:.4,vx:.7,life:.5})}));toast(`Sowed ${ks.length} plot${ks.length>1?'s':''} of ${CROPS[tool].n.toLowerCase()}.${tool=='alf'?'':' Remember to water them.'}`);done()}
 }
 function done(){save();hud()}
 
