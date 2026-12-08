@@ -320,32 +320,32 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('load').textContent='Could not load the 3D engine. Check your connection and reload.';throw new Error('no three')}
-const VERSION='50';
+const VERSION='53';
 const MW=40,MH=24,FY=22;
 const SEASONS=['Spring','Summer','Autumn','Winter'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
 const CROPS={
  tom:{n:'Tomato',s:0,v:'bush',fc:0xd3341f,fz:.065,d:4,re:2,max:4,y:2,buy:48,sell:5},
- cuc:{n:'Cucumber',s:0,v:'trellis',fc:0x2f6a22,d:3,re:2,max:4,y:2,buy:36,sell:3},
- let:{n:'Lettuce',s:0,v:'head',fc:0x9fd06a,d:3,y:1,buy:24,sell:9},
+ cuc:{n:'Cucumber',s:0,v:'trellis',fc:0x2f6a22,d:3,re:2,max:4,y:2,buy:36,sell:4},
+ let:{n:'Lettuce',s:0,v:'head',fc:0x9fd06a,d:3,y:1,buy:24,sell:14},
  mel:{n:'Watermelon',s:1,v:'vine',fc:0x2f7a2a,d:7,y:1,buy:90,sell:40},
- okr:{n:'Okra',s:1,v:'bush',fc:0x5f9a35,long:1,fz:.6,d:4,re:2,max:4,y:2,buy:60,sell:4},
- pep:{n:'Chili pepper',s:1,v:'bush',fc:0xd8281a,long:1,fz:.5,d:5,re:3,max:4,y:3,buy:72,sell:3},
+ okr:{n:'Okra',s:1,v:'bush',fc:0x5f9a35,long:1,fz:.6,d:4,re:2,max:4,y:2,buy:60,sell:5},
+ pep:{n:'Chili pepper',s:1,v:'bush',fc:0xd8281a,long:1,fz:.5,d:5,re:3,max:4,y:3,buy:72,sell:4},
  egg:{n:'Eggplant',s:2,v:'bush',fc:0x4a2060,fz:.06,tall:1.6,d:5,re:2,max:4,y:2,buy:60,sell:5},
  pum:{n:'Pumpkin',s:2,v:'vine',fc:0xe07a1f,d:8,y:1,buy:120,sell:55},
- alf:{n:'Alfalfa',s:9,v:'grass',d:4,re:3,max:6,y:2,buy:60,sell:2},
- car:{n:'Carrot',s:2,v:'root',fc:0xe8741c,d:4,y:1,buy:36,sell:12},};
+ alf:{n:'Grass',s:9,v:'grass',d:4,re:3,max:6,y:2,buy:60,sell:2},
+ car:{n:'Carrot',s:2,v:'root',fc:0xe8741c,d:4,y:1,buy:36,sell:17},};
 // tool tiers: m metal, hi/lo icon shades, h handle, ring trim (null = none)
 const TIER=[{m:0x9aa3a8,hi:'#c9d0d4',lo:'#5f6b70',h:0x8a5a2b,ring:null},{m:0xb0773a,hi:'#e0a868',lo:'#7a4a1c',h:0x6e4322,ring:0xb0773a},{m:0x8fa6b8,hi:'#e4eef4',lo:'#4f6476',h:0x2a2a2e,ring:0xc8d4dc},{m:0xe0b030,hi:'#ffe58a',lo:'#9a7010',h:0x4a2c14,ring:0xe0b030}];
 const HOE=[{n:'Hoe',c:0,e:5,w:1},{n:'Bronze hoe',c:250,e:4,w:3},{n:'Steel hoe',c:700,e:3,w:3},{n:'Gold hoe',c:1600,e:2,w:9}];
 const CAN=[{n:'Watering can',c:0,cap:20,w:1},{n:'Bronze can',c:250,cap:30,w:3},{n:'Steel can',c:700,cap:50,w:3},{n:'Gold can',c:1600,cap:80,w:9}];
-const DATES={n:'Dates',sell:4};
+const DATES={n:'Dates',sell:5};
 const inS=(c,s)=>c.s==s||(c.s==9&&s<3); // s:9 = spring to autumn
-const GOODS={dates:DATES,eggs:{n:'Egg',sell:12},milk:{n:'Milk',sell:25},wool:{n:'Wool',sell:70}};
+const GOODS={dates:DATES,alf:{n:'Fodder',sell:2},eggs:{n:'Egg',sell:27},milk:{n:'Milk',sell:40},wool:{n:'Wool',sell:135}};
 const UT={pot:{n:'Cooking pot',c:400,d:'For stews, soups and karak'},pan:{n:'Frying pan',c:300,d:'For shakshuka'},knife:{n:'Knife and board',c:250,d:'For salads'}};
-const RECIPES=[{k:'d_sal',n:'Salad',need:{tom:1,cuc:1},u:'knife',e:20,sell:30},{k:'d_tea',n:'Karak tea',need:{milk:1},u:'pot',e:20,sell:40},
- {k:'d_shk',n:'Shakshuka',need:{eggs:2,tom:1},u:'pan',e:40,sell:55},{k:'d_okr',n:'Okra stew',need:{okr:2,tom:1},u:'pot',e:40,sell:60},
- {k:'d_pum',n:'Pumpkin soup',need:{pum:1},u:'pot',e:40,sell:90},{k:'d_cak',n:'Date cake',need:{dates:3,eggs:1,milk:1},u:null,e:60,sell:80}];
+const RECIPES=[{k:'d_sal',n:'Salad',need:{tom:1,cuc:1},u:'knife',e:20,sell:30},{k:'d_tea',n:'Karak tea',need:{milk:1},u:'pot',e:20,sell:55},
+ {k:'d_shk',n:'Shakshuka',need:{eggs:2,tom:1},u:'pan',e:40,sell:80},{k:'d_okr',n:'Okra stew',need:{okr:2,tom:1},u:'pot',e:40,sell:60},
+ {k:'d_pum',n:'Pumpkin soup',need:{pum:1},u:'pot',e:40,sell:90},{k:'d_cak',n:'Date cake',need:{dates:3,eggs:1,milk:1},u:null,e:60,sell:115}];
 const RK={};RECIPES.forEach(r=>{GOODS[r.k]={n:r.n,sell:r.sell};RK[r.k]=r});
 const AN={chick:{n:'Chicken',buy:150,p:'eggs',home:'coop',d:'Lays an egg every day it is fed. Hatch your own eggs in the coop incubator'},cow:{n:'Cow',buy:800,p:'milk',home:'barn',d:'Gives milk every day it is fed'},sheep:{n:'Sheep',buy:600,p:'wool',home:'barn',d:'Grows a fleece after 4 days of feeding'}};
 const QUESTS=[
@@ -360,7 +360,7 @@ const QUESTS=[
  {t:'Growing farm',d:'Earn $6,000 from sales',k:'earned',n:6000,r:{money:500},rt:'$500'},
  {t:'Master of the oasis',d:'Harvest 500 crops in total',k:'harvested',n:500,r:{heart:2},rt:'+2 hearts'}];
 const tl=k=>k=='hoe'?{k,n:HOE[S.up.hl].n}:k=='can'?{k,n:CAN[S.up.cl].n}:k=='palm'?{k,n:'Palm sapling'}:CROPS[k]?{k,n:CROPS[k].n+' seed bag'}:null;
-const inv=()=>['hoe','can',...Object.keys(CROPS).filter(k=>S.seeds[k]>0||inS(CROPS[k],S.season)),...(S.seeds.palm>0?['palm']:[])].map(tl);
+const inv=()=>['hoe','can',...Object.keys(CROPS).filter(k=>S.seeds[k]>0),...(S.seeds.palm>0?['palm']:[])].map(tl);
 const PALM={n:'Palm sapling',buy:30,grow:6};
 // v36 medium difficulty: buying costs 1.5x, selling pays 0.75x, work tires you 1.5x
 const BUYX=1.5,SELLX=.75,TIRE=1.5,bp=v=>Math.round(v*BUYX),sp=v=>Math.max(1,Math.round(v*SELLX)),FOD=bp(10),SPR=bp(1500);
@@ -621,7 +621,8 @@ function rebuild(key){
       if(d.long)m.scale.setScalar(d.fz);else m.scale.set(d.fz,d.fz*(d.tall||1),d.fz)}}
   if(d.v=='head'){const n=3+Math.round(7*r);for(let j=0;j<n;j++){const a=j*2.39,rr=.05+.1*sz;leaf(Gp,Math.cos(a)*rr,.13+(j%3)*.025,Math.sin(a)*rr,.07+.07*sz,j%2?fc:LEAF[j%3],a,.45)}
     if(r>=.6)mesh(fruitG,fc,0,.18,0,Gp).scale.setScalar(.08+.08*(r-.6)/.4)}
-  if(d.v=='grass')for(let j=0;j<6+Math.round(14*r);j++){const bl=mesh(bladeG,j%2?0x6aa83a:0x4f8a2e,(rnd(sd+j)-.5)*.7,.1,(rnd(sd*3+j)-.5)*.7,Gp);bl.scale.y=sz*1.4;bl.rotation.z=(rnd(sd+j*7)-.5)*.5}
+  if(d.v=='grass'&&r>.2)mesh(leafG,0x5a9a34,0,.1,0,Gp).scale.set(.34*sz,.09*sz,.34*sz);
+  if(d.v=='grass')for(let j=0;j<16+Math.round(34*r);j++){const bl=mesh(bladeG,[0x6aa83a,0x4f8a2e,0x8cc450][j%3],(rnd(sd+j)-.5)*.8,.1,(rnd(sd*3+j)-.5)*.8,Gp);bl.scale.set(1.6,sz*(1.2+rnd(sd+j*3)*.8),1.6);bl.rotation.set((rnd(sd+j*5)-.5)*.6,rnd(sd+j*11)*6,(rnd(sd+j*7)-.5)*.6)}
   if(d.v=='root')for(const px of[-.2,.2]){for(let j=0;j<4+Math.round(4*r);j++){const bl=mesh(bladeG,k=='car'?0x5f9a35:0x7aa845,px+(rnd(sd+j)-.5)*.1,.1,(rnd(sd*3+j)-.5)*.1,Gp);bl.scale.y=sz;bl.rotation.z=(rnd(sd+j*7)-.5)*.6;bl.rotation.x=(rnd(sd+j*5)-.5)*.6}
     if(r>=1){if(k=='car'){const c=mesh(new THREE.ConeGeometry(.06,.16,8),fc,px,.12,0,Gp);c.rotation.x=Math.PI}else mesh(fruitG,fc,px,.13,0,Gp).scale.set(.08,.065,.08)}}
   if(d.v=='trellis'){
@@ -714,7 +715,8 @@ d_pum:"<path d='M5 20h30a15 13 0 0 1-30 0z' fill='#f2ece0' stroke='#a8947a'/><el
 d_shk:"<circle cx='18' cy='22' r='13' fill='#3a3a3a'/><circle cx='18' cy='22' r='10' fill='#c8402a'/><circle cx='14' cy='20' r='3.5' fill='#fff'/><circle cx='14' cy='20' r='1.6' fill='#f0b020'/><circle cx='22' cy='25' r='3.5' fill='#fff'/><circle cx='22' cy='25' r='1.6' fill='#f0b020'/><path d='M30 16l8-5' stroke='#6a4220' stroke-width='4' stroke-linecap='round'/>",
 d_tea:"<path d='M9 14h18v14a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6z' fill='#fff' stroke='#a8947a'/><rect x='10' y='15' width='16' height='5' fill='#c98a4a'/><path d='M27 18h4a4 4 0 0 1 0 8h-4' stroke='#a8947a' stroke-width='2' fill='none'/><path d='M15 10c-2-3 2-4 0-7M21 10c-2-3 2-4 0-7' stroke='#bbb' stroke-width='1.5' fill='none'/>",
 d_cak:"<path d='M6 27l14-12 14 12v6H6z' fill='#8a4a22'/><path d='M6 27h28' stroke='#f2e2c4' stroke-width='3'/><circle cx='20' cy='20' r='2' fill='#a8471c'/><circle cx='15' cy='24' r='1.6' fill='#a8471c'/><circle cx='25' cy='24' r='1.6' fill='#a8471c'/>",
-alf:"<g stroke-linecap='round' fill='none'><path d='M20 36V10M20 36c-3-8-8-12-12-14M20 36c3-8 8-12 12-14M20 30c-2-6-5-9-9-10M20 30c2-6 5-9 9-10' stroke='#4f8a2e' stroke-width='3'/></g><g fill='#9a6ad0'><circle cx='20' cy='9' r='3'/><circle cx='8' cy='21' r='2.5'/><circle cx='32' cy='21' r='2.5'/></g>",
+alf:"<g stroke-linecap='round' fill='none' stroke-width='3'><path d='M20 36V8M20 36c-2-9-6-14-11-17M20 36c2-9 6-14 11-17M20 36c-4-6-9-9-14-9M20 36c4-6 9-9 14-9' stroke='#4f8a2e'/><path d='M16 36c-1-8-1-14 1-20M24 36c1-8 1-14-1-20' stroke='#8cc450'/></g>",
+fod:"<rect x='5' y='12' width='30' height='20' rx='6' fill='#e3c35a' stroke='#b08a2a' stroke-width='1.5'/><path d='M9 16h22M8 21h24M8 26h24' stroke='#c9a640' stroke-width='1.2'/><path d='M14 11v22M26 11v22' stroke='#8a5a2b' stroke-width='3'/><path d='M6 13l-3-3M34 13l3-3M6 31l-3 3M34 31l3 3' stroke='#d8b84a' stroke-width='1.5' stroke-linecap='round'/>",
 eggs:"<ellipse cx='20' cy='22' rx='10' ry='13' fill='#f2e2c4' stroke='#c9a878' stroke-width='1.5'/><ellipse cx='16' cy='17' rx='2.5' ry='4' fill='#fff' opacity='.7'/>",
 milk:"<path d='M14 8h12v5l4 6v17H10V19l4-6z' fill='#fff' stroke='#8aa' stroke-width='1.5'/><path d='M10 24h20v8H10z' fill='#7ad0ff'/><rect x='14' y='5' width='12' height='4' rx='1' fill='#2f8aa0'/>",
 wool:"<g fill='#f2ecdc' stroke='#c9bca0' stroke-width='1.2'><circle cx='14' cy='24' r='8'/><circle cx='26' cy='24' r='8'/><circle cx='20' cy='16' r='8'/></g>",
@@ -733,7 +735,7 @@ function icon(k,seed){const v="<svg viewBox='0 0 40 40'>";
   if(k=='hoe'||k=='can'){const t=TIER[k=='hoe'?S.up.hl:S.up.cl],m='#'+t.m.toString(16),hc='#'+t.h.toString(16).padStart(6,'0');
     return v+(k=='hoe'?`<path d='M10 34L29 8' stroke='${hc}' stroke-width='3.5' stroke-linecap='round'/>${t.ring?`<path d='M25.5 12.8l2.4 1.8' stroke='${t.hi}' stroke-width='3' stroke-linecap='round'/>`:''}<path d='M26 6l9 3-2 5-10-1z' fill='${m}' stroke='${t.lo}' stroke-width='1.2' stroke-linejoin='round'/><path d='M27 7.5l6 2' stroke='${t.hi}' stroke-width='1.2'/>`
       :`<path d='M9 15h17l-2 19H11z' fill='${m}'/><path d='M11 18v13' stroke='${t.hi}' stroke-width='2' opacity='.8'/><path d='M9 15h17' stroke='${t.lo}' stroke-width='2'/><path d='M25 20l9-8' stroke='${m}' stroke-width='3' stroke-linecap='round'/><circle cx='34.5' cy='11.5' r='2.4' fill='${t.lo}'/><path d='M12 15a6 5 0 0 1 11 0' stroke='${hc}' stroke-width='2' fill='none'/>${t.ring?`<path d='M10.4 27h14.2' stroke='${t.hi}' stroke-width='1.6'/>`:''}<g fill='#8fd0f0'><circle cx='37' cy='16' r='1'/><circle cx='35' cy='18' r='1'/></g>`)+'</svg>'}
-  return v+ART[k]+'</svg>'}
+  return v+ART[k=='alf'?'fod':k]+'</svg>'}
 const ico=(k,seed)=>`<span class="ico">${icon(k,seed)}</span>`, isSeed=k=>k in CROPS;
 function bag(){
   const items=Object.keys(S.bag).filter(k=>S.bag[k]>0),ship=Object.keys(S.box).filter(k=>S.box[k]>0);
@@ -764,13 +766,13 @@ function sleep(passed){
   for(const key in S.F){const f=S.F[key],c=f.c;
     if(c&&!c.dead){const d=CROPS[c.k].d;if(f.w){if(c.age<d)c.age++;f.dry=0}else if(c.age<d){f.dry=(f.dry||0)+1;if(f.dry>=2){c.dead=true;died++}}}
     f.w=!!(S.up.spr&&f.c&&!f.c.dead);rebuild(key)}
-  for(const a of S.an){if(a.f){if(a.g)a.g--;else if(a.t=='sheep'){a.d=Math.min(4,(a.d||0)+1);if(a.d>=4)a.r=1}else a.r=1}a.f=0}
+  for(const a of S.an){if(a.f){if(a.g)a.g--;else if(a.t=='sheep'){a.d=Math.min(4,(a.d||0)+1);if(a.d>=4)a.r=1}else{a.r=1;if(a.t=='chick'){a.ex=Math.random();a.ez=Math.random()}}}a.f=0}
   const hadInc=S.inc;let hatch=0;if(S.inc&&!--S.inc.d){S.inc=null;S.an.push({t:'chick',f:0,r:0,d:0,g:7});hatch=1}if(hadInc)buildRoom('coop');
   let built='';if(S.bld){S.up[S.bld]=lvl(S.bld)+1;built=BLD[S.bld].n;buildRoom(S.bld);S.bld=null}
   for(const a of S.an)if(lvl(AN[a.t].home)>=2){const src=S.bag.alf>0?S.bag:S.chest.alf>0?S.chest:null;if(src){src.alf--;a.f=1}}drawAnimals();
   for(const k in S.pp)if(S.pp[k]>0){S.pp[k]--;if(!S.pp[k])S.P[k]=3;plantPalm(k)}
   for(const k in S.P)S.P[k]=Math.max(0,S.P[k]-1);updatePalms();
-  S.wx=S.fc;const r=Math.random();S.fc=r<.15?'rain':r<.25?'sand':'sun';
+  S.wx=S.fc;const r=Math.random(),win=(S.day==30?S.season+1:S.season)%4==3;S.fc=r<(win?.35:.15)?(win?'snow':'rain'):r<(win?.4:.25)?'sand':'sun';
   if(S.wx=='rain')for(const key in S.F){const f=S.F[key];if(f.c&&!f.c.dead){f.w=true;rebuild(key)}}
   S.day++;S.dn++;if(S.day>30){S.day=1;S.season=(S.season+1)%4}
   let gone=0;if(S.day==1)for(const key in S.F){const c=S.F[key].c;if(c&&!c.dead&&!inS(CROPS[c.k],S.season)){c.dead=true;gone++;rebuild(key)}}
@@ -849,7 +851,7 @@ $('box').onclick=e=>{
   if(b.dataset.eat){const r=RK[b.dataset.eat];if(S.bag[r.k]>0){S.bag[r.k]--;S.energy=Math.min(S.maxE,S.energy+r.e);save();hud();const inK=$('box').querySelector('h2').textContent=='Kitchen',t=$('box').scrollTop;inK?kitchen():bag();$('box').scrollTop=t;toast(`Ate the ${r.n.toLowerCase()}. +${r.e/20} heart${r.e>20?'s':''}.`)}}
   if(b.dataset.bld){const k=b.dataset.bld,c=BLD[k].c[lvl(k)];if(c&&!S.bld&&S.money>=c){S.money-=c;S.bld=k;save();hud();builds();toast(`The builders start on your ${BLD[k].n.toLowerCase()}. Done by tomorrow morning.`)}}
   if(b.dataset.an){const k=b.dataset.an,a=AN[k];if(S.money>=a.buy&&used(a.home)<capOf(a.home)){S.money-=a.buy;S.an.push({t:k,f:0,r:0,d:0});drawAnimals();save();hud();const t=$('box').scrollTop;animals();$('box').scrollTop=t;toast(`Your new ${a.n.toLowerCase()} is waiting in the ${a.home}.`)}}
-  if(b.dataset.fod){const n=+b.dataset.fod;if(S.money>=FOD*n){S.money-=FOD*n;S.bag.alf=(S.bag.alf||0)+n;save();hud();const t=$('box').scrollTop;animals();$('box').scrollTop=t;toast(`Bought ${n} alfalfa. You have ${S.bag.alf} now.`)}}
+  if(b.dataset.fod){const n=+b.dataset.fod;if(S.money>=FOD*n){S.money-=FOD*n;S.bag.alf=(S.bag.alf||0)+n;save();hud();const t=$('box').scrollTop;animals();$('box').scrollTop=t;toast(`Bought ${n} fodder. You have ${S.bag.alf} now.`)}}
   if(b.dataset.upg){const k=b.dataset.upg;let ok;
     if(k=='spr'){if(!S.up.spr&&S.money>=SPR){S.money-=SPR;S.up.spr=true;applyUnlocks();for(const q in S.F){const f=S.F[q];if(f.c){f.w=true;rebuild(q)}}ok='sprinklers'}}
     else{const T=k=='hoe'?HOE:CAN,l=k=='hoe'?'hl':'cl',nx=T[S.up[l]+1];if(nx&&S.money>=nx.c){S.money-=nx.c;S.up[l]++;if(k=='can')S.water=nx.cap;ok=nx.n.toLowerCase()}}
@@ -879,6 +881,7 @@ const AD={hoe:[.62,.6],can:[1,.55],seed:[.6,.5],pick:[.5,.45],reach:[.7,.5],fill
 function play(k,hit,tiles){anim={k,t:0,d:AD[k][0],hp:AD[k][1],hit,tiles}}
 function putAway(){if(paused)return;if(!tl(S.tool))return toast('Your hands are already empty');const n=tl(S.tool).n;S.tool=null;setTool();hud();save();toast(n+' put back in the bag')}
 const WX={sun:{n:'Sunny',today:'',tv:'Clear skies and sun all day.'},rain:{n:'Rain',today:'It rained in the night: every planted plot is watered.',tv:'Rain! Every planted plot gets watered for you.'},
+  snow:{n:'Snow',today:'Snow fell in the night. The farm is white!',tv:'Snow! A cold, white winter day.'},
   sand:{n:'Sandstorm',today:"A sandstorm is blowing. Abu Salem's store is closed today.",tv:"A sandstorm. Abu Salem closes the store for the day, and it's hard to see outside."}};
 const lvl=k=>S.up[k]||0,capOf=r=>lvl(r)>=1?10:5;
 const ROOMS={house:{ox:100,oz:100,exit:{x:3,y:4.4,a:0},lv:[['3333333333','3bb0t00c03','3000000003','3000000003','3000000003','3000000003','3333733333'],
@@ -940,6 +943,7 @@ function drawAnimals(){const prev=new Map(AV.map(v=>[v.a,v]));if(animG)scene.rem
       minx:R.ox+1.4+(r=='barn'?.3:0),maxx:R.ox+w-2.7,minz:R.oz+2.4,maxz:R.oz+h-2.6};
     if(p){G.position.copy(p.G.position);G.rotation.y=p.G.rotation.y;v.tx=p.tx;v.tz=p.tz}
     else{G.position.set(v.minx+Math.random()*(v.maxx-v.minx),0,v.minz+Math.random()*(v.maxz-v.minz));G.rotation.y=Math.random()*6;v.tx=G.position.x;v.tz=G.position.z}
+    if(a.t=='chick'&&a.r){if(a.ex==null){a.ex=Math.random();a.ez=Math.random()}const e=mesh(SPH,mat(0xf2e2c4,{flatShading:false,roughness:.8}),v.minx+a.ex*(v.maxx-v.minx),.07,v.minz+a.ez*(v.maxz-v.minz),animG);e.scale.set(.08,.1,.08);e.rotation.z=1.2;v.egg=e}
     AV.push(v);if(a.f&&i<nT){const hb=box(.7,.1,.3,0xd9c27a,R.ox+1+i,.36,R.oz+1,animG);hb.castShadow=false}
     model(a,G,H);outline(G)})}}
 const EYEW=new THREE.MeshBasicMaterial({color:0xffffff});
@@ -951,7 +955,6 @@ function model(a,G,H){const sm=c=>mat(c,{flatShading:false,roughness:.8});
  else if(a.t=='chick'){const W=0xfbf7ee,O=0xf0a020,R=0xe0302a;G.scale.setScalar(1.25);
   b(.3,.26,.36,.1,W,0,.27,-.02);b(.2,.16,.06,.06,0xf0ebe0,0,.36,-.22).rotation.x=-.6; // body, tail
   for(const sx of[-1,1]){b(.05,.16,.22,.04,0xefe8d8,sx*.16,.28,-.02);b(.025,.12,.025,.01,O,sx*.06,.07,0);b(.07,.015,.08,.007,O,sx*.06,.007,.02)} // wings, legs, feet
-  if(a.r)b(.09,.11,.09,.04,0xf2e2c4,.24,.055,.14);
   H.position.set(0,.42,.12);b(.2,.2,.2,.08,W,0,.04,.02,H);eyes(.055,.07,.12);
   b(.07,.05,.08,.02,O,0,.03,.15,H);b(.04,.06,.03,.015,R,0,-.03,.13,H);for(let k=0;k<3;k++)b(.035,.06+(k==1?.02:0),.04,.015,R,0,.16+(k==1?.01:0),-.03+k*.05,H)}
  else if(a.t=='cow'){const W=0xf6f2ea,K=0x2a2422,PK=0xf0b0a0;
@@ -980,9 +983,9 @@ function stepAnimals(dt,now){for(const v of AV){const G=v.G,a=v.a;if(S.in!=v.r)c
 function nearAnimal(){const px=S.p.x+Math.sin(S.p.a)*.75,pz=S.p.y+Math.cos(S.p.a)*.75;let best=null,bd=.75;
   for(const v of AV)if(v.r==S.in){const d=Math.hypot(v.G.position.x-px,v.G.position.z-pz);if(d<bd){bd=d;best=v}}return best}
 function animals(){const cnt=used;
-  dialog(`<h2>Animals</h2><p>Animals live in the coop and barn. Fill their trough with alfalfa every day and they give eggs, milk or wool. You have <b>$${S.money}</b>.</p>`+Object.entries(AN).map(([k,a])=>`<div class="row"><span class="lab">${ico(k)}<span><b>${a.n}</b> · $${a.buy}<small>${a.d}. ${nm(a.p)} sells for $${price(a.p)}.</small><span class="have">${a.home=='coop'?'Coop':'Barn'} ${cnt(a.home)}/${capOf(a.home)}</span></span></span><button class="b1" data-an="${k}" ${S.money<a.buy||cnt(a.home)>=capOf(a.home)?'disabled':''}>Buy</button></div>`).join('')+
-   `<div class="row"><span class="lab">${ico('alf')}<span><b>Alfalfa bundle</b> · $${FOD}<small>Feeds one animal for a day. Grow your own in the field, spring to autumn.</small><span class="have">You have ${S.bag.alf||0}</span></span></span><span class="buy2"><button class="b1" data-fod="1" ${S.money<FOD?'disabled':''}>Buy 1</button><button class="b2" data-fod="5" ${S.money<FOD*5?'disabled':''}>Buy 5 · $${FOD*5}</button></span></div><div class="btns"><button class="b2" data-x="close">Close</button></div>`)}
-const BLD={house:{n:'House',c:[2000,5000],d:['adds a kitchen','adds a bedroom with a double bed']},coop:{n:'Chicken coop',c:[1500,4000],d:['holds 10 chickens','the trough fills itself every morning from your alfalfa']},barn:{n:'Barn',c:[3000,7000],d:['holds 10 cows and sheep','the trough fills itself every morning from your alfalfa']}};
+  dialog(`<h2>Animals</h2><p>Animals live in the coop and barn. Fill their trough with fodder every day and they give eggs, milk or wool. You have <b>$${S.money}</b>.</p>`+Object.entries(AN).map(([k,a])=>`<div class="row"><span class="lab">${ico(k)}<span><b>${a.n}</b> · $${a.buy}<small>${a.d}. ${nm(a.p)} sells for $${price(a.p)}.</small><span class="have">${a.home=='coop'?'Coop':'Barn'} ${cnt(a.home)}/${capOf(a.home)}</span></span></span><button class="b1" data-an="${k}" ${S.money<a.buy||cnt(a.home)>=capOf(a.home)?'disabled':''}>Buy</button></div>`).join('')+
+   `<div class="row"><span class="lab">${ico('alf')}<span><b>Fodder bundle</b> · $${FOD}<small>Feeds one animal for a day. Grow your own in the field, spring to autumn.</small><span class="have">You have ${S.bag.alf||0}</span></span></span><span class="buy2"><button class="b1" data-fod="1" ${S.money<FOD?'disabled':''}>Buy 1</button><button class="b2" data-fod="5" ${S.money<FOD*5?'disabled':''}>Buy 5 · $${FOD*5}</button></span></div><div class="btns"><button class="b2" data-x="close">Close</button></div>`)}
+const BLD={house:{n:'House',c:[2000,5000],d:['adds a kitchen','adds a bedroom with a double bed']},coop:{n:'Chicken coop',c:[1500,4000],d:['holds 10 chickens','the trough fills itself every morning from your fodder']},barn:{n:'Barn',c:[3000,7000],d:['holds 10 cows and sheep','the trough fills itself every morning from your fodder']}};
 for(const b of Object.values(BLD))b.c=b.c.map(bp);
 const canCook=r=>(!r.u||S.kit[r.u])&&Object.entries(r.need).every(([k,n])=>(S.bag[k]||0)>=n);
 function kitchen(){const dish=RECIPES.filter(r=>S.bag[r.k]>0);
@@ -1011,12 +1014,14 @@ function incubate(){if(S.inc)return toast(S.inc.d==1?'The egg hatches tomorrow m
   S.bag.eggs--;S.inc={d:5};buildRoom('coop');play('pick');done();toast('You put an egg in the incubator. It hatches in 5 days.')}
 function roomAct(t,fx){
   if(t==20){const all=inRoom(S.in),hungry=all.filter(a=>!a.f);if(!all.length)return toast('No animals here yet. Buy some from Abu Salem.');if(!hungry.length)return toast('The trough is full. Everyone has eaten today.');
-    const n=Math.min(hungry.length,S.bag.alf||0);if(!n)return toast('You need alfalfa. Grow it in the field or buy it from Abu Salem.');
-    hungry.slice(0,n).forEach(a=>a.f=1);S.bag.alf-=n;play('pick');drawAnimals();done();return toast(n<hungry.length?`Fed ${n} of ${hungry.length}. Not enough alfalfa for the rest.`:`Filled the trough with ${n} alfalfa.`)}
+    const n=Math.min(hungry.length,S.bag.alf||0);if(!n)return toast('You need fodder. Grow grass in the field or buy it from Abu Salem.');
+    hungry.slice(0,n).forEach(a=>a.f=1);S.bag.alf-=n;play('pick');drawAnimals();done();return toast(n<hungry.length?`Fed ${n} of ${hungry.length}. Not enough fodder for the rest.`:`Filled the trough with ${n} fodder.`)}
   if(t==27)return incubate();
+  if(S.in=='coop'){const px=S.p.x+Math.sin(S.p.a)*.6,pz=S.p.y+Math.cos(S.p.a)*.6,v=AV.find(v=>v.egg&&Math.hypot(v.egg.position.x-px,v.egg.position.z-pz)<.6);
+    if(v){S.bag.eggs=(S.bag.eggs||0)+1;v.a.r=0;play('pick');drawAnimals();done();stat('animal');return toast('Picked up an egg.')}}
   if(S.in=='coop'||S.in=='barn'){const v=nearAnimal();if(v){const a=v.a,A=AN[a.t];
-    if(a.r){S.bag[A.p]=(S.bag[A.p]||0)+1;a.r=0;if(a.t=='sheep')a.d=0;play('pick');drawAnimals();done();stat('animal');return toast(a.t=='chick'?'Picked up an egg.':a.t=='cow'?'Milked the cow.':'Sheared the sheep. Wool!')}
-    return toast(a.g?(a.f?`The chick has eaten. It grows into a hen after ${a.g} more fed day${a.g>1?'s':''}.`:'The chick is hungry. It only grows on days it eats.'):a.t=='sheep'&&a.f?`The ${A.n.toLowerCase()} has eaten. Wool in ${4-(a.d||0)} more fed day${4-(a.d||0)>1?'s':''}.`:a.f?`The ${A.n.toLowerCase()} has eaten. Come back tomorrow.`:`The ${A.n.toLowerCase()} is hungry. Fill the trough with alfalfa.`)}}
+    if(a.r&&a.t!='chick'){S.bag[A.p]=(S.bag[A.p]||0)+1;a.r=0;if(a.t=='sheep')a.d=0;play('pick');drawAnimals();done();stat('animal');return toast(a.t=='cow'?'Milked the cow.':'Sheared the sheep. Wool!')}
+    return toast(a.g?(a.f?`The chick has eaten. It grows into a hen after ${a.g} more fed day${a.g>1?'s':''}.`:'The chick is hungry. It only grows on days it eats.'):a.t=='sheep'&&a.f?`The ${A.n.toLowerCase()} has eaten. Wool in ${4-(a.d||0)} more fed day${4-(a.d||0)>1?'s':''}.`:a.f?`The ${A.n.toLowerCase()} has eaten. Come back tomorrow.`:`The ${A.n.toLowerCase()} is hungry. Fill the trough with fodder.`)}}
   if(t>=22&&t<=24)return kitchen();
   if(t==25)return toast('A big wardrobe, with room for two.');
   if(t==10)return dialog(`<h2>Bed</h2><p>Go to sleep and start a new day?</p><div class="btns"><button class="b1" data-x="sleep">Sleep</button><button class="b2" data-x="close">Not yet</button></div>`);
@@ -1034,10 +1039,10 @@ function act(){
   const tired=()=>{if(S.energy<=0){toast("You're exhausted. Go home and sleep.");return true}return false};
   if(f&&f.c&&f.c.dead){if(tired())return;f.c=null;f.dry=0;S.energy=Math.max(0,S.energy-2*TIRE);toast('Cleared a withered plant');play('pick',()=>emit(6,tp(fx,fy,.2),0x7a5a2b,{s:.05,vy:1.5}));rebuild(key);return done()}
   if(f&&f.c&&f.c.age>=CROPS[f.c.k].d){const hk=f.c.k,c=CROPS[hk],y=c.y||1;S.bag[hk]=(S.bag[hk]||0)+y;f.c.h=(f.c.h||0)+1;
-    const nm2=c.n.toLowerCase()+(y>1?(hk=='tom'?'es':'s'):'');
+    const nm2=hk=='alf'?'fodder':c.n.toLowerCase()+(y>1?(hk=='tom'?'es':'s'):'');
     if(c.re&&f.c.h<c.max){f.c.age=c.d-c.re;toast(`Picked ${y} ${nm2}. It will fruit again in ${c.re} days if you keep watering.`)}
     else{f.c=null;f.t=false;toast(c.re?`Picked ${y} ${nm2}. That was this plant's last harvest.`:`Harvested a ${nm2}!`)}
-    play('pick');emit(y,tp(fx,fy,.35),c.fc,{s:hk=='mel'?.22:.1,vy:3.4,vx:.4,life:.65,g:8,shrink:1});S.energy=Math.max(0,S.energy-1*TIRE);rebuild(key);done();stat('harvested',y);if(hk=='mel')stat('mel');return}
+    play('pick');emit(y,tp(fx,fy,.35),c.fc,{s:hk=='mel'?.22:.1,vy:3.4,vx:.4,life:.65,g:8,shrink:1});S.energy=Math.max(0,S.energy-.5);rebuild(key);done();stat('harvested',y);if(hk=='mel')stat('mel');return}
   if(t==5){if(S.pp[key]>0)return toast(`This palm is still young. ${S.pp[key]} more day${S.pp[key]>1?'s':''} before it gives dates.`);if(S.P[key]>0)return toast("The dates aren't ripe yet");S.bag.dates=(S.bag.dates||0)+3;S.P[key]=3;play('reach',()=>{updatePalms();emit(8,tp(fx,fy,2.3),0xa8471c,{s:.06,vy:.2,vx:.8,life:1.1})});toast('Picked 3 dates from the palm');done();return stat('dates',3)}
   if(t==2){S.water=CAN[S.up.cl].cap;play('fill',()=>emit(12,tp(fx,fy,.1),0x9adcff,{s:.045,vy:2.4,vx:1.4,life:.6}));toast('Filled the watering can from the falaj');return done()}
   if(t==8){if(!Object.values(S.bag).some(v=>v))return toast('Nothing to sell. Harvest crops or pick dates first.');done();return sellDlg(true)}
@@ -1097,16 +1102,17 @@ const free=(x,y)=>{const r=.22;return walk(x-r,y-r)&&walk(x+r,y-r)&&walk(x-r,y+r
 let swing=0,walkT=0,frame=0;
 const wxN=500,wxA=new Float32Array(wxN*3),wxG=new THREE.BufferGeometry();wxG.setAttribute('position',new THREE.BufferAttribute(wxA,3));
 const wxM=new THREE.PointsMaterial({size:.08,color:0xb8dcff,transparent:true,opacity:.75,depthWrite:false}),wxP=new THREE.Points(wxG,wxM);wxP.frustumCulled=false;scene.add(wxP);
-const C_RAIN=new THREE.Color(0x6a7480),C_SAND=new THREE.Color(0xd2a86a),C_IN=new THREE.Color(0x24160c);
+const C_RAIN=new THREE.Color(0x6a7480),C_SNOW=new THREE.Color(0xdfe6ee),C_SAND=new THREE.Color(0xd2a86a),C_IN=new THREE.Color(0x24160c);
 function stepWx(dt){const out=!S.in,w=out?S.wx:'sun';
   if(S.in)scene.background.copy(C_IN);
   else if(w=='rain'){sun.intensity*=.35;hemi.intensity*=.85;scene.background.lerp(C_RAIN,.6);scene.fog.color.lerp(C_RAIN,.5)}
+  else if(w=='snow'){sun.intensity*=.6;scene.background.lerp(C_SNOW,.7);scene.fog.color.lerp(C_SNOW,.6)}
   else if(w=='sand'){sun.intensity*=.55;scene.background.lerp(C_SAND,.7);scene.fog.color.lerp(C_SAND,.85)}
-  scene.fog.near=w=='sand'?6:28;scene.fog.far=w=='sand'?30:70;
-  wxP.visible=w!='sun';if(w=='sun')return;const rain=w=='rain';wxM.color.set(rain?0xb8dcff:0xd8b47a);wxM.size=.14;
+  scene.fog.near=w=='sand'?6:w=='snow'?10:28;scene.fog.far=w=='sand'?30:w=='snow'?40:70;
+  wxP.visible=w!='sun';if(w=='sun')return;const rain=w=='rain',snow=w=='snow';wxM.color.set(rain?0xb8dcff:snow?0xffffff:0xd8b47a);wxM.size=snow?.26:.14;
   const cx=cam.position.x,cz=cam.position.z-8.5;
-  for(let i=0;i<wxN;i++){let x=wxA[i*3],y=wxA[i*3+1],z=wxA[i*3+2];if(rain){y-=dt*12}else{x+=dt*9;y+=Math.sin(x*2+i)*dt*.5}
-    if(y<0||y>9||Math.abs(x-cx)>14||Math.abs(z-cz)>10){x=cx-14+Math.random()*28;y=rain?2+Math.random()*7:Math.random()*3;z=cz-10+Math.random()*20}
+  for(let i=0;i<wxN;i++){let x=wxA[i*3],y=wxA[i*3+1],z=wxA[i*3+2];if(rain){y-=dt*12}else if(snow){y-=dt*1.6;x+=Math.sin(y*2+i)*dt*.6}else{x+=dt*9;y+=Math.sin(x*2+i)*dt*.5}
+    if(y<0||y>9||Math.abs(x-cx)>14||Math.abs(z-cz)>10){x=cx-14+Math.random()*28;y=rain||snow?2+Math.random()*7:Math.random()*3;z=cz-10+Math.random()*20}
     wxA[i*3]=x;wxA[i*3+1]=y;wxA[i*3+2]=z}wxG.attributes.position.needsUpdate=true}
 const col=(a,b,k)=>new THREE.Color(a).lerp(new THREE.Color(b),Math.max(0,Math.min(1,k)));
 function lighting(){
