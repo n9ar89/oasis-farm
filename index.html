@@ -107,13 +107,14 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .slot.sel{border-color:var(--acc);background:#d9822b22}
 .slot b{font-size:15px}
 .box h3{font-size:12px;text-transform:uppercase;letter-spacing:.07em;margin:14px 0 6px;opacity:.6}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .mhead{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.mhead span{background:#2b1a0c10;border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tile{display:grid;grid-template-columns:42px 1fr;column-gap:10px;align-items:center;text-align:start;background:#fff;color:#2b1a0c;padding:10px 12px;box-shadow:inset 0 0 0 1px #2b1a0c1f,0 2px 0 #2b1a0c1a}
 .tile .ti{grid-row:span 2;width:42px;height:42px;border-radius:12px;background:var(--acc);display:grid;place-items:center}.tile .ti svg{width:22px;height:22px}
 .tile small{opacity:.65;font-size:12px;line-height:1.25}.tile.warn .ti{background:#eab4a2}
 .note{font-size:13px;opacity:.7}
-.fh{font-size:20px;letter-spacing:2px;color:#e2453a;margin:-4px 0 8px;line-height:1}.fh i{font-style:normal;color:#2b1a0c26}.fh.sm{font-size:14px;letter-spacing:1px;margin:0;white-space:nowrap}
+.fh{font-size:20px;letter-spacing:2px;color:#e2453a;margin:-4px 0 8px;line-height:1}.fh i{font-style:normal;color:#2b1a0c26}.fh.sm{display:block;font-size:14px;letter-spacing:1px;margin:3px 0 0;white-space:nowrap}
 .keys{display:grid;gap:4px}.krow{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;background:#ffffff99}
 .key{flex:none;min-width:34px;text-align:center;background:#2b1a0c;color:#fff;border-radius:8px;padding:3px 9px;font-weight:700;font-size:13px}
 .kA{background:#3a9a4a}.kB{background:#c0392b}.kX{background:#2f6fb0}.kY{background:#c99a10}
@@ -188,7 +189,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('load').textContent='Could not load the 3D engine. Check your connection and reload.';throw new Error('no three')}
-const VERSION='76';
+const VERSION='77';
 const MW=40,MH=24,FY=22,TH=16; // TH: market rows north of the farm wall
 const SEASONS=['Spring','Summer','Autumn','Winter'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
@@ -813,7 +814,7 @@ function menu(){const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="#2b1a0c
   t=(x,d,n,sub,c='')=>`<button class="tile ${c}" data-x="${x}"><span class="ti">${I(d)}</span><b>${n}</b><small>${sub}</small></button>`;
   dialog(`<h2>Menu</h2><div class="mhead"><span>${wd()} · ${SEASONS[S.season]} · Day ${S.day}</span><span>$${S.money}</span><span>Quest ${Math.min(S.q+1,QUESTS.length)} of ${QUESTS.length}</span></div><div class="tiles">`+
    t('quests','<path d="M6 3h10l3 3v15H6z"/><path d="M9 9h7M9 13h7M9 17h4"/>','Quests','Goals and rewards')+
-   t('hearts','<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>','Hearts','Friends and animals')+
+   t('hearts','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>','Friendship','Characters and animals')+
    t('controls','<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".6"/><circle cx="18" cy="13.5" r=".6"/>','Controls','Touch, keyboard, controller')+
    t('exp','<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/>','Save to file','Move your farm to a new version')+
    t('imp','<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 19h16"/>','Load from file','Open a saved farm')+
@@ -874,7 +875,7 @@ $('box').onclick=e=>{
   if(x=='copy'){const t=$('codeT');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>toast('Copied'),()=>{});if(ok)toast('Copied')}
   if(x=='paste')dialog(`<h2>Paste save code</h2><p>This replaces the farm you have now.</p><textarea id="pasteT" placeholder="Paste the code here"></textarea><div class="btns"><button class="b1" data-x="doload">Load this farm</button><button class="b2" data-x="close">Cancel</button></div>`);
   if(x=='doload')loadTxt($('pasteT').value);
-  if(x=='quests'){closeDlg();questLog()}if(x=='hearts')heartsLog();
+  if(x=='quests'){closeDlg();questLog()}if(x=='hearts')heartsLog();if(x=='animals')heartsLog(1);
   if(x=='controls')controls();if(x=='menu')menu();
   if(x=='newgame')$('newg').onclick();
 };
@@ -1078,14 +1079,14 @@ function petAct(){const px=S.p.x+Math.sin(S.p.a)*.6,pz=S.p.y+Math.cos(S.p.a)*.6,
   if(S.tool=='brush'&&a.t!='chick'&&!a.br){a.br=1;love(a,1);fx(v);play('pick');done();checkQ();toast(`You brushed the ${n}. It loves it!${hs()}`);return 1}
   if(!a.tk){a.tk=1;love(a,1);fx(v);done();checkQ()}
   toast((a.s?`The ${n} is sick. Buy medicine at the market.`:a.g?(a.f?`The chick has eaten. It grows into a hen after ${a.g} more fed day${a.g>1?'s':''}.`:a.out?'The chick is pecking at the grass.':'The chick is hungry. It only grows on days it eats.'):a.t=='sheep'&&a.f?`The sheep has eaten. Wool in ${4-(a.d||0)} more fed day${4-(a.d||0)>1?'s':''}.`:a.f?`The ${n} has eaten. Come back tomorrow.`:a.out?`The ${n} is grazing happily.`:`The ${n} is hungry. Fill the trough with fodder.`)+hs());return 1}
-let curP='barn';// Menu > Hearts: every friend and animal with its hearts
-function heartsLog(){const H=h=>`<span class="fh sm" aria-label="${h} of 10 hearts">${'♥'.repeat(h)}<i>${'♥'.repeat(10-h)}</i></span>`,c={};
+let curP='barn';// Menu > Friendship: tab Characters (z falsy) or Animals (z=1), each one with its hearts
+function heartsLog(z){const H=h=>`<span class="fh sm" aria-label="${h} of 10 hearts">${'♥'.repeat(h)}<i>${'♥'.repeat(10-h)}</i></span>`,c={};
   const ppl=[['store','Seeds · market'],['poultry','Hens · market'],['ranch','Cows and sheep · market'],['build','Builder · market'],['beach','Fisherman · beach']].map(([k,w])=>{const f=fr(k),nx=['a recipe',k=='beach'?'a strong rod':'10% off','a present'][f.r];
-    return `<div class="row"><span><b>${kpOf(k).n}</b><small>${w}${nx?` · at ${RW[f.r]} ♥: ${nx}`:' · best friends'}</small></span>${H(fh(k))}</div>`}).join('');
+    return `<div class="row"><span><b>${kpOf(k).n}</b><small>${w}${nx?` · at ${RW[f.r]} ♥: ${nx}`:' · best friends'}</small>${H(fh(k))}</span></div>`}).join('');
   const an=S.an.map(a=>{const n=a.g?'Chick':AN[a.t].n;c[n]=(c[n]||0)+1;
-    return `<div class="row"><span class="lab">${ico(a.t)}<span><b>${n} ${c[n]}</b><small>${a.s?'Sick':a.out?'Outside':'Inside'}</small></span></span>${H(hearts(a))}</div>`}).join('');
-  const gl=Object.keys(GIRLS).map(r=>{const k='g:'+r,f=fr(k),g=GIRLS[r];return `<div class="row"><span><b>${g.n}</b><small>${g.of} · ${S.wed==r?'your wife':f.r<3?`at ${EV[f.r]} ♥: a special moment`:S.wed?'a good friend':fh(k)<10?'at 10 ♥: propose':'ready: propose with a gold ring'}</small></span>${H(fh(k))}</div>`}).join('');
-  dialog(`<h2>Hearts</h2><h3>Friends</h3>${ppl}<p class="note">Talk every day and bring gifts.</p><h3>Marriage</h3>${gl}<p class="note">${S.wed?`You married ${GIRLS[S.wed].n}. She lives in your house.${S.kid?` Your son Ahmed is ${S.dn-S.kid.b} day${S.dn-S.kid.b==1?'':'s'} old.`:''}`:"Each shopkeeper's daughter helps in his shop. At 10 ♥ propose with a gold ring from Abu Salem's store. Your house needs a bedroom."}</p><h3>Animals</h3>${an||'<p class="note">No animals yet. Abu Ali and Abu Fahad sell them at the market.</p>'}${an?'<p class="note">Talk to them, brush them, feed them every day and let them graze on sunny days.</p>':''}<div class="btns"><button class="b2" data-x="menu">Back</button><button class="b2" data-x="close">Close</button></div>`)}
+    return `<div class="row"><span class="lab">${ico(a.t)}<span><b>${n} ${c[n]}</b><small>${a.s?'Sick':a.out?'Outside':'Inside'}</small>${H(hearts(a))}</span></span></div>`}).join('');
+  const gl=Object.keys(GIRLS).map(r=>{const k='g:'+r,f=fr(k),g=GIRLS[r];return `<div class="row"><span><b>${g.n}</b><small>${g.of} · ${S.wed==r?'your wife':f.r<3?`at ${EV[f.r]} ♥: a special moment`:S.wed?'a good friend':fh(k)<10?'at 10 ♥: propose':'ready: propose with a gold ring'}</small>${H(fh(k))}</span></div>`}).join('');
+  dialog(`<h2>Friendship</h2><div class="tabs"><button class="${z?'b2':'b1'}" data-x="hearts">Characters</button><button class="${z?'b1':'b2'}" data-x="animals">Animals</button></div>`+(z?`${an||'<p class="note">No animals yet. Abu Ali and Abu Fahad sell them at the market.</p>'}${an?'<p class="note">Talk to them, brush them, feed them every day and let them graze on sunny days.</p>':''}`:`${ppl}${gl}<p class="note">Talk every day and bring gifts. ${S.wed?`You married ${GIRLS[S.wed].n}. She lives in your house.${S.kid?` Your son Ahmed is ${S.dn-S.kid.b} day${S.dn-S.kid.b==1?'':'s'} old.`:''}`:"Each shopkeeper's daughter helps in his shop. At 10 ♥ propose with a gold ring from Abu Salem's store. Your house needs a bedroom."}</p>`)+`<div class="btns"><button class="b2" data-x="menu">Back</button><button class="b2" data-x="close">Close</button></div>`)}
 function pasture(r){curP=r;const h=r=='coop',L=inRoom(r),o=L.filter(a=>a.out).length,sk=L.filter(a=>a.s).length;
   dialog(`<h2>${h?'Hen yard':'Pasture'}</h2><p>On sunny days from spring to autumn, ${h?'hens':'cows and sheep'} out here eat the grass for free and grow happier. Bring them in before rain, a sandstorm or winter, or they get sick. The TV in your house tells you tomorrow's weather.</p><div class="row"><span>Outside now</span><b>${o} of ${L.length}</b></div>${sk?`<p class="note">${sk} sick: ${sk>1?'they stay':'it stays'} inside. Abu Fahad and Abu Ali sell medicine at the market.</p>`:''}<div class="btns"><button class="b1" data-x="out" ${L.every(a=>a.s||a.out)?'disabled':''}>Let them all out</button><button class="b1" data-x="in" ${o?'':'disabled'}>Bring them all in</button><button class="b2" data-x="close">Close</button></div>`)}
 // friends at the market and the beach: S.fr[room] {p points 0-100 (10 a heart), t last talk day, g last gift day, r rewards given}; talk +1 a day, a gift +1, liked +3, loved +5
