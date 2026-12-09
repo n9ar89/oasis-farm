@@ -323,8 +323,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('load').textContent='Could not load the 3D engine. Check your connection and reload.';throw new Error('no three')}
-const VERSION='74';
-const MW=40,MH=24,FY=22,TH=8; // TH: market rows north of the farm wall
+const VERSION='75';
+const MW=40,MH=24,FY=22,TH=16; // TH: market rows north of the farm wall
 const SEASONS=['Spring','Summer','Autumn','Winter'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
 const CROPS={
@@ -397,24 +397,24 @@ for(let y=0;y<MH;y++){M.push([]);for(let x=0;x<MW;x++){
   else if(x>=2&&x<=5&&y>=1&&y<=3)t=4;
   else if(x>=23&&x<=25&&y<=3)t=6;
   else if(x>=7&&x<=26&&y>=5&&y<=20)t=1;
-  else if(x>=32&&x<=34&&y>=6&&y<=8)t=18;
+  else if(x>=32&&x<=34&&y>=1&&y<=3)t=18;
   else if(x>=32&&x<=36&&y>=12&&y<=15)t=19;
-  else if((x==3&&y>=4&&y<=21)||(y==4&&x>=3&&x<=30)||(y==21&&x>=3&&x<=30)||(x==30&&y>=4&&y<=21)||(x==31&&(y==7||y==13||y==14))||(y==10&&x>=31))t=6;
+  else if((x==3&&y>=4&&y<=21)||(y==4&&x>=3&&x<=30)||(y==21&&x>=3&&x<=26)||(x==30&&y>=2&&y<=14)||(x==31&&(y==2||y==13||y==14))||(y==10&&x>=31))t=6;
   M[y].push(t)}}
 M[3][18]=8;
 [[37,12],[38,12],[37,13],[38,13]].forEach(([x,y])=>M[y][x]=26);
-// pastures: fence 26, sign 28, a path gate. Cows and sheep below the barn (the falaj closes the bottom), hens right of the coop
-for(let x=31;x<MW-1;x++)M[16][x]=26;for(let y=17;y<FY;y++)M[y][31]=26;M[19][31]=6;M[18][31]=28;
-for(let x=34;x<MW-1;x++)M[9][x]=26;for(let y=1;y<6;y++)M[y][34]=26;M[9][36]=6;M[9][35]=28; // hens: the farm wall closes the top, the coop the left
-const inPas=(x,y)=>x>31&&x<MW-1&&y>16&&y<FY||x>34&&x<MW-1&&y>0&&y<9; // 7x5 for up to 10 cows and sheep, 4x8 for up to 10 hens
-// market: T[y+TH] for y=-TH..-1; shops on the back row (tiles 30+i), street at y=-4, shop boards 29
-const SHOPS=[{r:'poultry',x:11,c:0x3a8a9a,n:'Abu Ali',t:'Hens'},{r:'ranch',x:17,c:0x5a8a3a,n:'Abu Fahad',t:'Cows & sheep'},{r:'store',x:31,c:0xc29a58,n:'Abu Salem',t:'Seeds'},{r:'build',x:37,c:0x3a5a9a,n:'Bu Nasser',t:'Builder'}],T=[];
-for(let y=-TH;y<0;y++){const row=[];for(let x=0;x<MW;x++)row.push(x==0||x==MW-1||y==-TH?3:y==-4&&x>3&&x<MW-3||y>-4&&x>=23&&x<=25?6:0);T.push(row)}
-SHOPS.forEach((h,i)=>{for(let x=h.x-1;x<=h.x+1;x++)for(let y=-7;y<=-5;y++)T[y+TH][x]=30+i;T[TH-5][h.x-2]=29});
-T[TH-1][2]=T[TH-1][38]=26;
-// beach: BE[y][x-MW] east of the farm through the right gate; sea from x=SX, pier on row 10, gargoor spot (SX+2,11), Bu Yousef at (42,8) under his shade, his boat at (43-44,15)
-const SX=MW+6,BE=[];for(let y=0;y<MH;y++){const r=[];for(let x=MW;x<MW+10;x++)r.push(x>=SX?(y==10&&x<SX+3?21:16):y<3||y>19?26:y==10?6:0);BE.push(r)}
-BE[11][8]=34;BE[8][2]=9;for(let i=1;i<=3;i++)BE[6][i]=BE[7][i]=26;BE[15][3]=BE[15][4]=26;
+// pastures: fence 26, sign 28, a path gate. Cows and sheep right under the barn, from the field to the east wall (the falaj closes the bottom), hens right under the coop
+for(let y=15;y<FY;y++)M[y][27]=26;M[15][28]=M[15][31]=26;M[15][29]=28;M[15][30]=6;
+for(let x=31;x<MW-1;x++)M[9][x]=26;for(let y=4;y<9;y++)M[y][31]=26;M[7][31]=6;M[6][31]=28; // hens: the coop and the farm wall close the top
+const inPas=(x,y)=>x>27&&x<MW-1&&y>15&&y<FY||x>36&&x<MW-1&&y>13&&y<16||x>31&&x<MW-1&&y>3&&y<9||x>34&&x<MW-1&&y>0&&y<4; // 11x6 (and the corner by the silo) for up to 10 cows and sheep, 7x5 (and the corner by the coop) for up to 10 hens
+// market: T[y+TH] for y=-TH..-1; shops on the back row (tiles 30+i), street at y=4-TH, shop boards 29, a plaza between the street and the farm gate
+const SHOPS=[{r:'poultry',x:8,c:0x3a8a9a,n:'Abu Ali',t:'Hens'},{r:'ranch',x:16,c:0x5a8a3a,n:'Abu Fahad',t:'Cows & sheep'},{r:'store',x:30,c:0xc29a58,n:'Abu Salem',t:'Seeds'},{r:'build',x:36,c:0x3a5a9a,n:'Bu Nasser',t:'Builder'}],T=[];
+for(let y=-TH;y<0;y++){const row=[];for(let x=0;x<MW;x++)row.push(x==0||x==MW-1||y==-TH?3:y==4-TH&&x>3&&x<MW-3||y>4-TH&&x>=23&&x<=25?6:0);T.push(row)}
+SHOPS.forEach((h,i)=>{for(let x=h.x-2;x<=h.x+2;x++)for(let y=1-TH;y<=3-TH;y++)T[y+TH][x]=30+i;T[3][h.x-3]=29});
+T[TH-1][2]=T[TH-1][38]=26;for(const[x,y]of[[14,-7],[34,-7]])for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)T[y+j+TH][x+i]=26;for(const[x,y]of[[4,-9],[37,-9],[18,-3],[30,-3]])T[y+TH][x]=26; // fountain, golden dallah, palms
+// beach: BE[y][x-MW] east of the farm through the right gate; sea from x=SX, pier SX..SX+5 on row 10, gargoor spot (SX+5,11), Bu Yousef at (50,8) under his shade, his boat at (51-52,15)
+const SX=MW+14,BE=[];for(let y=0;y<MH;y++){const r=[];for(let x=MW;x<SX+10;x++)r.push(x>=SX?(y==10&&x<SX+6?21:16):y<3||y>19?26:y==10?6:0);BE.push(r)}
+BE[11][SX+5-MW]=34;BE[8][10]=9;for(let i=9;i<=11;i++)BE[6][i]=BE[7][i]=26;BE[15][11]=BE[15][12]=26;
 
 // ---------- state ----------
 let S;
@@ -426,7 +426,7 @@ S.maxE=S.maxE||100;for(const k in CROPS)S.seeds[k]=S.seeds[k]||0;if(S.water>CAN[
 if(!S.btn){const gone={let:[120,60],mel:[500,250],okr:[200,60]},n={};for(const k in S.F){const c=S.F[k].c;if(c&&gone[c.k]){if(!c.dead)n[c.k]=(n[c.k]||0)+1;S.F[k].c=null}}for(const k in gone){S.money+=((S.seeds[k]||0)+Math.ceil((n[k]||0)/9))*gone[k][0];delete S.seeds[k];for(const o of[S.bag,S.box,S.chest||{}]){S.money+=(o[k]||0)*gone[k][1];delete o[k]}}for(const o of[S.bag,S.box,S.chest||{}])if(o.d_okr){o.d_veg=(o.d_veg||0)+o.d_okr;delete o.d_okr}if(gone[S.tool])S.tool='hoe';S.btn=1} // v61: crops Back to Nature lacks are sold back
 S.pp=S.pp||{};S.chest=S.chest||{};S.wx=S.wx||'sun';S.fc=S.fc||'sun';S.in=S.in||null;S.q=S.q||0;if(S.dn==null)S.dn=S.season*30+S.day-1;
 S.fr=S.fr||{};if(S.wed&&S.wd==null)S.wd=S.dn; // weddings from v72 count from now
-S.rc=S.rc||{};if(!S.lv){S.an.forEach(a=>a.h=a.h??100);for(const k in S.pp){const[x,y]=k.split(',').map(Number);if(M[y][x]||inPas(x,y)){delete S.pp[k];delete S.P[k];S.seeds.palm++}}S.lv=1} // v70: old animals start at 4 hearts so their milk and wool stay the same; a palm on the new pasture fence or path goes back to the bag
+S.rc=S.rc||{};if((S.lv|0)<2){S.an.forEach(a=>a.h=a.h??100);for(const k in S.pp){const[x,y]=k.split(',').map(Number);if(M[y][x]||inPas(x,y)){delete S.pp[k];delete S.P[k];S.seeds.palm++}}S.lv=2} // v70 and v75 (bigger pasture): old animals start at 4 hearts so their milk and wool stay the same; a palm on the new pasture fence or path goes back to the bag
 const save=()=>{try{localStorage.setItem('oasis-farm-3d',JSON.stringify(S))}catch(e){}};
 
 // ---------- three setup ----------
@@ -528,21 +528,22 @@ function shed(cx,cz,w,d,wall,roof,label,barn){const G=new THREE.Group();scene.ad
   for(const sx of[-1,1]){const e=box(Math.hypot(w/2,rh)+.05,.08,.08,T,sx*w/4,b+H+rh/2,d/2+.05,G);e.rotation.z=-sx*ang}
   const dw=barn?1.5:.7,dh=barn?1.35:1.05;if(barn)for(const sx of[-1,1])xdoor(dw/2,dh,sx*dw/4,b+dh/2,d/2+.03,0x7a3020,T,G);else xdoor(dw,dh,0,b+dh/2,d/2+.03,0x8a5a2b,T,G);
   for(const sx of[-1,1])win(sx*(w/2-(barn?.75:.55)),b+H*.62,d/2+.03,G);
-  for(const sz of[-.25,.25])win(w/2+.03,b+H*.62,sz*d,G,Math.PI/2);
+  for(const sz of barn?[-.36,.36]:[-.33,.33])win(w/2+.03,b+H*.62,sz*d,G,Math.PI/2);
+  {const D=new THREE.Group();D.position.set(w/2+.03,0,0);D.rotation.y=Math.PI/2;G.add(D);if(barn)for(const sx of[-1,1])xdoor(.7,1.2,sx*.35,b+.6,0,0x7a3020,T,D);else xdoor(.6,.9,0,b+.45,0,0x8a5a2b,T,D)} // back door onto the pasture or the hen yard
   if(barn){xdoor(.6,.55,0,b+H+rh*.4,d/2+.03,0x7a3020,T,G);rb(.12,.12,.5,.04,0x5a3519,0,b+H+rh*.75,d/2+.2)}
   const c=document.createElement('canvas');c.width=256;c.height=80;const g=c.getContext('2d');g.fillStyle='#4a2c14';g.fillRect(0,0,256,80);g.strokeStyle='#ffd48a';g.lineWidth=5;g.strokeRect(4,4,248,72);g.fillStyle='#ffd48a';g.font='800 46px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(label,128,42);
   const sg=new THREE.Mesh(new THREE.PlaneGeometry(1,.32),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));sg.position.set(0,b+dh+.26,d/2+.07);G.add(sg);return G}
-const EXT={};(EXT.coop=shed(33,7,3,3,0xd9b98a,0xa0522d,'COOP')).rotation.y=-Math.PI/2;(EXT.barn=shed(34,13.5,4,5,0xb04a32,0x6a3a2a,'BARN',1)).rotation.y=-Math.PI/2; // doors face the path at x=30
+const EXT={};(EXT.coop=shed(33,2,3,3,0xd9b98a,0xa0522d,'COOP')).rotation.y=-Math.PI/2;(EXT.barn=shed(34,13.5,4,5,0xb04a32,0x6a3a2a,'BARN',1)).rotation.y=-Math.PI/2; // doors face the path at x=30
 {const si=new THREE.Group();scene.add(si);si.position.set(37.55,0,12.5);mesh(new THREE.CylinderGeometry(.72,.75,3.2,20),mat(0xb8bfc4,{flatShading:false,metalness:.3,roughness:.5}),0,1.6,0,si);
  mesh(new THREE.SphereGeometry(.74,20,10,0,6.28,0,1.57),mat(0x8a9298,{flatShading:false,metalness:.4,roughness:.45}),0,3.2,0,si);for(let k=1;k<6;k++)mesh(new THREE.TorusGeometry(.755,.025,6,24),0x7a8288,0,k*.55,0,si).rotation.x=Math.PI/2;
  box(.3,3,.04,0x5a5f66,.2,1.5,.74,si);for(let k=0;k<10;k++)box(.3,.03,.06,0x5a5f66,.2,.2+k*.3,.76,si);}
 // pastures: grass, fence, a sign by the gate; f(post,rail) draws the fence
-function pen(cx,cz,w,d,sx,sz,t,f){const G=new THREE.Group();scene.add(G);const gt=strawTex.clone();gt.repeat.set(w/2,d/2);gt.needsUpdate=true;const gm=box(w,.03,d,toonM({color:0x9cc252,map:gt,roughness:1}),cx,.015,cz,G);gm.castShadow=false;SNOWM.push([gm.material,[1.05,1.1,1.25]]);
+function pen(cx,cz,w,d,sx,sz,t,f,e){const G=new THREE.Group();scene.add(G);for(const[x,z,W,D]of[[cx,cz,w,d],...e?[e]:[]]){const gt=strawTex.clone();gt.repeat.set(W/2,D/2);gt.needsUpdate=true;const gm=box(W,.03,D,toonM({color:0x9cc252,map:gt,roughness:1}),x,.015,z,G);gm.castShadow=false;SNOWM.push([gm.material,[1.05,1.1,1.25]])}
  f((x,z)=>box(.12,.72,.12,0x8a5a2b,x,.36,z,G),(x,z,w,d)=>{for(const y of[.3,.58])box(w,.07,d,0xb98552,x,y,z,G)});box(.12,1.1,.12,0x8a5a2b,sx,.55,sz,G);
  const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#4a2c14';g.fillRect(0,0,256,128);g.strokeStyle='#ffd48a';g.lineWidth=6;g.strokeRect(5,5,246,118);g.fillStyle='#ffd48a';g.textAlign='center';g.textBaseline='middle';g.font='800 44px Rubik, sans-serif';g.fillText(t,128,48);g.font='600 24px Rubik, sans-serif';g.fillText('Sunny days only',128,94);
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(1,.5),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}));sg.position.set(sx,1.05,sz+.1);sg.rotation.x=-.35;G.add(sg)}
-pen(35,19,7,5,31,18,'PASTURE',(P,L)=>{for(let x=31;x<MW-1;x++)P(x,16);L(34.75,16,7.5,.05);for(const z of[17,20,21])P(31,z);L(31,17,.05,2);L(31,20.75,.05,1.5)});
-pen(36.5,4.5,4,8,35,9,'HEN YARD',(P,L)=>{for(let z=1;z<6;z++)P(34,z);for(const x of[34,37,38])P(x,9);L(34,3,.05,5);L(34,8.75,.05,.5);L(34.5,9,1,.05);L(37.75,9,1.5,.05)});
+pen(33,18.5,11,6,29,15,'PASTURE',(P,L)=>{for(let z=15;z<FY;z++)P(27,z);for(const x of[28,31])P(x,15);L(27,18.25,.05,6.5);L(28,15,2,.05);L(31.25,15,.5,.05)},[37.5,14.5,2,2]);
+pen(35,6,7,5,31,6,'HEN YARD',(P,L)=>{for(const z of[3.6,4.6,8,9])P(31,z);for(let x=32;x<MW-1;x++)P(x,9);L(31,4.8,.05,2.4);L(31,8.5,.05,1);L(34.75,9,7.5,.05);L(31.25,3.6,.5,.05)},[36.5,2,4,3]);
 // house with barjeel
 {for(const x of[2.35,3.65]){mesh(new THREE.CylinderGeometry(.16,.11,.3,10),0xb0623a,x,.15,3.62);const pl=mesh(new THREE.IcosahedronGeometry(.2,1),0x4f8a2e,x,.42,3.62);pl.scale.y=1.2}
  box(1,.06,.32,0x8a5a2b,5,.34,3.6);for(const x of[4.6,5.4])box(.06,.32,.28,0x6a4220,x,.17,3.6);
@@ -578,7 +579,7 @@ const gateMark=floatMark('MARKET','Sun–Thu · 10am–5pm','#8a4a1a',24,1.2),be
 {const G=new THREE.Group();scene.add(G);for(const x of[22.25,25.75]){box(.42,2.5,.42,wallMat,x,1.25,0,G);box(.52,.14,.52,0xd3a06a,x,2.55,0,G)}box(3.9,.26,.3,0x6a4220,24,2.3,0,G);box(3.7,.08,.36,0xd3a06a,24,2.47,0,G)}
 {const G=new THREE.Group();scene.add(G);for(const z of[8.25,11.75]){box(.42,2.5,.42,wallMat,MW-1,1.25,z,G);box(.52,.14,.52,0xd3a06a,MW-1,2.55,z,G)}box(.3,.26,3.9,0x6a4220,MW-1,2.3,10,G);box(.36,.08,3.7,0xd3a06a,MW-1,2.47,10,G)}
 // market stalls with barasti roofs (Abu Salem's old store), one colour each, with a board in front: name, hours, days off
-for(const[k,h]of SHOPS.entries()){const G=new THREE.Group();scene.add(G);G.position.set(h.x,0,-6);
+for(const[k,h]of SHOPS.entries()){const G=new THREE.Group();scene.add(G);G.position.set(h.x,0,1.7-TH);G.scale.setScalar(1.3);
  const sm=c=>mat(c,{flatShading:false,roughness:.85}),rb=(w,hh,d,r,c,x,y,z,p=G)=>mesh(rbox(w,hh,d,r),typeof c=='object'?c:sm(c),x,y,z,p),sh=f=>new THREE.Color(h.c).multiplyScalar(f).getHex();
  for(const[x,z]of[[-1.3,-1.3],[1.3,-1.3],[-1.3,1.3],[1.3,1.3]]){rb(.16,2.1,.16,.05,0x6a4220,x,1.05,z);rb(.26,.14,.26,.05,0x4a2c14,x,.07,z)}
  const roof=new THREE.Group();G.add(roof);roof.position.y=2.12;roof.rotation.x=.08;
@@ -629,7 +630,16 @@ function palm(x,z,seed,trackKey){
   if(trackKey){const list=[];for(let k=0;k<3;k++){const a=k*2.1+seed;for(let j=0;j<16;j++){const m=mesh(new THREE.IcosahedronGeometry(.06,0),dateRipe,Math.cos(a)*.3+(rnd(seed+k*20+j)-.5)*.18,-.2-rnd(seed+k*7+j)*.45,Math.sin(a)*.3+(rnd(seed*5+j)-.5)*.18,crown);list.push(m)}}palmDates[trackKey]=list}
   return G}
 for(let i=0;i<26;i++){const a=rnd(i*5.1)*6.28,d=15+rnd(i*2.3)*14;const x=MW/2+Math.cos(a)*d*1.2,z=MH/2+Math.sin(a)*d;if((z<-TH-2||Math.abs(x-MW/2)>MW/2+1||z>MH+1)&&x<MW+1)palm(x,z,i+50)}
-palm(2,-1,77);palm(38,-1,78);palm(41,1.6,79);palm(44.6,20.6,80);
+palm(2,-1,77);palm(38,-1,78);palm(41,1.6,79);palm(44.6,20.6,80);palm(49,1.4,81);palm(52.5,20.7,82);[[4,-9],[37,-9],[18,-3],[30,-3]].forEach(([x,z],i)=>palm(x,z,83+i));
+// the market plaza: a stone fountain on the left, a golden dallah on the right
+{const G=new THREE.Group();scene.add(G);G.position.set(14,0,-7);const sm=(c,o)=>mat(c,Object.assign({flatShading:false,roughness:.8},o)),cy=(rt,rb,h,c,y,sg=8)=>mesh(new THREE.CylinderGeometry(rt,rb,h,sg),typeof c=='object'?c:sm(c),0,y,0,G),wm=new THREE.MeshPhongMaterial({color:0x4aa8c8,shininess:90,specular:0xbfefff});
+ cy(1.4,1.5,.5,0xd8c49a,.25);cy(1.42,1.42,.08,0xc9b080,.52);cy(1.2,1.2,.06,wm,.5);cy(.2,.28,1,0xd8c49a,.8,10);cy(.55,.3,.18,0xd8c49a,1.35);cy(.45,.45,.04,wm,1.44);cy(.06,.1,.5,0xd8c49a,1.6,8);
+ const jet=new THREE.Mesh(new THREE.ConeGeometry(.42,.7,16,1,true),new THREE.MeshBasicMaterial({color:0xe8f8ff,transparent:true,opacity:.45,depthWrite:false,side:THREE.DoubleSide}));jet.position.y=1.7;jet.rotation.x=Math.PI;jet.userData.ol=1;G.add(jet)}
+{const G=new THREE.Group();scene.add(G);G.position.set(34,0,-7);const gd=toonM({color:0xe0b040,emissive:0x5a3a00,metalness:.6,roughness:.35}),st=c=>mat(c,{flatShading:false,roughness:.85}),cy=(rt,rb,h,y,x=0,m=gd,sg=20)=>mesh(new THREE.CylinderGeometry(rt,rb,h,sg),m,x,y,0,G);
+ mesh(rbox(2.4,.5,2.4,.08),st(0xd8c49a),0,.25,0,G);mesh(rbox(1.9,.3,1.9,.06),st(0xc9b080),0,.65,0,G);
+ cy(.62,.72,.9,1.25);cy(.34,.62,.35,1.87);cy(.28,.34,.4,2.22);cy(.38,.28,.12,2.48);mesh(new THREE.ConeGeometry(.34,.4,20),gd,0,2.74,0,G);mesh(new THREE.SphereGeometry(.09,12,10),gd,0,3,0,G);
+ const sp=cy(.06,.13,1.1,1.7,.85);sp.rotation.z=-.75;const sb=mesh(new THREE.ConeGeometry(.12,.25,12),gd,1.27,2.15,0,G);sb.rotation.z=-1.3;
+ const hd=mesh(new THREE.TorusGeometry(.42,.06,8,20,Math.PI),gd,-.62,1.75,0,G);hd.rotation.z=Math.PI/2}
 const isDate=o=>o.material===dateRipe||o.material===dateRaw;
 const prepFade=G=>{G.userData.fade=1;G.traverse(o=>{if(o.isMesh&&!isDate(o)){o.material=o.material.clone();o.material.transparent=true}})};
 palmGroups.forEach(prepFade);
@@ -757,29 +767,30 @@ let trapG,bob,fline,fishing=null,fly=null,fishG,fishBM,rip,ripT=9;
  box(.35,.02,190,new THREE.MeshBasicMaterial({color:0xf4fbff,transparent:true,opacity:.7}),SX-.4,-.04,MH/2,G).castShadow=false;
  for(let x=MW;x<SX;x++)box(.98,.02,.98,pathMat,x,.01,10,G).castShadow=false;
  // pier
- rb(3.1,.08,.92,.02,0x9a6a3a,SX+1,.01,10);for(let i=0;i<9;i++)box(.03,.09,.92,0x6a4220,SX-.35+i*.35,.012,10,G);
- for(const x of[SX,SX+1,SX+2])for(const z of[9.55,10.45])mesh(new THREE.CylinderGeometry(.06,.07,1,6),0x5a3519,x,-.45,z,G);for(const z of[9.6,10.4])mesh(new THREE.CylinderGeometry(.06,.06,.3,6),0x5a3519,SX+2.4,.15,z,G);
+ rb(6.1,.08,.92,.02,0x9a6a3a,SX+2.5,.01,10);for(let i=0;i<18;i++)box(.03,.09,.92,0x6a4220,SX-.35+i*.35,.012,10,G);
+ for(let x=SX;x<SX+6;x++)for(const z of[9.55,10.45])mesh(new THREE.CylinderGeometry(.06,.07,1,6),0x5a3519,x,-.45,z,G);for(const z of[9.6,10.4])mesh(new THREE.CylinderGeometry(.06,.06,.3,6),0x5a3519,SX+5.4,.15,z,G);
  // Bu Yousef's barasti shade with a net, a bench and a basket of fish
- const H=new THREE.Group();G.add(H);H.position.set(42,0,6.6);for(const[x,z]of[[-1.3,-1],[1.3,-1],[-1.3,.8],[1.3,.8]])rb(.14,2.1,.14,.05,0x6a4220,x,1.05,z,H);
+ const H=new THREE.Group();G.add(H);H.position.set(50,0,6.6);for(const[x,z]of[[-1.3,-1],[1.3,-1],[-1.3,.8],[1.3,.8]])rb(.14,2.1,.14,.05,0x6a4220,x,1.05,z,H);
  const roof=new THREE.Group();H.add(roof);roof.position.set(0,2.12,.2);roof.rotation.x=.08;rb(3.1,.14,2.9,.06,0xc9a86a,0,0,0,roof);for(let i=0;i<30;i++)rb(.08,.06,2.9,.025,[0xd9b87a,0xb8955a,0xcca872][i%3],-1.45+i*.1,.09,0,roof);
  const net=ctex(128,128,(g,w,h)=>{g.strokeStyle='#efe6cc';g.lineWidth=3;for(let i=-w;i<w*2;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i+h,h);g.stroke();g.beginPath();g.moveTo(i,h);g.lineTo(i+h,0);g.stroke()}},3,2);
  const nm2=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.4),new THREE.MeshBasicMaterial({map:net,transparent:true,side:THREE.DoubleSide,depthWrite:false}));nm2.position.set(0,1.15,-1.02);H.add(nm2);
  rb(1.1,.34,.42,.05,0x8a5a2b,-.6,.17,-.55,H);mesh(new THREE.CylinderGeometry(.3,.24,.32,12),0x9a7a46,.85,.16,-.45,H);
  for(let i=0;i<4;i++){const f=rb(.26,.07,.1,.035,[0xc8ced2,0x8fa3ad,0xb07a40,0xc8ced2][i],.75+(i%2)*.2,.34+(i>>1)*.05,-.52+(i%2)*.12,H);f.rotation.y=i*.8}
  // his boat on the sand
- const Bt=new THREE.Group();G.add(Bt);Bt.position.set(43.5,0,15);Bt.rotation.z=.04;rb(1.9,.42,.86,.18,0x8a5a2b,0,.24,0,Bt);for(const z of[-.39,.39])rb(1.94,.08,.12,.04,0xf4ead8,0,.44,z,Bt);for(const x of[-.9,.9])rb(.14,.08,.9,.04,0xf4ead8,x,.44,0,Bt);box(1.6,.05,.64,0x3a2210,0,.43,0,Bt);
+ const Bt=new THREE.Group();G.add(Bt);Bt.position.set(51.5,0,15);Bt.rotation.z=.04;rb(1.9,.42,.86,.18,0x8a5a2b,0,.24,0,Bt);for(const z of[-.39,.39])rb(1.94,.08,.12,.04,0xf4ead8,0,.44,z,Bt);for(const x of[-.9,.9])rb(.14,.08,.9,.04,0xf4ead8,x,.44,0,Bt);box(1.6,.05,.64,0x3a2210,0,.43,0,Bt);
  const bw=rb(.5,.38,.5,.1,0x8a5a2b,.95,.3,0,Bt);bw.rotation.y=.785;rb(.12,.5,.12,.04,0xf4ead8,1.2,.55,0,Bt);for(const x of[-.4,.35])box(.08,.06,.84,0xb98552,x,.46,0,Bt);
  for(const z of[-.15,.15]){const o=mesh(new THREE.CylinderGeometry(.025,.025,1.7,6),0xb98552,-.1,.52,z,Bt);o.rotation.z=Math.PI/2;o.rotation.y=z}
  // the gargoor: a wire dome half under water, a float and a rope to the pier (shown once you own one)
- trapG=new THREE.Group();G.add(trapG);trapG.position.set(SX+2,0,11);const dm=new THREE.Mesh(new THREE.SphereGeometry(.34,10,6,0,6.28,0,1.6),new THREE.MeshBasicMaterial({color:0x3a4a50,wireframe:true}));dm.position.y=-.15;trapG.add(dm);
+ trapG=new THREE.Group();G.add(trapG);trapG.position.set(SX+5,0,11);const dm=new THREE.Mesh(new THREE.SphereGeometry(.34,10,6,0,6.28,0,1.6),new THREE.MeshBasicMaterial({color:0x3a4a50,wireframe:true}));dm.position.y=-.15;trapG.add(dm);
  mesh(new THREE.SphereGeometry(.09,10,8),0xe07a1f,.28,-.02,-.25,trapG);const rp=box(.025,.025,.62,0xd8d0b0,.25,.04,-.5,trapG);rp.rotation.y=.3;
- FISH.G=farmer(FISH.o).G;FISH.G.position.set(42,0,8);FISH.G.scale.setScalar(1.1);G.add(FISH.G);outline(FISH.G);
+ FISH.G=farmer(FISH.o).G;FISH.G.position.set(50,0,8);FISH.G.scale.setScalar(1.1);G.add(FISH.G);outline(FISH.G);
  bob=new THREE.Group();scene.add(bob);bob.visible=false;mesh(new THREE.SphereGeometry(.07,10,8),0xe0302a,0,0,0,bob);mesh(new THREE.SphereGeometry(.045,10,8),0xf4f0e6,0,.07,0,bob);
  fline=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0xf4f0e6}));fline.frustumCulled=false;fline.visible=false;scene.add(fline);
  // the caught fish (recoloured per catch) and a ripple ring on the water
  fishG=new THREE.Group();scene.add(fishG);fishG.visible=false;fishBM=toonM({color:0xd4dadd});const fb=mesh(new THREE.SphereGeometry(1,16,10),fishBM,0,0,0,fishG);fb.scale.set(.2,.085,.05);
  const ft=mesh(new THREE.ConeGeometry(.08,.13,4),fishBM,-.25,0,0,fishG);ft.rotation.z=Math.PI/2;ft.scale.z=.35;mesh(new THREE.BoxGeometry(.1,.05,.012),fishBM,-.02,.08,0,fishG);
  for(const z of[-.042,.042])mesh(new THREE.SphereGeometry(.016,8,6),0x1a1a1a,.13,.022,z,fishG);outline(fishG,1);
+ {const D=Bt.clone();D.position.set(SX+3.5,-.15,13.4);D.rotation.set(0,.25,0);D.scale.setScalar(1.6);G.add(D)} // a bigger boat moored by the pier
  rip=new THREE.Mesh(new THREE.RingGeometry(.11,.16,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));rip.rotation.x=-Math.PI/2;scene.add(rip)}
 
 const body=new THREE.Group();P.add(body);
@@ -1020,14 +1031,14 @@ const WX={sun:{n:'Sunny',today:'',tv:'Clear skies and sun all day.'},rain:{n:'Ra
   sand:{n:'Sandstorm',today:"A sandstorm is blowing. The market is closed today.",tv:"A sandstorm. The market closes for the day, and it's hard to see outside."}};
 const lvl=k=>S.up[k]||0,capOf=r=>lvl(r)>=1?10:5;
 const ROOMS={house:{ox:100,oz:100,exit:{x:3,y:4.4,a:0},lv:[['33333333333333','3bb00t00000c03','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],['33333333333333333','3bb00t0000c0vov03','30000000000000003','30000000000ii0003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','33333333733333333'],['33333333333333333333','3dd0w003000t0c00vov3','3dd00003000000000003','30000003000000000003','3000000300000000ii03','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','33333333337333333333']],floor:0xd9b98a,wall:0xe0c49a},
-  store:{ox:140,oz:100,exit:{x:31,y:-3.6,a:0},kp:{n:'Abu Salem',o:ABUO,b:[['seeds','Seeds and saplings']],rc:'d_luq',lv:['dates','d_cak','d_luq'],lk:['tom','cuc','crn','pin','str'],gt:'5 palm saplings',gf:()=>(S.seeds.palm+=5,'Abu Salem gives you <b>5 palm saplings</b>.'),say:["Ahlan, ya jaar! The tomatoes this year are as red as the sunset.","My grandfather dug this falaj with his own hands. Keep it clean and it will keep you.",
+  store:{ox:140,oz:100,exit:{x:30,y:4.4-TH,a:0},kp:{n:'Abu Salem',o:ABUO,b:[['seeds','Seeds and saplings']],rc:'d_luq',lv:['dates','d_cak','d_luq'],lk:['tom','cuc','crn','pin','str'],gt:'5 palm saplings',gf:()=>(S.seeds.palm+=5,'Abu Salem gives you <b>5 palm saplings</b>.'),say:["Ahlan, ya jaar! The tomatoes this year are as red as the sunset.","My grandfather dug this falaj with his own hands. Keep it clean and it will keep you.",
   "Water early, before the sun climbs. The plants drink better.","A palm takes patience. Plant one today and your grandchildren will thank you.",
   "If the TV says sandstorm, stay home and drink gahwa. I close the shop.","Rain in the desert is a gift. Your crops drink without you lifting a can.","Bu Yousef at the beach is my cousin. He loves dates as much as I do."]},rows:['33333333333333','3s00000n000003','3s0000kkk00003','3s000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],floor:0x9a7048,wall:0xd8bc90},
-  coop:{ox:180,oz:100,exit:{x:31.3,y:7,a:-Math.PI/2},lv:[['33333333333333','3fffff00000u03','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],['33333333333333333','3ffffffffff000u03','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','33333333733333333'],['33333333333333333333','3ffffffffff00000u003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','33333333337333333333']],floor:0xc9a35e,wall:0xd9b98a},
+  coop:{ox:180,oz:100,exit:{x:31.3,y:2,a:-Math.PI/2},lv:[['33333333333333','3fffff00000u03','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],['33333333333333333','3ffffffffff000u03','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','33333333733333333'],['33333333333333333333','3ffffffffff00000u003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','33333333337333333333']],floor:0xc9a35e,wall:0xd9b98a},
   barn:{ox:220,oz:100,exit:{x:31.3,y:13.5,a:-Math.PI/2},lv:[['33333333333333','3fffff00000003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],['33333333333333333','3ffffffffff000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','30000000000000003','33333333733333333'],['33333333333333333333','3ffffffffff000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','30000000000000000003','33333333337333333333']],floor:0xc9a35e,wall:0xc28a5a},
-  poultry:{ox:260,oz:100,straw:1,exit:{x:11,y:-3.6,a:0},kp:{n:'Abu Ali',o:{vest:0x2f7f86,vest2:0x22646a,hair:0x4a4440,skin:0xd9a478,sandal:0x4a2c18},b:[['coop','Hens']],rc:'d_bal',lv:['d_shk','d_bal'],lk:['eggG','dates','str','d_cak'],gt:'one of his best hens',gf:()=>used('coop')<capOf('coop')?(S.an.push({t:'chick',f:0,r:0,d:0,h:100}),drawAnimals(),'Abu Ali gives you one of his best <b>hens</b>. It is waiting in your coop.'):(S.money+=1500,'Abu Ali gives you <b>$1,500</b>, since your coop is full.'),say:["Ahlan, habibi! A hen fed every day gives an egg every day.","Keep a few eggs for the incubator. Five nights and you have a chick.","My hens sing when the sun comes up. Yours will too.","Let your hens out to the yard by the coop on sunny days. Happy hens lay golden eggs!"]},rows:['33333333333333','3000000n000003','300000kkk00003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],floor:0xc9a35e,wall:0xe8d0a0},
-  ranch:{ox:300,oz:100,straw:1,exit:{x:17,y:-3.6,a:0},kp:{n:'Abu Fahad',o:{old:1,vest:0x3f5f3a,vest2:0x2f4a2c,hair:0x5a5450,skin:0xc98f5e,sandal:0x4a2c18},b:[['barn','Cows, sheep and fodder']],rc:'d_mhl',lv:['d_tea','d_mhl'],lk:['milkL','d_cak','dates','pum'],gt:'a sheep',gf:()=>used('barn')<capOf('barn')?(S.an.push({t:'sheep',f:0,r:0,d:0,h:100}),drawAnimals(),'Abu Fahad gives you a <b>sheep</b>. It is waiting in your barn.'):(S.money+=4000,'Abu Fahad gives you <b>$4,000</b>, since your barn is full.'),say:["Marhaba! A cow fed every day gives milk every day.","Sheep take their time. Four fed days and the wool is ready.","Grow grass in your field and you never pay me for fodder. I don't mind!","Brush your cows and sheep every day. A happy cow gives large milk.","Never leave your animals out in the rain. A sick animal gives nothing."]},rows:['33333333333333','3000000n000003','300000kkk00003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],floor:0xc9a35e,wall:0xb07a50},
-  build:{ox:340,oz:100,exit:{x:37,y:-3.6,a:0},kp:{n:'Bu Nasser',o:{vest:0xe07a1f,vest2:0xb85e12,skin:0xd9a478,sandal:0x4a2c18},b:[['builds','Buildings'],['tools','Tools and kitchen']],rc:'d_mch',lv:['d_mch','d_tea'],lk:['crn','pum','d_veg','fishL'],gt:'a free hoe upgrade',gf:()=>S.up.hl<3?(S.up.hl++,setTool(),`Bu Nasser upgrades your hoe to a <b>${HOE[S.up.hl].n.toLowerCase()}</b> for free.`):(S.money+=3000,'Bu Nasser gives you <b>$3,000</b>, since your hoe is already gold.'),say:["Yalla! My builders work through the night. Order today, done tomorrow.","A gold hoe tills nine plots at once. Your back will thank you.","A bigger coop, a bigger barn, a bigger house. Just say the word.","Bring me a good fish machboos and I will build you a palace."]},rows:['33333333333333','3000000n0000r3','300000kkk000r3','300000000000r3','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],floor:0x9a7048,wall:0xc8c0b0}}; // rooms 40 apart so a big room never sees the next one
+  poultry:{ox:260,oz:100,straw:1,exit:{x:8,y:4.4-TH,a:0},kp:{n:'Abu Ali',o:{vest:0x2f7f86,vest2:0x22646a,hair:0x4a4440,skin:0xd9a478,sandal:0x4a2c18},b:[['coop','Hens']],rc:'d_bal',lv:['d_shk','d_bal'],lk:['eggG','dates','str','d_cak'],gt:'one of his best hens',gf:()=>used('coop')<capOf('coop')?(S.an.push({t:'chick',f:0,r:0,d:0,h:100}),drawAnimals(),'Abu Ali gives you one of his best <b>hens</b>. It is waiting in your coop.'):(S.money+=1500,'Abu Ali gives you <b>$1,500</b>, since your coop is full.'),say:["Ahlan, habibi! A hen fed every day gives an egg every day.","Keep a few eggs for the incubator. Five nights and you have a chick.","My hens sing when the sun comes up. Yours will too.","Let your hens out to the yard by the coop on sunny days. Happy hens lay golden eggs!"]},rows:['33333333333333','3000000n000003','300000kkk00003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],floor:0xc9a35e,wall:0xe8d0a0},
+  ranch:{ox:300,oz:100,straw:1,exit:{x:16,y:4.4-TH,a:0},kp:{n:'Abu Fahad',o:{old:1,vest:0x3f5f3a,vest2:0x2f4a2c,hair:0x5a5450,skin:0xc98f5e,sandal:0x4a2c18},b:[['barn','Cows, sheep and fodder']],rc:'d_mhl',lv:['d_tea','d_mhl'],lk:['milkL','d_cak','dates','pum'],gt:'a sheep',gf:()=>used('barn')<capOf('barn')?(S.an.push({t:'sheep',f:0,r:0,d:0,h:100}),drawAnimals(),'Abu Fahad gives you a <b>sheep</b>. It is waiting in your barn.'):(S.money+=4000,'Abu Fahad gives you <b>$4,000</b>, since your barn is full.'),say:["Marhaba! A cow fed every day gives milk every day.","Sheep take their time. Four fed days and the wool is ready.","Grow grass in your field and you never pay me for fodder. I don't mind!","Brush your cows and sheep every day. A happy cow gives large milk.","Never leave your animals out in the rain. A sick animal gives nothing."]},rows:['33333333333333','3000000n000003','300000kkk00003','30000000000003','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],floor:0xc9a35e,wall:0xb07a50},
+  build:{ox:340,oz:100,exit:{x:36,y:4.4-TH,a:0},kp:{n:'Bu Nasser',o:{vest:0xe07a1f,vest2:0xb85e12,skin:0xd9a478,sandal:0x4a2c18},b:[['builds','Buildings'],['tools','Tools and kitchen']],rc:'d_mch',lv:['d_mch','d_tea'],lk:['crn','pum','d_veg','fishL'],gt:'a free hoe upgrade',gf:()=>S.up.hl<3?(S.up.hl++,setTool(),`Bu Nasser upgrades your hoe to a <b>${HOE[S.up.hl].n.toLowerCase()}</b> for free.`):(S.money+=3000,'Bu Nasser gives you <b>$3,000</b>, since your hoe is already gold.'),say:["Yalla! My builders work through the night. Order today, done tomorrow.","A gold hoe tills nine plots at once. Your back will thank you.","A bigger coop, a bigger barn, a bigger house. Just say the word.","Bring me a good fish machboos and I will build you a palace."]},rows:['33333333333333','3000000n0000r3','300000kkk000r3','300000000000r3','30000000000003','30000000000003','30000000000003','30000000000003','33333373333333'],floor:0x9a7048,wall:0xc8c0b0}}; // rooms 40 apart so a big room never sees the next one
 // v72: a daughter helps in each shop. Talk every day, bring gifts, see her 3 moments at 3, 6 and 8 hearts, and propose at 10 with a gold ring once the house has a bedroom
 const GT=0xd4a640,EV=[3,6,8],RING=5000,GIRLS={
  store:{n:'Noura',of:"Abu Salem's daughter",at:[10,3],dish:'d_luq',o:{f:1,acc:'flower',sh:0xd8a1b0,dr:0xefe3d0,tr:GT,skin:0xe8bd94,hair:0x4a3818},lv:['d_cak','str'],lk:['dates','d_luq','pin','d_tea'],
@@ -1118,7 +1129,7 @@ function drawAnimals(){const prev=new Map(AV.map(v=>[v.a,v]));if(animG)scene.rem
   for(const r of['coop','barn']){const R=ROOMS[r],w=R.rows[0].length,h=R.rows.length,nT=R.rows[1].split('f').length-1;inRoom(r).forEach((a,i)=>{
     const G=new THREE.Group(),H=new THREE.Group();G.add(H);animG.add(G);const p=prev.get(a);
     const v={a,G,H,r:a.out?null:r,sp:a.t=='chick'?.6:a.t=='cow'?.35:.4,trx:R.ox+1+i%nT,trz:R.oz+1+(a.t=='chick'?.55:.9),wait:Math.random()*3,eat:0,ate:p?p.ate:0,ph:Math.random()*6,
-      minx:R.ox+1.4+(r=='barn'?.3:0),maxx:R.ox+w-2.7,minz:R.oz+2.4,maxz:R.oz+h-2.6};if(a.out)Object.assign(v,r=='coop'?{minx:35.2,maxx:38.1,minz:1,maxz:8.1}:{minx:31.9,maxx:38.1,minz:16.9,maxz:21.1}); // out in their pasture
+      minx:R.ox+1.4+(r=='barn'?.3:0),maxx:R.ox+w-2.7,minz:R.oz+2.4,maxz:R.oz+h-2.6};if(a.out)Object.assign(v,r=='coop'?{minx:31.9,maxx:38.1,minz:4.2,maxz:8.1}:{minx:27.9,maxx:38.1,minz:16.2,maxz:21.1}); // out in their pasture
     if(p&&p.r===v.r){G.position.copy(p.G.position);G.rotation.y=p.G.rotation.y;v.tx=p.tx;v.tz=p.tz}
     else{G.position.set(v.minx+Math.random()*(v.maxx-v.minx),0,v.minz+Math.random()*(v.maxz-v.minz));G.rotation.y=Math.random()*6;v.tx=G.position.x;v.tz=G.position.z}
     if(a.t=='chick'&&a.r){if(a.ex==null){a.ex=Math.random();a.ez=Math.random()}const e=mesh(SPH,mat(0xf2e2c4,{flatShading:false,roughness:.8}),v.minx+a.ex*(v.maxx-v.minx),.07,v.minz+a.ez*(v.maxz-v.minz),animG);e.scale.set(.08,.1,.08);e.rotation.z=1.2;v.egg=e}
@@ -1414,7 +1425,7 @@ function render(dt){
   if(fishing&&bob.visible){rodTip.getWorldPosition(_v);const q=fline.geometry.attributes.position;q.setXYZ(0,_v.x,_v.y,_v.z);q.setXYZ(1,bob.position.x,bob.position.y+.04,bob.position.z);q.needsUpdate=true}
   const fx=Math.round(S.p.x+Math.sin(S.p.a)*.75),fy=Math.round(S.p.y+Math.cos(S.p.a)*.75);target=[fx,fy];marker.position.set(fx,.08,fy);
   marker.visible=!(fx==Math.round(S.p.x)&&fy==Math.round(S.p.y));
-  const cx=Math.max(4,Math.min(S.p.x>MW-2?MW+5:MW-5,S.p.x)),cz=Math.max(2-TH,Math.min(MH-3,S.p.y));
+  const cx=Math.max(4,Math.min(S.p.x>MW-2?SX+2:MW-5,S.p.x)),cz=Math.max(2-TH,Math.min(MH-3,S.p.y));
   const RM=S.in&&ROOMS[S.in],fit=(p,o,n,c,v)=>o-.5+v>o+n-.5-v?c:Math.max(o-.5+v,Math.min(o+n-.5-v,p)),want=RM?new THREE.Vector3(fit(S.p.x,RM.ox,RM.g[0].length,RM.cx,6),10,fit(S.p.y,RM.oz,RM.g.length,RM.cz,4.6)+6.6):new THREE.Vector3(cx,13,cz+8.5),off=RM?6.4:8.5-.4; // inside: follow the player, stop at the walls (a room smaller than the view stays centred)
   if(snapCam){cam.position.copy(want);snapCam=false}else cam.position.lerp(want,.08);cam.lookAt(cam.position.x,0,cam.position.z-off);
   FISH.G.visible=fishHere();const abu=S.in?ROOMS[S.in].kp?.G:FISH.G;if(abu){const dx=S.p.x-abu.parent.position.x-abu.position.x,dz=S.p.y-abu.position.z;abu.rotation.y=Math.atan2(dx,dz);abu.position.y=Math.sin(performance.now()/700)*.01;abu.scale.y=1.1*(1+Math.sin(now*2)*.01);blink(abu.userData.eyes,now,1.7)}
@@ -1434,7 +1445,7 @@ function render(dt){
 }
 $('ver').textContent='v'+VERSION;$('ver2').textContent='Version '+VERSION;
 applyUnlocks();drawAnimals();for(const k in S.F)rebuild(k);updatePalms();setTool();hud();
-cam.position.set(Math.max(4,Math.min(S.p.x>MW-2?MW+5:MW-5,S.p.x)),13,Math.max(2-TH,Math.min(MH-3,S.p.y))+8.5);
+cam.position.set(Math.max(4,Math.min(S.p.x>MW-2?SX+2:MW-5,S.p.x)),13,Math.max(2-TH,Math.min(MH-3,S.p.y))+8.5);
 let last=performance.now();
 const padV={x:0,y:0};let padRun=false,padPrev=[];
 addEventListener('gamepadconnected',()=>{document.body.classList.add('gpad');toast('Controller connected. Menu → Controls shows every button.')});
