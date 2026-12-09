@@ -92,6 +92,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .row small{display:block;opacity:.75;font-size:13px}.total{display:flex;justify-content:space-between;font-size:17px;margin-top:10px}
 .have{display:inline-block;background:#4f7a2e;color:#fff;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:600;margin-top:3px}
 .buy2{display:flex;flex-direction:column;gap:5px;flex:none}.buy2 button{min-width:88px}
+.box input{display:block;width:100%;box-sizing:border-box;font:600 16px Rubik,sans-serif;padding:10px 12px;margin:0 0 12px;border-radius:10px;border:2px solid #e0bf86;background:#fff;color:#2b1a0c;-webkit-user-select:text;user-select:text}
 .box textarea{width:100%;height:90px;font:12px/1.3 monospace;-webkit-user-select:text;user-select:text;border-radius:8px;border:1px solid #2b1a0c33;padding:6px;background:#fff}
 .hand{flex:1;display:flex;align-items:center;gap:10px;background:#0003;color:#f6e6c8;text-align:start;border:2px solid #ffd48a66}
 .hand small{display:block;opacity:.8;font-size:13px}
@@ -117,7 +118,6 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .fh{font-size:20px;letter-spacing:2px;color:#e2453a;margin:-4px 0 8px;line-height:1}.fh i{font-style:normal;color:#2b1a0c26}.fh.sm{display:block;font-size:14px;letter-spacing:1px;margin:3px 0 0;white-space:nowrap}
 .keys{display:grid;gap:4px}.krow{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;background:#ffffff99}
 .key{flex:none;min-width:34px;text-align:center;background:#2b1a0c;color:#fff;border-radius:8px;padding:3px 9px;font-weight:700;font-size:13px}
-.kA{background:#3a9a4a}.kB{background:#c0392b}.kX{background:#2f6fb0}.kY{background:#c99a10}
 .pad{display:none;justify-content:space-between;align-items:center;margin-top:12px;gap:12px}
 .joy{position:relative;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#0000001a 40%,#0005 100%);box-shadow:inset 0 0 0 3px #ffffff1f;touch-action:none;flex:none}
 .knob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe3ad,#d9a45a);box-shadow:0 4px 0 #8a5a2b,0 6px 14px #0006;pointer-events:none}
@@ -175,7 +175,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     </div>
   </div>
 </div>
-<p class="help">Arrows or WASD to walk, hold Shift to run · Space or E to use (A) · X to put away (B) · 1–5 or B for the bag, Q for quests. Till the field with the hoe, plant seeds and water them every day from the falaj. Put crops and dates in the shipping crate and you're paid next morning. Buy seeds, animals and upgrades at the market through the top gate, fish at the beach through the right gate, and sleep in the house to start a new day.</p>
+<p class="help">Arrows or WASD to walk, hold Shift to run · Space or E to use (A) · X to put away (B) · 1–9 for a tool, B for the bag, Q for quests. Till the field with the hoe, plant seeds and water them every day from the falaj. Put crops and dates in the shipping crate and you're paid next morning. Buy seeds, animals and upgrades at the market through the top gate, fish at the beach through the right gate, and sleep in the house to start a new day.</p>
 <div class="foot"><button id="newg">New game</button></div>
 <script>document.getElementById('load').textContent='Starting the farm…';addEventListener('error',e=>{const l=document.getElementById('load');if(l&&l.isConnected&&!window._farm)l.textContent='The farm could not start: '+(e.message||'unknown error')})</script>
 <script>/**
@@ -189,7 +189,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('load').textContent='Could not load the 3D engine. Check your connection and reload.';throw new Error('no three')}
-const VERSION='79';
+const VERSION='80';
 const MW=40,MH=24,FY=22,TH=16; // TH: market rows north of the farm wall
 const SEASONS=['Spring','Summer','Autumn','Winter'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
@@ -284,7 +284,7 @@ BE[11][SX+5-MW]=34;BE[8][10]=9;for(let i=9;i<=11;i++)BE[6][i]=BE[7][i]=26;BE[15]
 
 // ---------- state ----------
 let S;
-function fresh(){S={day:1,dn:0,season:0,min:360,money:500,x10:1,btn:1,energy:100,maxE:100,q:0,q2:1,st:{},up:{spr:false,hl:0,cl:0},water:20,tool:'hoe',an:[],kit:{},seeds:{tur:1,ptt:1,palm:0},bag:{},box:{},F:{},pp:{},chest:{},wx:'sun',fc:'sun',in:null,P:{},fr:{},rc:{},lv:2,p:{x:3,y:5,a:0}}}
+function fresh(){S={day:1,dn:0,season:0,min:360,money:500,x10:1,btn:1,energy:100,maxE:100,q:0,q2:1,st:{},up:{spr:false,hl:0,cl:0},water:20,tool:'hoe',an:[],kit:{},seeds:{tur:1,ptt:1,palm:0},bag:{},box:{},F:{},pp:{},chest:{},wx:'sun',fc:'sun',in:'house',P:{},fr:{},rc:{},lv:2,p:{x:3,y:5,a:0}}}
 try{S=JSON.parse(localStorage.getItem('oasis-farm-3d'))}catch(e){}
 if(!S||!S.p)fresh();
 S.st=S.st||{};if(!S.x10){S.money*=10;S.st.earned=(S.st.earned||0)*10;S.x10=1} // v57 prices are x10: keep old saves just as rich
@@ -413,6 +413,7 @@ function pen(cx,cz,w,d,sx,sz,t,f,e){const G=new THREE.Group();scene.add(G);for(c
 pen(33,18.5,11,6,29,15,'PASTURE',(P,L)=>{for(let z=15;z<FY;z++)P(27,z);for(const x of[28,31])P(x,15);L(27,18.25,.05,6.5);L(28,15,2,.05);L(31.25,15,.5,.05)},[37.5,14.5,2,2]);
 pen(35,6,7,5,31,6,'HEN YARD',(P,L)=>{for(const z of[3.6,4.6,8,9])P(31,z);for(let x=32;x<MW-1;x++)P(x,9);L(31,4.8,.05,2.4);L(31,8.5,.05,1);L(34.75,9,7.5,.05);L(31.25,3.6,.5,.05)},[36.5,2,4,3]);
 // house with barjeel
+const winMat=new THREE.MeshBasicMaterial({color:0x2a180b}); // the windows glow at night (update loop)
 {for(const x of[2.35,3.65]){mesh(new THREE.CylinderGeometry(.16,.11,.3,10),0xb0623a,x,.15,3.62);const pl=mesh(new THREE.IcosahedronGeometry(.2,1),0x4f8a2e,x,.42,3.62);pl.scale.y=1.2}
  box(1,.06,.32,0x8a5a2b,5,.34,3.6);for(const x of[4.6,5.4])box(.06,.32,.28,0x6a4220,x,.17,3.6);
  mesh(new THREE.CylinderGeometry(.14,.18,.4,10),mat(0xc9a06a,{flatShading:false}),1.55,.2,3.55);mesh(new THREE.SphereGeometry(.17,10,8),mat(0xc9a06a,{flatShading:false}),1.55,.45,3.55)}
@@ -431,12 +432,10 @@ pen(35,6,7,5,31,6,'HEN YARD',(P,L)=>{for(const z of[3.6,4.6,8,9])P(31,z);for(let
  for(let r=0;r<4;r++)for(let c=0;c<2;c++)mesh(new THREE.SphereGeometry(.025,8,6),sm(0xd9b45a),-.71+c*.42,.3+r*.28,1.6,H);
  rb(1.25,.08,.42,.03,0x8a5a2b,-.5,1.98,1.7);for(const sx of[-1,1]){rb(.04,.36,.04,.015,0x5a3519,-.5+sx*.58,1.8,1.86)}
  for(const sx of[-1,1]){const lx=-.5+sx*.72;rb(.16,.22,.16,.04,0x3a2a1a,lx,1.3,1.62);mesh(rbox(.11,.14,.11,.03),new THREE.MeshBasicMaterial({color:0xffd27a}),lx,1.3,1.62,H);rb(.2,.05,.2,.02,0x3a2a1a,lx,1.43,1.62)}
- window.__wins=[];
- for(const wx of [.55,1.4]){rb(.6,.72,.05,.02,CR,wx,1.45,1.5);const w=box(.45,.55,.06,0x2a180b,wx,1.45,1.52,H);__wins.push(w);
+ for(const wx of [.55,1.4]){rb(.6,.72,.05,.02,CR,wx,1.45,1.5);box(.45,.55,.06,winMat,wx,1.45,1.52,H);
   for(let k=-1;k<=1;k++){rb(.035,.55,.04,.012,0x6a4220,wx+k*.11,1.45,1.57);rb(.45,.035,.04,.012,0x6a4220,wx,1.45+k*.14,1.57)}
   rb(.16,.6,.05,.02,0x5f8f8a,wx-.33,1.45,1.55);rb(.16,.6,.05,.02,0x5f8f8a,wx+.33,1.45,1.55);rb(.66,.07,.16,.03,CR,wx,1.08,1.58)}
 }
-const winMat=new THREE.MeshBasicMaterial({color:0x2a180b});__wins.forEach(w=>w.material=winMat);
 const lamp=new THREE.PointLight(0xffb060,0,6,2);lamp.position.set(4.4,1.5,4);scene.add(lamp);
 
 // floating markers above the market and beach gates
@@ -678,7 +677,7 @@ let tt;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on'
 let paused=false;
 function dialog(html){$('box').innerHTML=html;$('dlg').hidden=false;paused=true;const b=$('box').querySelector('button');b&&b.focus({preventScroll:true});$('box').scrollTop=0}
 function closeDlg(){$('dlg').hidden=true;paused=false;if(typeof queue!='undefined'&&queue.length)dialog(queue.shift())}
-const nm=k=>(GOODS[k]||CROPS[k]).n,price=k=>(GOODS[k]||CROPS[k]).sell;
+const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),nm=k=>(GOODS[k]||CROPS[k]).n,price=k=>(GOODS[k]||CROPS[k]).sell;
 function bagStr(o){const k=Object.keys(o).filter(k=>o[k]>0);return k.length?k.map(k=>`${o[k]} ${nm(k).toLowerCase()}${o[k]>1&&!['dates','milk','wool','alf','d_tea','d_shk','milkS','milkL','woolS','woolL','fishS','fishM','fishL','d_grl','d_mch','d_mtb','d_bal','d_mhl','d_luq'].includes(k)?(k=='tom'?'es':'s'):''}`).join(', '):'nothing'}
 function hud(){
   $('wday').textContent=wd();$('season').textContent=SEASONS[S.season];$('day').textContent=S.day;
@@ -781,7 +780,7 @@ function sleep(passed){
   let gone=0;if(S.day==1)for(const key in S.F){const c=S.F[key].c;if(c&&!c.dead&&c.k!='alf'&&!inS(CROPS[c.k],S.season)){c.dead=true;gone++;rebuild(key)}}
   S.min=360;S.energy=passed?Math.round(S.maxE*.6):S.maxE;if(passed){S.in=null;S.p={x:3,y:4.2,a:0}}else{S.in='house';S.p={x:ROOMS.house.ox+3,y:ROOMS.house.oz+3,a:0}}snapCam=true;
   save();hud();
-  dialog(`<h2>Good morning</h2><p>${passed?'You collapsed outside from exhaustion and woke up stiff. ':''}${wd()}, ${SEASONS[S.season]} day ${S.day}. ${WX[S.wx].today}${hatch?' A chick hatched in the incubator!':''}${grazed?' Your animals grazed in the pasture.':''}${sick?` ${sick} animal${sick>1?'s':''} got sick outside in the bad weather. Bring them in and buy medicine at the market.`:''}${S.dn%7>=5?" It's the weekend: the market is closed today.":''}${S.wed?` ${GIRLS[S.wed].n} has breakfast ready for you.`:''}${born?`</p><div class="reward"><b>Mabrook!</b> Your son <b>Ahmed</b> was born last night. He sleeps in his cradle next to ${GIRLS[S.wed].n}.</div><p>`:''}${wk?`</p><div class="reward">Ahmed took his first steps! Now he walks all over the house.</div><p>`:''}</p><div class="row"><span>Yesterday's sales</span><b>$${earn}</b></div><div class="row"><span>Money now</span><b>$${S.money}</b></div>${S.day==1?`<p style="margin-top:10px"><b>${SEASONS[S.season]} is here.</b> ${S.season==3?'Nothing grows in winter: the field rests until spring.':`New seeds at Abu Salem's: ${Object.values(CROPS).filter(c=>inS(c,S.season)).map(c=>c.n).join(', ')}.`}${gone?` ${gone} plant${gone>1?'s':''} from last season died off.`:''}</p>`:''}${built?`<p style="margin-top:10px">The builders finished: your ${built.toLowerCase()} is bigger now.</p>`:''}${S.an.some(a=>a.r)?'<p style="margin-top:10px">Your animals have eggs, milk or wool ready in the coop and barn.</p>':''}${died?`<p style="margin-top:10px">${died} plant${died>1?'s':''} withered after two days without water. Clear ${died>1?'them':'it'} with any tool.</p>`:''}<div class="btns"><button class="b1" data-x="close">Get to work</button></div>`);
+  dialog(`<h2>Good morning${S.nm?', '+esc(S.nm):''}</h2><p>${passed?'You collapsed outside from exhaustion and woke up stiff. ':''}${wd()}, ${SEASONS[S.season]} day ${S.day}. ${WX[S.wx].today}${hatch?' A chick hatched in the incubator!':''}${grazed?' Your animals grazed in the pasture.':''}${sick?` ${sick} animal${sick>1?'s':''} got sick outside in the bad weather. Bring them in and buy medicine at the market.`:''}${S.dn%7>=5?" It's the weekend: the market is closed today.":''}${S.wed?` ${GIRLS[S.wed].n} has breakfast ready for you.`:''}${born?`</p><div class="reward"><b>Mabrook!</b> Your son <b>Ahmed</b> was born last night. He sleeps in his cradle next to ${GIRLS[S.wed].n}.</div><p>`:''}${wk?`</p><div class="reward">Ahmed took his first steps! Now he walks all over the house.</div><p>`:''}</p><div class="row"><span>Yesterday's sales</span><b>$${earn}</b></div><div class="row"><span>Money now</span><b>$${S.money}</b></div>${S.day==1?`<p style="margin-top:10px"><b>${SEASONS[S.season]} is here.</b> ${S.season==3?'Nothing grows in winter: the field rests until spring.':`New seeds at Abu Salem's: ${Object.values(CROPS).filter(c=>inS(c,S.season)).map(c=>c.n).join(', ')}.`}${gone?` ${gone} plant${gone>1?'s':''} from last season died off.`:''}</p>`:''}${built?`<p style="margin-top:10px">The builders finished: your ${built.toLowerCase()} is bigger now.</p>`:''}${S.an.some(a=>a.r)?'<p style="margin-top:10px">Your animals have eggs, milk or wool ready in the coop and barn.</p>':''}${died?`<p style="margin-top:10px">${died} plant${died>1?'s':''} withered after two days without water. Clear ${died>1?'them':'it'} with any tool.</p>`:''}<div class="btns"><button class="b1" data-x="close">Get to work</button></div>`);
   stat('earned',earn);
 }
 function shop(){const B=c=>cost(c.buy,'store');
@@ -844,6 +843,7 @@ $('menuBtn').onclick=menu;
 $('box').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.x=='close')closeDlg();
+  if(b.dataset.x=='begin'){S.nm=$('nmIn').value.trim().slice(0,14);save();closeDlg()}
   if(b.dataset.tool){if(fishing)endFish();S.tool=b.dataset.tool;setTool();hud();save();closeDlg()}
   if(b.dataset.x=='sleep'){closeDlg();sleep(false)}
   if(b.dataset.x=='reset'){fresh();save();location.reload()} // reload clears every old mesh: animals, built rooms, plots
@@ -1196,6 +1196,7 @@ function done(){save();hud()}
 
 const held=new Set(),KM={ArrowUp:0,KeyW:0,ArrowRight:1,KeyD:1,ArrowDown:2,KeyS:2,ArrowLeft:3,KeyA:3};
 addEventListener('keydown',e=>{
+  if(e.target.tagName=='INPUT'){if(e.key=='Enter')$('box').querySelector('[data-x=begin]')?.click();return} // typing a name must not walk or use tools
   if(e.key=='Shift')runKey=true;
   if((e.code=='KeyX'||e.code=='Backspace')&&!paused){e.preventDefault();return putAway()}
   if(e.code in KM){e.preventDefault();held.add(KM[e.code])}
@@ -1330,7 +1331,7 @@ let inkN=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!(inkN++%60))outline(scene,1);pollPad();update(dt);render(dt);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 window.__sleep=sleep;window.__close=()=>{while(queue.length)queue.pop();closeDlg()};window._farm={act,putAway,get anim(){return anim},set running(v){running=v},get S(){return S},rebuild,updatePalms,hud,setTool,checkQ};
-if(S.day==1&&S.season==0&&S.min==360)dialog(`<h2>Welcome to Oasis Farm</h2><p>You've inherited a small farm beside the falaj, with $500, five hearts and a few seeds.</p><p>Buy seeds and animals at the market through the gate in the top wall (open 10 am to 5 pm, closed Friday and Saturday) and sell at the crate with the spinning coin. Fish at the beach through the gate in the right wall. Water every day: a plant left dry for two days withers. Cucumbers and strawberries keep fruiting after each harvest.</p><p>Follow the quests in the top corner to earn hearts, money and free upgrades.</p><div class="btns"><button class="b1" data-x="close">Let's begin</button></div>`);
+if(S.day==1&&S.season==0&&S.min==360)dialog(`<h2>Welcome to Oasis Farm</h2><p><label for="nmIn"><b>Your name</b></label></p><input id="nmIn" maxlength="14" autocomplete="off" autocapitalize="words" placeholder="Type your name" value="${esc(S.nm||'')}"><p>You've inherited a small farm beside the falaj, with $500, five hearts and a few seeds. You wake up in your house: walk out of the door to reach the farm.</p><p>Buy seeds and animals at the market through the gate in the top wall (open 10 am to 5 pm, closed Friday and Saturday) and sell at the crate with the spinning coin. Fish at the beach through the gate in the right wall. Water every day: a plant left dry for two days withers. Cucumbers and strawberries keep fruiting after each harvest.</p><p>Follow the quests in the top corner to earn hearts, money and free upgrades.</p><div class="btns"><button class="b1" data-x="begin">Let's begin</button></div>`);
 }
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body>
