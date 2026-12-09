@@ -323,7 +323,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('load').textContent='Could not load the 3D engine. Check your connection and reload.';throw new Error('no three')}
-const VERSION='73';
+const VERSION='74';
 const MW=40,MH=24,FY=22,TH=8; // TH: market rows north of the farm wall
 const SEASONS=['Spring','Summer','Autumn','Winter'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
@@ -709,19 +709,19 @@ function outline(G,small){G.updateWorldMatrix(true,true);const s=new THREE.Vecto
 const blink=(L,now,ph)=>{if(!L)return;const c=(now+ph)%4.2<.12;for(const e of L){if(e.userData.sy==null)e.userData.sy=e.scale.y;e.scale.y=c?e.userData.sy*.12:e.userData.sy}};
 function farmer(o={}){ // v30: toy-style characters from the user's concept art
  const sm=(c,o)=>mat(c,Object.assign({flatShading:false,roughness:.8},o)),KM=o.f?sm(o.sh||0x1c1612):toonM({map:kTex,roughness:.9});
- const BLK=0x1c1612,WH=o.f?o.dr||0x24201e:0xf7f5ef,SKIN=o.skin||0xe0b080,BR=o.f?WH:o.vest||0x6e4a2c,BRD=o.f?WH:o.vest2||0x5a3a22,HR=o.hair||BLK,SND=o.sandal||BR; // o.f: woman in abaya and shayla
+ const BLK=0x1c1612,WH=o.f?o.dr||0x24201e:0xf7f5ef,SKIN=o.skin||0xe0b080,BR=o.f||o.kid?WH:o.vest||0x6e4a2c,BRD=o.f||o.kid?WH:o.vest2||0x5a3a22,HR=o.hair||BLK,SND=o.sandal||BR; // o.f: woman in abaya and shayla
  const G=new THREE.Group(),b=(w,h,d,rr,c,x,y,z,p=G)=>mesh(rbox(w,h,d,rr),typeof c=='object'?c:sm(c),x,y,z,p);
  // feet: sandals with toes
  const feet=[];for(const sx of[-1,1]){const F=new THREE.Group();F.position.x=sx*.1;G.add(F);feet.push(F);b(.13,.04,.24,.018,SND,0,.02,.02,F);b(.11,.05,.08,.02,SKIN,0,.06,.09,F);b(.12,.03,.05,.01,SND,0,.07,.06,F)}
  // thobe
  b(.46,.8,.32,.1,WH,0,.48,0);b(.14,.04,.12,.02,WH,0,.89,.05);if(!o.f)for(let k=0;k<3;k++)b(.018,.018,.01,.009,0xdedad0,0,.82-k*.06,.162);
  // vest: two front halves + back, with pockets and flag
- if(!o.f)for(const sx of[-1,1]){b(.2,.5,.35,.06,BR,sx*.135,.63,0);b(.11,.1,.025,.02,BRD,sx*.13,.5,.175);b(.11,.025,.03,.01,0x4a2c18,sx*.13,.55,.178)}
- if(!o.f)b(.09,.08,.025,.02,BRD,-.13,.74,.175);
- if(!o.old&&!o.f){const fl=new THREE.Mesh(new THREE.PlaneGeometry(.1,.05),toonM({map:flagTex,roughness:.8}));fl.position.set(.13,.76,.178);G.add(fl)}
+ if(!o.f&&!o.kid)for(const sx of[-1,1]){b(.2,.5,.35,.06,BR,sx*.135,.63,0);b(.11,.1,.025,.02,BRD,sx*.13,.5,.175);b(.11,.025,.03,.01,0x4a2c18,sx*.13,.55,.178)}
+ if(!o.f&&!o.kid)b(.09,.08,.025,.02,BRD,-.13,.74,.175);
+ if(!o.old&&!o.f&&!o.kid){const fl=new THREE.Mesh(new THREE.PlaneGeometry(.1,.05),toonM({map:flagTex,roughness:.8}));fl.position.set(.13,.76,.178);G.add(fl)}
  // arms (pivot at the shoulder so the game can swing them)
  const arms=[];for(const sx of[-1,1]){const A=new THREE.Group();A.position.set(sx*.29,.84,0);A.rotation.z=sx*.08;G.add(A);arms.push(A);
-  b(.13,.36,.14,.06,WH,0,-.15,0,A);b(.15,.16,.16,.06,BR,0,-.03,0,A);b(.12,.12,.12,.045,SKIN,0,-.38,0,A);if(sx<0||o.tr)b(.135,.035,.135,.015,o.tr||BLK,0,-.31,0,A)} // a watch, or gold bangles on a girl
+  b(.13,.36,.14,.06,WH,0,-.15,0,A);b(.15,.16,.16,.06,BR,0,-.03,0,A);b(.12,.12,.12,.045,SKIN,0,-.38,0,A);if(sx<0&&!o.kid||o.tr)b(.135,.035,.135,.015,o.tr||BLK,0,-.31,0,A)} // a watch, or gold bangles on a girl
  if(o.tr){b(.035,.72,.012,.006,o.tr,0,.47,.163);b(.47,.035,.33,.014,o.tr,0,.11,0);mesh(new THREE.SphereGeometry(.024,10,8),sm(o.tr,{roughness:.3}),0,.79,.172)} // embroidery down the front, at the hem, a pendant
  // head
  const Hd=new THREE.Group();Hd.position.y=1.15;G.add(Hd);b(.38,.4,.34,.11,SKIN,0,0,0,Hd);
@@ -729,18 +729,19 @@ function farmer(o={}){ // v30: toy-style characters from the user's concept art
   const br=b(o.tr?.07:.085,o.old?.034:o.tr?.016:.026,.03,.012,HR,sx*.08,.095,.16,Hd);br.rotation.z=-sx*(o.tr?.2:.12);
   if(o.tr){const l=b(.04,.012,.01,.005,BLK,sx*.105,.052,.176,Hd);l.rotation.z=sx*.55}/* lashes */b(.05,.2,.2,.02,HR,sx*.165,-.05,.03,Hd)} // eyes, brows, sideburns
  b(o.old?.065:.045,o.old?.07:.05,o.old?.05:.03,.02,0xd09a6a,0,-.025,.172,Hd);if(o.old)for(const sx of[-1,1])b(.05,.008,.01,.004,0xb07a50,sx*.075,-.025,.17,Hd); // nose
- if(!o.f){b(.34,o.old?.2:.12,.16,.05,HR,0,o.old?-.19:-.155,.1,Hd); // beard
+ if(!o.f&&!o.kid){b(.34,o.old?.2:.12,.16,.05,HR,0,o.old?-.19:-.155,.1,Hd); // beard
  b(o.old?.2:.16,o.old?.05:.04,.04,.018,HR,0,-.075,.17,Hd)} // moustache
  mesh(new THREE.CircleGeometry(.04,16,Math.PI,Math.PI),sm(o.tr?0xa83a48:0x5a1e14),0,-.1,.181,Hd);b(.06,.015,.005,.006,0xffffff,0,-.105,.183,Hd); // smile
  // ghutra: cap, sides and back drape, front tails over the shoulders
+ if(o.kid){b(.4,.13,.36,.06,0xffffff,0,.17,-.005,Hd);b(.405,.03,.365,.012,0xd9cfb8,0,.115,-.005,Hd);b(.38,.22,.06,.03,HR,0,-.01,-.15,Hd)}else{ // a boy's taqiyah
  b(.43,.17,.39,.08,KM,0,o.tr?.165:.14,-.005,Hd);for(const sx of[-1,1]){b(.04,.4,.37,.02,KM,sx*.215,-.07,-.01,Hd);const t=b(.1,.3,.03,.015,KM,sx*.19,-.33,.19,Hd);t.rotation.z=sx*.08}
- b(.4,.56,.045,.02,KM,0,-.21,-.19,Hd).rotation.x=.1;if(o.tr)b(.41,.03,.03,.012,o.tr,0,.09,.185,Hd); // gold edge of the shayla
+ b(.4,.56,.045,.02,KM,0,-.21,-.19,Hd).rotation.x=.1}if(o.tr)b(.41,.03,.03,.012,o.tr,0,.09,.185,Hd); // gold edge of the shayla
  {const SG=new THREE.SphereGeometry(1,10,8),Q=(g,c,x,y,z,k=1)=>{const m=mesh(g,sm(c,{roughness:.4}),x,y,z,Hd);m.scale.setScalar(k);return m}; // each girl's own touch
   if(o.acc=='flower'){for(let k=0;k<5;k++){const a=k*1.2566;Q(SG,0xfff2f6,-.15+Math.cos(a)*.03,.15+Math.sin(a)*.03,.2,.024)}Q(SG,0xffc83a,-.15,.15,.21,.018)}
   if(o.acc=='coin')Q(new THREE.CylinderGeometry(.026,.026,.01,14),o.tr,0,.05,.19).rotation.x=Math.PI/2;
   if(o.acc=='hat')for(const[g,c,y]of[[new THREE.CylinderGeometry(.37,.39,.025,24),0xe2c27a,.262],[new THREE.CylinderGeometry(.19,.21,.12,20),0xe2c27a,.32],[new THREE.CylinderGeometry(.212,.212,.035,20),WH,.29]])Q(g,c,0,y,-.03).rotation.x=-.3; /* pushed back so her face shows from above */
   if(o.acc=='glasses'){for(const sx of[-1,1])Q(new THREE.TorusGeometry(.048,.007,8,20),0x7a4a2a,sx*.075,.02,.19).userData.ol=1;b(.05,.01,.01,.004,0x7a4a2a,0,.03,.19,Hd).userData.ol=1}}
- if(!o.f)for(const y of[.19,.145]){const a=mesh(new THREE.TorusGeometry(.225,.03,10,28),sm(BLK,{roughness:.6}),0,y,0,Hd);a.rotation.x=Math.PI/2;a.scale.set(1,.93,1)}
+ if(!o.f&&!o.kid)for(const y of[.19,.145]){const a=mesh(new THREE.TorusGeometry(.225,.03,10,28),sm(BLK,{roughness:.6}),0,y,0,Hd);a.rotation.x=Math.PI/2;a.scale.set(1,.93,1)}
  return {G,arms,feet}}
 
 const ABUO={old:1,vest:0x26221f,vest2:0x1a1715,hair:0xc9c6c0,skin:0xd9a478,sandal:0x1c1612};
@@ -896,12 +897,12 @@ function sleep(passed){
   for(const k in S.P)S.P[k]=Math.max(0,S.P[k]-1);updatePalms();
   S.wx=S.fc;const r=Math.random(),win=(S.day==30?S.season+1:S.season)%4==3;S.fc=win?'snow':r<.15?'rain':r<.25?'sand':'sun';
   if(S.wx=='rain')for(const key in S.F){const f=S.F[key];if(f.c&&!f.c.dead){f.w=true;rebuild(key)}}
-  S.day++;S.dn++;let born=0;if(S.wed&&!S.kid&&S.dn-S.wd>=120){S.kid={n:'Ahmed',b:S.dn};born=1;buildRoom('house')}
+  S.day++;S.dn++;let born=0;if(S.wed&&!S.kid&&S.dn-S.wd>=120){S.kid={n:'Ahmed',b:S.dn};born=1;buildRoom('house')}const wk=S.kid&&S.dn-S.kid.b==30;if(wk)buildRoom('house');
  if(S.day>30){S.day=1;S.season=(S.season+1)%4}
   let gone=0;if(S.day==1)for(const key in S.F){const c=S.F[key].c;if(c&&!c.dead&&c.k!='alf'&&!inS(CROPS[c.k],S.season)){c.dead=true;gone++;rebuild(key)}}
   S.min=360;S.energy=passed?Math.round(S.maxE*.6):S.maxE;if(passed){S.in=null;S.p={x:3,y:4.2,a:0}}else{S.in='house';S.p={x:ROOMS.house.ox+3,y:ROOMS.house.oz+3,a:0}}snapCam=true;
   save();hud();
-  dialog(`<h2>Good morning</h2><p>${passed?'You collapsed outside from exhaustion and woke up stiff. ':''}${wd()}, ${SEASONS[S.season]} day ${S.day}. ${WX[S.wx].today}${hatch?' A chick hatched in the incubator!':''}${grazed?' Your animals grazed in the pasture.':''}${sick?` ${sick} animal${sick>1?'s':''} got sick outside in the bad weather. Bring them in and buy medicine at the market.`:''}${S.dn%7>=5?" It's the weekend: the market is closed today.":''}${S.wed?` ${GIRLS[S.wed].n} has breakfast ready for you.`:''}${born?`</p><div class="reward"><b>Mabrook!</b> Your son <b>Ahmed</b> was born last night. He sleeps in his cradle next to ${GIRLS[S.wed].n}.</div><p>`:''}</p><div class="row"><span>Yesterday's sales</span><b>$${earn}</b></div><div class="row"><span>Money now</span><b>$${S.money}</b></div>${S.day==1?`<p style="margin-top:10px"><b>${SEASONS[S.season]} is here.</b> ${S.season==3?'Nothing grows in winter: the field rests until spring.':`New seeds at Abu Salem's: ${Object.values(CROPS).filter(c=>inS(c,S.season)).map(c=>c.n).join(', ')}.`}${gone?` ${gone} plant${gone>1?'s':''} from last season died off.`:''}</p>`:''}${built?`<p style="margin-top:10px">The builders finished: your ${built.toLowerCase()} is bigger now.</p>`:''}${S.an.some(a=>a.r)?'<p style="margin-top:10px">Your animals have eggs, milk or wool ready in the coop and barn.</p>':''}${died?`<p style="margin-top:10px">${died} plant${died>1?'s':''} withered after two days without water. Clear ${died>1?'them':'it'} with any tool.</p>`:''}<div class="btns"><button class="b1" data-x="close">Get to work</button></div>`);
+  dialog(`<h2>Good morning</h2><p>${passed?'You collapsed outside from exhaustion and woke up stiff. ':''}${wd()}, ${SEASONS[S.season]} day ${S.day}. ${WX[S.wx].today}${hatch?' A chick hatched in the incubator!':''}${grazed?' Your animals grazed in the pasture.':''}${sick?` ${sick} animal${sick>1?'s':''} got sick outside in the bad weather. Bring them in and buy medicine at the market.`:''}${S.dn%7>=5?" It's the weekend: the market is closed today.":''}${S.wed?` ${GIRLS[S.wed].n} has breakfast ready for you.`:''}${born?`</p><div class="reward"><b>Mabrook!</b> Your son <b>Ahmed</b> was born last night. He sleeps in his cradle next to ${GIRLS[S.wed].n}.</div><p>`:''}${wk?`</p><div class="reward">Ahmed took his first steps! Now he walks all over the house.</div><p>`:''}</p><div class="row"><span>Yesterday's sales</span><b>$${earn}</b></div><div class="row"><span>Money now</span><b>$${S.money}</b></div>${S.day==1?`<p style="margin-top:10px"><b>${SEASONS[S.season]} is here.</b> ${S.season==3?'Nothing grows in winter: the field rests until spring.':`New seeds at Abu Salem's: ${Object.values(CROPS).filter(c=>inS(c,S.season)).map(c=>c.n).join(', ')}.`}${gone?` ${gone} plant${gone>1?'s':''} from last season died off.`:''}</p>`:''}${built?`<p style="margin-top:10px">The builders finished: your ${built.toLowerCase()} is bigger now.</p>`:''}${S.an.some(a=>a.r)?'<p style="margin-top:10px">Your animals have eggs, milk or wool ready in the coop and barn.</p>':''}${died?`<p style="margin-top:10px">${died} plant${died>1?'s':''} withered after two days without water. Clear ${died>1?'them':'it'} with any tool.</p>`:''}<div class="btns"><button class="b1" data-x="close">Get to work</button></div>`);
   stat('earned',earn);
 }
 function shop(){const B=c=>cost(c.buy,'store');
@@ -1099,7 +1100,8 @@ function drawRoom(name){const R=ROOMS[name];if(R.G)scene.remove(R.G);if(R.lv)R.r
   else{for(const k of[1,w-2]){box(.1,.25,.1,0x3a2210,R.ox+k,1.05,back,G);mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshBasicMaterial({color:0xffc870}),R.ox+k,.9,back+.05,G)}
     if(name!='coop'&&name!='build')for(const x of[1,w-2]){const z=R.oz+h-2;for(const[dx,dy]of[[-.2,.25],[.2,.25],[0,.7]]){mesh(rbox(.42,.42,.8,.08),hayMat,R.ox+x+dx,dy,z,G);box(.44,.44,.04,0x8a6a30,R.ox+x+dx,dy,z+.2,G)}R.g[h-2][x]=26}}
   R.gl=null;{const r=name=='house'?S.wed:name,g=GIRLS[r];if(g&&(name=='house'?lvl('house')>=2:S.wed!=r)){const[i,j]=name=='house'?[14,3]:g.at,m=R.gl=farmer(g.o).G;m.position.set(R.ox+i,0,R.oz+j);G.add(m);outline(m);R.g[j][i]=40}} // a daughter in each shop, the wife at home
-  R.kid=null;if(name=='house'&&R.gl&&S.kid){const C=R.kid=new THREE.Group(),c=(w,h,d,r,col,x,y,z)=>mesh(rbox(w,h,d,r),sm(col),x,y,z,C),W=0x8a5a2b;C.position.set(R.ox+13,0,R.oz+3);C.rotation.order='YXZ';C.rotation.y=-Math.PI/2;G.add(C);R.g[3][13]=41; // Ahmed's cradle rocks on two rockers
+  R.kid=R.kw=null;if(name=='house'&&R.gl&&S.kid&&S.dn-S.kid.b>=30){const F=farmer({kid:1,hair:0x2a1810,sandal:0x8a5a2b});F.G.position.set(R.ox+12,0,R.oz+5);G.add(F.G);outline(F.G);R.kw={F,G:F.G,tx:R.ox+12,tz:R.oz+5,w:1}} // Ahmed walks
+  if(name=='house'&&R.gl&&S.kid&&!R.kw){const C=R.kid=new THREE.Group(),c=(w,h,d,r,col,x,y,z)=>mesh(rbox(w,h,d,r),sm(col),x,y,z,C),W=0x8a5a2b;C.position.set(R.ox+13,0,R.oz+3);C.rotation.order='YXZ';C.rotation.y=-Math.PI/2;G.add(C);R.g[3][13]=41; // Ahmed's cradle rocks on two rockers
    for(const x of[-.3,.3]){const k=mesh(new THREE.TorusGeometry(.45,.03,6,18,1.1),sm(0x5a3519),x,.48,0,C);k.rotation.set(0,Math.PI/2,-Math.PI/2-.55);for(const z of[-.16,.16])c(.04,.16,.04,.015,0x5a3519,x,.17,z)}
    c(.75,.22,.44,.04,W,0,.36,0);c(.66,.04,.36,.02,0xf4f0e6,0,.49,0);c(.42,.07,.38,.03,0x9cc4e4,.1,.52,0);c(.05,.075,.385,.01,GT,-.05,.522,0);
    c(.16,.14,.15,.04,0xe8b890,-.2,.56,0);c(.06,.15,.16,.05,0xffffff,-.28,.565,0);for(const z of[-.035,.035])c(.012,.01,.035,.004,0x1a1210,-.215,.632,z);c(.01,.008,.028,.004,0x8a3a30,-.17,.631,0); /* head at the far end, asleep */
@@ -1247,6 +1249,7 @@ function reel(){if(fishing.r||!fishing.on)return;play('reel');if(!fishing.bit)re
     toast(`You caught a ${nm(k).toLowerCase()}! ${k=='fishL'?'A big one.':k=='fishM'?'A good size.':'A small one.'}`)}}}
 function roomAct(t,fx){
   if(t==40)return girl('g:'+(S.in=='house'?S.wed:S.in));
+  {const K=S.in=='house'&&ROOMS.house.kw;if(K&&Math.hypot(K.G.position.x-S.p.x-Math.sin(S.p.a)*.75,K.G.position.z-S.p.y-Math.cos(S.p.a)*.75)<.7)return toast(['Ahmed runs to you: “Baba!”','Ahmed shows you a shiny pebble he found.','Ahmed wants to help on the farm. Soon, habibi.','Ahmed giggles and hides behind his mother.','Ahmed hugs your leg and won\'t let go.'][S.dn%5])}
   if(t==41)return toast(['Ahmed giggles and holds your finger.','Ahmed is fast asleep. Shh!','Ahmed waves his tiny hands at you.','Ahmed yawns, then smiles at you.'][S.dn%4]);
   if(t==20){const all=inRoom(S.in),hungry=all.filter(a=>!a.f);if(!all.length)return toast('No animals here yet. Buy some at the market.');if(!hungry.length)return toast('The trough is full. Everyone has eaten today.');
     const n=Math.min(hungry.length,S.bag.alf||0);if(!n)return toast('You need fodder. Grow grass in the field or buy it from Abu Fahad at the market.');
@@ -1415,7 +1418,13 @@ function render(dt){
   const RM=S.in&&ROOMS[S.in],fit=(p,o,n,c,v)=>o-.5+v>o+n-.5-v?c:Math.max(o-.5+v,Math.min(o+n-.5-v,p)),want=RM?new THREE.Vector3(fit(S.p.x,RM.ox,RM.g[0].length,RM.cx,6),10,fit(S.p.y,RM.oz,RM.g.length,RM.cz,4.6)+6.6):new THREE.Vector3(cx,13,cz+8.5),off=RM?6.4:8.5-.4; // inside: follow the player, stop at the walls (a room smaller than the view stays centred)
   if(snapCam){cam.position.copy(want);snapCam=false}else cam.position.lerp(want,.08);cam.lookAt(cam.position.x,0,cam.position.z-off);
   FISH.G.visible=fishHere();const abu=S.in?ROOMS[S.in].kp?.G:FISH.G;if(abu){const dx=S.p.x-abu.parent.position.x-abu.position.x,dz=S.p.y-abu.position.z;abu.rotation.y=Math.atan2(dx,dz);abu.position.y=Math.sin(performance.now()/700)*.01;abu.scale.y=1.1*(1+Math.sin(now*2)*.01);blink(abu.userData.eyes,now,1.7)}
-  {const g=S.in&&ROOMS[S.in].gl;if(g){g.rotation.y=Math.atan2(S.p.x-g.position.x,S.p.y-g.position.z);g.scale.y=1+Math.sin(now*2+1)*.01;blink(g.userData.eyes,now,.6)}const k=S.in=='house'&&ROOMS.house.kid;if(k)k.rotation.x=Math.sin(now*1.6)*.07}
+  {const g=S.in&&ROOMS[S.in].gl;if(g){g.rotation.y=Math.atan2(S.p.x-g.position.x,S.p.y-g.position.z);g.scale.y=1+Math.sin(now*2+1)*.01;blink(g.userData.eyes,now,.6)}const k=S.in=='house'&&ROOMS.house.kid;if(k)k.rotation.x=Math.sin(now*1.6)*.07;
+  const K=S.in=='house'&&ROOMS.house.kw;if(K){const G=K.G,R=ROOMS.house,dx=K.tx-G.position.x,dz=K.tz-G.position.z,d=Math.hypot(dx,dz);let w=0;G.scale.setScalar(Math.min(1,.5+(S.dn-S.kid.b-30)/600)); /* grows every day until he is as tall as his father, at 330 days */
+   if(d>.05){const st=Math.min(d,dt*.8);G.position.x+=dx/d*st;G.position.z+=dz/d*st;G.rotation.y=Math.atan2(dx,dz);w=Math.sin(now*12)}
+   else{let a=Math.atan2(S.p.x-G.position.x,S.p.y-G.position.z)-G.rotation.y;G.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*4);
+    if((K.w-=dt)<=0){K.w=1.5+Math.random()*3;for(let k=0;k<8;k++){const x=R.ox+1+Math.floor(Math.random()*(R.g[0].length-2)),z=R.oz+1+Math.floor(Math.random()*(R.g.length-2));let ok=1;
+     for(let q=1;q<=12;q++)if(R.g[Math.round(G.position.z+(z-G.position.z)*q/12-R.oz)]?.[Math.round(G.position.x+(x-G.position.x)*q/12-R.ox)]!==0)ok=0;if(ok){K.tx=x;K.tz=z;break}}}}
+   K.F.feet[0].position.z=.03+w*.1;K.F.feet[1].position.z=.03-w*.1;K.F.arms[0].rotation.x=w*.5;K.F.arms[1].rotation.x=-w*.5;G.position.y=Math.abs(w)*.03;blink(G.userData.eyes,now,2.3)}}
   stepAnimals(dt,now);
   coin.rotation.y+=.03;coin.position.y=2.1+Math.sin(performance.now()/400)*.12;gateMark.position.y=2.9+Math.sin(performance.now()/500+1)*.1;beachMark.position.y=gateMark.position.y;
   stepParts(dt);waterTex.offset.x-=dt*.22;seaTex.offset.x-=dt*.03;seaTex.offset.y+=dt*.015;
