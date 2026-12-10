@@ -181,7 +181,7 @@ if(AR){const H=document.documentElement;H.lang='ar';H.dir='rtl';
   document.querySelector('.help').textContent='الأسهم أو WASD للمشي، واضغط Shift للركض · Space أو E للاستخدام (A) · X لترجيع الأداة (B) · 1–9 لاختيار أداة، B للشنطة، Q للمهمات. احرث الحقل بالمسحاة، ازرع البذور واسقها كل يوم من الفلج. حط المحصول والتمر في صندوق البيع وتاخذ فلوسك الصبح. البذور والحيوانات والترقيات في السوق من البوابة اللي فوق، والصيد في البحر من البوابة اليمين، ونام في البيت عشان يبدا يوم جديد.';
   for(const[id,l]of[['menuBtn','القائمة'],['bagBtn','افتح الشنطة'],['run','ركض'],['bbtn','B: رجّع'],['act','A: استخدام']])$(id).setAttribute('aria-label',l)}
 if(!window.THREE){$('load').textContent=(AR?"تعذر تشغيل محرك الرسوم. تأكد من الإنترنت وأعد التحميل.":'Could not load the 3D engine. Check your connection and reload.');throw new Error('no three')}
-const VERSION='86';
+const VERSION='87';
 const MW=40,MH=24,FY=22,TH=16; // TH: market rows north of the farm wall
 const SEASONS=[(AR?"الربيع":'Spring'),(AR?"الصيف":'Summer'),(AR?"الخريف":'Autumn'),(AR?"الشتاء":'Winter')];
 const WD=[(AR?"الأحد":'Sunday'),(AR?"الاثنين":'Monday'),(AR?"الثلاثاء":'Tuesday'),(AR?"الأربعاء":'Wednesday'),(AR?"الخميس":'Thursday'),(AR?"الجمعة":'Friday'),(AR?"السبت":'Saturday')],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
@@ -1293,7 +1293,7 @@ function render(dt){
   armR.rotation.x=aR;armL.rotation.x=aL;body.rotation.x=bend;toolG.rotation.x=tilt;toolG.visible=!sh; // both hands hold the fish
   if(fishing&&bob.visible){rodTip.getWorldPosition(_v);const q=fline.geometry.attributes.position;q.setXYZ(0,_v.x,_v.y,_v.z);q.setXYZ(1,bob.position.x,bob.position.y+.04,bob.position.z);q.needsUpdate=true}
   const fx=Math.round(S.p.x+Math.sin(S.p.a)*.75),fy=Math.round(S.p.y+Math.cos(S.p.a)*.75);target=[fx,fy];marker.position.set(fx,.08,fy);
-  marker.visible=!(fx==Math.round(S.p.x)&&fy==Math.round(S.p.y));
+  marker.visible=!S.in&&M[fy]?.[fx]==1&&!(fx==Math.round(S.p.x)&&fy==Math.round(S.p.y));
   const cx=Math.max(4,Math.min(S.p.x>MW-2?SX+2:MW-5,S.p.x)),cz=Math.max(2-TH,Math.min(MH-3,S.p.y));
   const RM=S.in&&ROOMS[S.in],fit=(p,o,n,c,v)=>o-.5+v>o+n-.5-v?c:Math.max(o-.5+v,Math.min(o+n-.5-v,p)),want=RM?new THREE.Vector3(fit(S.p.x,RM.ox,RM.g[0].length,RM.cx,6),10,fit(S.p.y,RM.oz,RM.g.length,RM.cz,4.6)+6.6):new THREE.Vector3(cx,13,cz+8.5),off=RM?6.4:8.5-.4; // inside: follow the player, stop at the walls (a room smaller than the view stays centred)
   if(snapCam){cam.position.copy(want);snapCam=false}else cam.position.lerp(want,.08);cam.lookAt(cam.position.x,0,cam.position.z-off);
