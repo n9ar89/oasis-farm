@@ -181,7 +181,7 @@ if(AR){const H=document.documentElement;H.lang='ar';H.dir='rtl';
   document.querySelector('.help').textContent='الأسهم أو WASD للمشي، واضغط Shift للركض · Space أو E للاستخدام (A) · X لترجيع الأداة (B) · 1–9 لاختيار أداة، B للشنطة، Q للمهمات. احرث الحقل بالمسحاة، ازرع البذور واسقها كل يوم من الفلج. حط المحصول والتمر في صندوق البيع وتاخذ فلوسك الصبح. البذور والحيوانات والترقيات في السوق من البوابة اللي فوق، والصيد في البحر من البوابة اليمين، ونام في البيت عشان يبدا يوم جديد.';
   for(const[id,l]of[['menuBtn','القائمة'],['bagBtn','افتح الشنطة'],['run','ركض'],['bbtn','B: رجّع'],['act','A: استخدام']])$(id).setAttribute('aria-label',l)}
 if(!window.THREE){$('load').textContent=(AR?"تعذر تشغيل محرك الرسوم. تأكد من الإنترنت وأعد التحميل.":'Could not load the 3D engine. Check your connection and reload.');throw new Error('no three')}
-const VERSION='82';
+const VERSION='83';
 const MW=40,MH=24,FY=22,TH=16; // TH: market rows north of the farm wall
 const SEASONS=[(AR?"الربيع":'Spring'),(AR?"الصيف":'Summer'),(AR?"الخريف":'Autumn'),(AR?"الشتاء":'Winter')];
 const WD=[(AR?"الأحد":'Sunday'),(AR?"الاثنين":'Monday'),(AR?"الثلاثاء":'Tuesday'),(AR?"الأربعاء":'Wednesday'),(AR?"الخميس":'Thursday'),(AR?"الجمعة":'Friday'),(AR?"السبت":'Saturday')],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
@@ -222,23 +222,23 @@ const RECIPES=[{k:'d_sal',n:(AR?"سلطة":'Salad'),need:{tom:1,cuc:1},u:'knife'
 const RK={};RECIPES.forEach(r=>{GOODS[r.k]={n:r.n,sell:r.sell};RK[r.k]=r});
 const AN={chick:{n:(AR?"دجاجة":'Hen'),buy:1500,p:'eggs',home:'coop',d:(AR?"تبيض كل يوم إذا أكلت. فقّس بيضك في حاضنة القن":'Lays an egg every day it is fed. Hatch your own eggs in the coop incubator')},cow:{n:(AR?"بقرة":'Cow'),buy:6000,p:'milk',home:'barn',d:(AR?"تعطي حليب كل يوم إذا أكلت":'Gives milk every day it is fed')},sheep:{n:(AR?"خروف":'Sheep'),buy:4000,p:'wool',home:'barn',d:(AR?"يطلع له صوف بعد 4 أيام من الأكل":'Grows a fleece after 4 days of feeding')}};
 const QUESTS=[
- {t:(AR?"أول حرث":'Break ground'),d:(AR?"احرث 18 مربع بالمسحاة":'Till 18 plots of soil with the hoe'),k:'tilled',n:18,r:{seeds:{tur:2}},rt:(AR?"كيسين بذور لفت":'2 bags of turnip seeds')},
- {t:(AR?"شربة للزرع":'A drink for the crops'),d:(AR?"اسقِ المربعات المزروعة 50 مرة":'Water planted plots 50 times'),k:'watered',n:50,r:{can:1},rt:(AR?"ترقية مرشة مجانية":'A free watering can upgrade')},
- {t:(AR?"أول سلة":'First baskets'),d:(AR?"احصد 30 محصول":'Harvest 30 crops'),k:'harvested',n:30,r:{heart:1},rt:(AR?"+1 قلب":'+1 heart')},
- {t:(AR?"فتحنا البيع":'Open for business'),d:(AR?"بع 100 غرض في صندوق البيع (اللي فوقه العملة اللي تدور، جنب الممشى فوق الحقل)":'Sell 100 items at the SELL crate (the spinning coin, by the path above the field)'),k:'shipped',n:100,r:{money:1000},rt:'$1,000'},
- {t:(AR?"تمر حلو":'Sweet dates'),d:(AR?"اقطف 30 تمرة من نخلك (شتلات النخل عند أبو سالم)":'Pick 30 dates from your own palms (buy saplings from Abu Salem)'),k:'dates',n:30,r:{money:1500},rt:'$1,500'},
- {t:(AR?"لقمة العيش":'Making a living'),d:(AR?"اكسب $15,000 من البيع":'Earn $15,000 from sales'),k:'earned',n:15000,r:{heart:1,money:2000},rt:(AR?"+1 قلب و $2,000":'+1 heart and $2,000')},
- {t:(AR?"حقل مزحوم":'A busy field'),d:(AR?"احصد 150 محصول بالمجموع":'Harvest 150 crops in total'),k:'harvested',n:150,r:{can:1},rt:(AR?"ترقية مرشة مجانية ($3,000 إذا مرشتك ذهب)":'A free watering can upgrade ($3,000 if yours is already gold)')},
- {t:(AR?"أول دجاجة":'First hen'),d:(AR?"اجمع 20 بيضة أو حليب أو صوف (الحيوانات من السوق)":"Collect 20 eggs, milk or wool (buy them at the market)"),k:'animal',n:20,r:{kit:'pot',alf:20},rt:(AR?"جدر ببلاش ($2,000 إذا عندك واحد) و 20 علف":'A free cooking pot ($2,000 if you have one) and 20 fodder')},
- {t:(AR?"طبخ البيت":'Home cooking'),d:(AR?"اطبخ 10 أطباق (كبّر بيتك عشان يصير عندك مطبخ)":'Cook 10 dishes (enlarge your house to get a kitchen)'),k:'cooked',n:10,r:{heart:1},rt:(AR?"+1 قلب":'+1 heart')},
- {t:(AR?"حياة الحلال":'Ranch life'),d:(AR?"اجمع 100 بيضة أو حليب أو صوف بالمجموع":'Collect 100 eggs, milk or wool in total'),k:'animal',n:100,r:{an:'cow'},rt:(AR?"بقرة ببلاش ($6,000 إذا الحظيرة مليانة)":'A free cow ($6,000 if the barn is full)')},
- {t:(AR?"مباني أكبر":'Bigger buildings'),d:(AR?"كبّر بيتك أو القن أو الحظيرة مرتين (بو ناصر في السوق)":"Enlarge your house, coop or barn 2 times (Bu Nasser at the market)"),k:'built',n:2,r:{money:5000},rt:'$5,000'},
- {t:(AR?"مزرعة تكبر":'Growing farm'),d:(AR?"اكسب $60,000 من البيع":'Earn $60,000 from sales'),k:'earned',n:60000,r:{heart:1,money:5000},rt:(AR?"+1 قلب و $5,000":'+1 heart and $5,000')},
- {t:(AR?"طباخ الواحة":'Chef of the oasis'),d:(AR?"اطبخ 40 طبق بالمجموع":'Cook 40 dishes in total'),k:'cooked',n:40,r:{money:5000},rt:'$5,000'},
- {t:(AR?"سيد الواحة":'Master of the oasis'),d:(AR?"احصد 1000 محصول بالمجموع":'Harvest 1,000 crops in total'),k:'harvested',n:1000,r:{heart:1,money:10000},rt:(AR?"+1 قلب و $10,000":'+1 heart and $10,000')},
- {t:(AR?"رحلة صيد":'Gone fishing'),d:(AR?"صيد 20 سمكة (بو يوسف في البحر، من البوابة اللي في الجدار اليمين)":'Catch 20 fish (Bu Yousef at the beach, through the gate in the right wall)'),k:'fish',n:20,r:{money:3000},rt:'$3,000'},
- {t:(AR?"حلال مستانس":'A happy herd'),d:(AR?"وصّل حيوان لـ 5 قلوب: كلمه، فرّشه، وخله يرعى":'Raise an animal to 5 hearts: talk to it, brush it, let it graze'),k:'love',n:5,r:{money:4000},rt:'$4,000'},
- {t:(AR?"جيران زينين":'Good neighbours'),d:(AR?"وصّل 5 قلوب مع صاحب محل: كلمه كل يوم وجيب له هدايا":'Reach 5 hearts with a shopkeeper: talk every day and bring gifts'),k:'friend',n:5,r:{money:5000},rt:'$5,000'}];
+ {t:(AR?"أول حرث":'Break ground'),d:(AR?"احرث 36 مربع بالمسحاة":'Till 36 plots of soil with the hoe'),k:'tilled',n:36,r:{seeds:{tur:2}},rt:(AR?"كيسين بذور لفت":'2 bags of turnip seeds')},
+ {t:(AR?"شربة للزرع":'A drink for the crops'),d:(AR?"اسقِ المربعات المزروعة 100 مرة":'Water planted plots 100 times'),k:'watered',n:100,r:{money:1000},rt:'$1,000'},
+ {t:(AR?"أول سلة":'First baskets'),d:(AR?"احصد 60 محصول":'Harvest 60 crops'),k:'harvested',n:60,r:{heart:1},rt:(AR?"+1 قلب":'+1 heart')},
+ {t:(AR?"فتحنا البيع":'Open for business'),d:(AR?"بع 200 غرض في صندوق البيع (اللي فوقه العملة اللي تدور، جنب الممشى فوق الحقل)":'Sell 200 items at the SELL crate (the spinning coin, by the path above the field)'),k:'shipped',n:200,r:{money:1000},rt:'$1,000'},
+ {t:(AR?"تمر حلو":'Sweet dates'),d:(AR?"اقطف 60 تمرة من نخلك (شتلات النخل عند أبو سالم)":'Pick 60 dates from your own palms (buy saplings from Abu Salem)'),k:'dates',n:60,r:{money:1500},rt:'$1,500'},
+ {t:(AR?"لقمة العيش":'Making a living'),d:(AR?"اكسب $30,000 من البيع":'Earn $30,000 from sales'),k:'earned',n:30000,r:{heart:1,money:2000},rt:(AR?"+1 قلب و $2,000":'+1 heart and $2,000')},
+ {t:(AR?"حقل مزحوم":'A busy field'),d:(AR?"احصد 300 محصول بالمجموع":'Harvest 300 crops in total'),k:'harvested',n:300,r:{money:3000},rt:'$3,000'},
+ {t:(AR?"أول دجاجة":'First hen'),d:(AR?"اجمع 40 بيضة أو حليب أو صوف (الحيوانات من السوق)":"Collect 40 eggs, milk or wool (buy them at the market)"),k:'animal',n:40,r:{kit:'pot',alf:20},rt:(AR?"جدر ببلاش ($2,000 إذا عندك واحد) و 20 علف":'A free cooking pot ($2,000 if you have one) and 20 fodder')},
+ {t:(AR?"طبخ البيت":'Home cooking'),d:(AR?"اطبخ 20 طبق (كبّر بيتك عشان يصير عندك مطبخ)":'Cook 20 dishes (enlarge your house to get a kitchen)'),k:'cooked',n:20,r:{heart:1},rt:(AR?"+1 قلب":'+1 heart')},
+ {t:(AR?"حياة الحلال":'Ranch life'),d:(AR?"اجمع 200 بيضة أو حليب أو صوف بالمجموع":'Collect 200 eggs, milk or wool in total'),k:'animal',n:200,r:{an:'cow'},rt:(AR?"بقرة ببلاش ($6,000 إذا الحظيرة مليانة)":'A free cow ($6,000 if the barn is full)')},
+ {t:(AR?"مباني أكبر":'Bigger buildings'),d:(AR?"كبّر بيتك أو القن أو الحظيرة 3 مرات (بو ناصر في السوق)":"Enlarge your house, coop or barn 3 times (Bu Nasser at the market)"),k:'built',n:3,r:{money:5000},rt:'$5,000'},
+ {t:(AR?"مزرعة تكبر":'Growing farm'),d:(AR?"اكسب $120,000 من البيع":'Earn $120,000 from sales'),k:'earned',n:120000,r:{heart:1,money:5000},rt:(AR?"+1 قلب و $5,000":'+1 heart and $5,000')},
+ {t:(AR?"طباخ الواحة":'Chef of the oasis'),d:(AR?"اطبخ 80 طبق بالمجموع":'Cook 80 dishes in total'),k:'cooked',n:80,r:{money:5000},rt:'$5,000'},
+ {t:(AR?"سيد الواحة":'Master of the oasis'),d:(AR?"احصد 2000 محصول بالمجموع":'Harvest 2,000 crops in total'),k:'harvested',n:2000,r:{heart:1,money:10000},rt:(AR?"+1 قلب و $10,000":'+1 heart and $10,000')},
+ {t:(AR?"رحلة صيد":'Gone fishing'),d:(AR?"صيد 40 سمكة (بو يوسف في البحر، من البوابة اللي في الجدار اليمين)":'Catch 40 fish (Bu Yousef at the beach, through the gate in the right wall)'),k:'fish',n:40,r:{money:3000},rt:'$3,000'},
+ {t:(AR?"حلال مستانس":'A happy herd'),d:(AR?"وصّل حيوان لـ 8 قلوب: كلمه، فرّشه، وخله يرعى":'Raise an animal to 8 hearts: talk to it, brush it, let it graze'),k:'love',n:8,r:{money:4000},rt:'$4,000'},
+ {t:(AR?"جيران زينين":'Good neighbours'),d:(AR?"وصّل 8 قلوب مع صاحب محل: كلمه كل يوم وجيب له هدايا":'Reach 8 hearts with a shopkeeper: talk every day and bring gifts'),k:'friend',n:8,r:{money:5000},rt:'$5,000'}];
 const tl=k=>k=='hoe'?{k,n:HOE[S.up.hl].n}:k=='can'?{k,n:CAN[S.up.cl].n}:k=='palm'?{k,n:(AR?"شتلة نخل":'Palm sapling')}:k=='brush'?{k,n:(AR?"فرشاة":'Brush')}:k=='rod'?{k,n:S.kit.rod>1?(AR?"سنارة قوية":'Strong rod'):(AR?"سنارة":'Fishing rod')}:CROPS[k]?{k,n:AR?'بذور '+CROPS[k].n:CROPS[k].n+' seeds'}:null;
 const inv=()=>['hoe','can',...['brush','rod'].filter(k=>S.kit[k]),...Object.keys(CROPS).filter(k=>S.seeds[k]>0),...(S.seeds.palm>0?['palm']:[])].map(tl);
 const PALM={n:(AR?"شتلة نخل":'Palm sapling'),buy:450,grow:6};
@@ -736,7 +736,6 @@ function checkQ(){
   while(QUESTS[S.q]&&(S.st[QUESTS[S.q].k]||0)>=QUESTS[S.q].n){const q=QUESTS[S.q],r=q.r;
     if(r.money)S.money+=r.money;if(r.seeds)for(const k in r.seeds)S.seeds[k]+=r.seeds[k];
     if(r.heart){S.maxE+=20*r.heart;S.energy+=20*r.heart}
-    if(r.can){if(S.up.cl<3){S.up.cl++;S.water=CAN[S.up.cl].cap;setTool()}else S.money+=3000}
     if(r.kit){if(S.kit[r.kit])S.money+=UT[r.kit].c;else S.kit[r.kit]=1}
     if(r.alf)S.bag.alf=(S.bag.alf||0)+r.alf;
     if(r.an){const h=AN[r.an].home;if(used(h)<capOf(h)){S.an.push({t:r.an,f:0,r:0,d:0});drawAnimals()}else S.money+=AN[r.an].buy}
