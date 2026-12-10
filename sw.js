@@ -1,5 +1,5 @@
 // keeps the game on the phone so it opens without internet; the page comes from the internet first (so a new version shows on the next open), the saved copy only when offline; change C on every new version
-const C='oasis-farm-v85',F=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const C='oasis-farm-v86',F=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 const saved=q=>caches.match(q,{ignoreSearch:true});
