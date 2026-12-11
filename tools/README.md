@@ -1,0 +1,20 @@
+# tools
+
+Build and test helpers for the game. `index.html` in the repo root is the game (the iPhone build); everything else is generated from it.
+
+| Command | What it does |
+|---|---|
+| `sh tools/run-tests.sh` | Runs every check in `tools/tests/` on `index.html` (English and Arabic test copies). Prints one line per file; exits non-zero on any failure. Takes several minutes. |
+| `sh tools/lint.sh` | ESLint 9 on the game code. A handful of known warnings are intended (see the script). |
+| `python3 tools/mktest.py index.html DIR` | Writes `DIR/test-en.html` and `DIR/test-ar.html`: the game plus test hooks (`window.__T`, `window.__R`); the Arabic copy is forced to Arabic. |
+| `python3 tools/mkoffline.py index.html OUT.html` | The one-file offline copy (no app tags, no service worker). |
+| `python3 tools/mkiphone.py OFFLINE.html index.html` | The reverse: offline copy back to the iPhone build. |
+
+Tests (`tools/tests/`, Playwright with Chromium, run as `node tools/tests/X.js /absolute/path/test-en.html`):
+
+- `game.js`: the main suite, 118 checks in English (farming, tools, quests, animals, pasture, sickness, fishing, friends, marriage, rooms).
+- `arabic.js`: opens every dialog and button in Arabic; fails on English left behind or page errors (use `test-ar.html`).
+- `save-load.js`: save files: real saves load back, crafted or broken ones are refused or recoverable.
+- `quest-rewards.js`, `quest1-seeds.js`, `weather.js`, `sickness.js`, `marker.js`: the rules added in v83 to v87.
+
+A new version: edit `index.html`, bump `const VERSION` and the cache name `C` in `sw.js`, run the tests, commit.
