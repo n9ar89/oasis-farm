@@ -823,8 +823,10 @@ function controls(){const k=(b,t)=>`<div class="krow"><span class="key${/^[ABXY]
    (AR?`</div><h3>الكيبورد</h3><div class="keys">`:`</div><h3>Keyboard</h3><div class="keys">`)+k((AR?"الأسهم / WASD":'Arrows / WASD'),(AR?"مشي":'Walk'))+k((AR?"Shift":'Shift'),(AR?"اضغط مطول للركض":'Hold to run'))+k((AR?"Space / E":'Space / E'),(AR?"استخدام":'Use'))+k('X',(AR?"رجّع":'Put away'))+k('B',(AR?"الشنطة":'Bag'))+k('1–9',(AR?"اختار أداة":'Pick a tool'))+k('Q',(AR?"المهمات":'Quests'))+
    (AR?`</div><div class="btns"><button class="b1" data-x="menu">رجوع</button><button class="b2" data-x="close">سكّر</button></div>`:`</div><div class="btns"><button class="b1" data-x="menu">Back</button><button class="b2" data-x="close">Close</button></div>`))}
 const saveTxt=()=>JSON.stringify(Object.assign({v:VERSION},S));
+// a save holds numbers and short keys only; text with HTML characters did not come from the game (the name is escaped wherever it shows)
+const odd=v=>typeof v=='string'?/[<>"'&]/.test(v):!!v&&typeof v=='object'&&Object.entries(v).some(([k,x])=>/[<>"'&]/.test(k)||odd(x));
 function loadTxt(t){let o;try{o=JSON.parse(t.trim())}catch(e){}
-  if(!o||!o.p||!o.F){return dialog((AR?`<h2>ما زبط</h2><p>هذا مو ملف حفظ لمزرعة الواحة.</p><div class="btns"><button class="b2" data-x="close">تمام</button></div>`:`<h2>That didn't work</h2><p>This isn't an Oasis Farm save.</p><div class="btns"><button class="b2" data-x="close">OK</button></div>`))}
+  if(!o||!o.p||!o.F||(o.nm!=null&&typeof o.nm!='string')||odd(Object.assign({},o,{nm:''}))){return dialog((AR?`<h2>ما زبط</h2><p>هذا مو ملف حفظ لمزرعة الواحة.</p><div class="btns"><button class="b2" data-x="close">تمام</button></div>`:`<h2>That didn't work</h2><p>This isn't an Oasis Farm save.</p><div class="btns"><button class="b2" data-x="close">OK</button></div>`))}
   delete o.v;o.lang=S.lang; // a loaded farm keeps the language you play in
   localStorage.setItem('oasis-farm-3d',JSON.stringify(o));location.reload()}
 let dlApi=null;if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>dlApi=d,()=>{});
