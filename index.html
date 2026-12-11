@@ -186,7 +186,7 @@ if(AR){const H=document.documentElement;H.lang='ar';H.dir='rtl';
   document.querySelector('.help').textContent='الأسهم أو WASD للمشي، واضغط Shift للركض · Space أو E للاستخدام (A) · X لترجيع الأداة (B) · 1–9 لاختيار أداة، B للشنطة، Q للمهمات. احرث الحقل بالمسحاة، ازرع البذور واسقها كل يوم من الفلج. حط المحصول والتمر في صندوق البيع وتاخذ فلوسك الصبح. البذور والحيوانات والترقيات في السوق من البوابة اللي فوق، والصيد في البحر من البوابة اليمين، ونام في البيت عشان يبدا يوم جديد.';
   for(const[id,l]of[['menuBtn','القائمة'],['bagBtn','افتح الشنطة'],['run','ركض'],['bbtn','B: رجّع'],['act','A: استخدام']])$(id).setAttribute('aria-label',l)}
 if(!window.THREE){$('load').textContent=(AR?"تعذر تشغيل محرك الرسوم. تأكد من الإنترنت وأعد التحميل.":'Could not load the 3D engine. Check your connection and reload.');throw new Error('no three')}
-const VERSION='87';
+const VERSION='88';
 const MW=40,MH=24,FY=22,TH=16; // TH: market rows north of the farm wall
 const SEASONS=[(AR?"الربيع":'Spring'),(AR?"الصيف":'Summer'),(AR?"الخريف":'Autumn'),(AR?"الشتاء":'Winter')];
 const WD=[(AR?"الأحد":'Sunday'),(AR?"الاثنين":'Monday'),(AR?"الثلاثاء":'Tuesday'),(AR?"الأربعاء":'Wednesday'),(AR?"الخميس":'Thursday'),(AR?"الجمعة":'Friday'),(AR?"السبت":'Saturday')],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
