@@ -163,7 +163,12 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </div>
 <p class="help">Arrows or WASD to walk, hold Shift to run · Space or E to use (A) · X to put away (B) · 1–9 for a tool, B for the bag, Q for quests. Till the field with the hoe, plant seeds and water them every day from the falaj. Put crops and dates in the shipping crate and you're paid next morning. Buy seeds, animals and upgrades at the market through the top gate, fish at the beach through the right gate, and sleep in the house to start a new day.</p>
 <div class="foot"><button id="newg">New game</button></div>
-<script>document.getElementById('load').textContent=/"lang":"ar"/.test(localStorage.getItem('oasis-farm-3d'))?'جاري تشغيل المزرعة…':'Starting the farm…';addEventListener('error',e=>{const l=document.getElementById('load');if(l&&l.isConnected&&!window._farm)l.textContent='The farm could not start: '+(e.message||'unknown error')})</script>
+<script>document.getElementById('load').textContent=/"lang":"ar"/.test(localStorage.getItem('oasis-farm-3d'))?'جاري تشغيل المزرعة…':'Starting the farm…';addEventListener('error',e=>{if(window._farm||document.getElementById('fail'))return;try{
+ // the farm could not start (often a broken save file): say so, and offer the farm kept before the last loaded file
+ const ar=/"lang":"ar"/.test(localStorage.getItem('oasis-farm-3d')),bak=localStorage.getItem('oasis-farm-3d-bak'),b=document.getElementById('box'),l=document.getElementById('load');if(l)l.remove();
+ b.dir=ar?'rtl':'ltr';b.innerHTML=(ar?'<h2 id="fail">المزرعة ما قدرت تشتغل</h2><p>يمكن ملف الحفظ خربان.</p>':'<h2 id="fail">The farm could not start</h2><p>The save may be broken.</p>')+'<p class="note"></p>'+(bak?'<div class="btns"><button class="b1" id="restore">'+(ar?'رجّع مزرعتي اللي قبل':'Restore my previous farm')+'</button></div>':'');
+ b.querySelector('.note').textContent=e.message||'';document.getElementById('dlg').hidden=false;
+ const btn=document.getElementById('restore');if(btn)btn.onclick=()=>{localStorage.setItem('oasis-farm-3d',bak);localStorage.removeItem('oasis-farm-3d-bak');location.reload()}}catch(x){}})</script>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -181,7 +186,7 @@ if(AR){const H=document.documentElement;H.lang='ar';H.dir='rtl';
   document.querySelector('.help').textContent='الأسهم أو WASD للمشي، واضغط Shift للركض · Space أو E للاستخدام (A) · X لترجيع الأداة (B) · 1–9 لاختيار أداة، B للشنطة، Q للمهمات. احرث الحقل بالمسحاة، ازرع البذور واسقها كل يوم من الفلج. حط المحصول والتمر في صندوق البيع وتاخذ فلوسك الصبح. البذور والحيوانات والترقيات في السوق من البوابة اللي فوق، والصيد في البحر من البوابة اليمين، ونام في البيت عشان يبدا يوم جديد.';
   for(const[id,l]of[['menuBtn','القائمة'],['bagBtn','افتح الشنطة'],['run','ركض'],['bbtn','B: رجّع'],['act','A: استخدام']])$(id).setAttribute('aria-label',l)}
 if(!window.THREE){$('load').textContent=(AR?"تعذر تشغيل محرك الرسوم. تأكد من الإنترنت وأعد التحميل.":'Could not load the 3D engine. Check your connection and reload.');throw new Error('no three')}
-const VERSION='87';
+const VERSION='88';
 const MW=40,MH=24,FY=22,TH=16; // TH: market rows north of the farm wall
 const SEASONS=[(AR?"الربيع":'Spring'),(AR?"الصيف":'Summer'),(AR?"الخريف":'Autumn'),(AR?"الشتاء":'Winter')];
 const WD=[(AR?"الأحد":'Sunday'),(AR?"الاثنين":'Monday'),(AR?"الثلاثاء":'Tuesday'),(AR?"الأربعاء":'Wednesday'),(AR?"الخميس":'Thursday'),(AR?"الجمعة":'Friday'),(AR?"السبت":'Saturday')],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
@@ -823,9 +828,12 @@ function controls(){const k=(b,t)=>`<div class="krow"><span class="key${/^[ABXY]
    (AR?`</div><h3>الكيبورد</h3><div class="keys">`:`</div><h3>Keyboard</h3><div class="keys">`)+k((AR?"الأسهم / WASD":'Arrows / WASD'),(AR?"مشي":'Walk'))+k((AR?"Shift":'Shift'),(AR?"اضغط مطول للركض":'Hold to run'))+k((AR?"Space / E":'Space / E'),(AR?"استخدام":'Use'))+k('X',(AR?"رجّع":'Put away'))+k('B',(AR?"الشنطة":'Bag'))+k('1–9',(AR?"اختار أداة":'Pick a tool'))+k('Q',(AR?"المهمات":'Quests'))+
    (AR?`</div><div class="btns"><button class="b1" data-x="menu">رجوع</button><button class="b2" data-x="close">سكّر</button></div>`:`</div><div class="btns"><button class="b1" data-x="menu">Back</button><button class="b2" data-x="close">Close</button></div>`))}
 const saveTxt=()=>JSON.stringify(Object.assign({v:VERSION},S));
+// a save holds numbers and short keys only; text with HTML characters did not come from the game (the name is escaped wherever it shows)
+const odd=v=>typeof v=='string'?/[<>"'&]/.test(v):!!v&&typeof v=='object'&&Object.entries(v).some(([k,x])=>/[<>"'&]/.test(k)||odd(x));
 function loadTxt(t){let o;try{o=JSON.parse(t.trim())}catch(e){}
-  if(!o||!o.p||!o.F){return dialog((AR?`<h2>ما زبط</h2><p>هذا مو ملف حفظ لمزرعة الواحة.</p><div class="btns"><button class="b2" data-x="close">تمام</button></div>`:`<h2>That didn't work</h2><p>This isn't an Oasis Farm save.</p><div class="btns"><button class="b2" data-x="close">OK</button></div>`))}
+  if(!o||!o.p||!o.F||(o.nm!=null&&typeof o.nm!='string')||odd(Object.assign({},o,{nm:''}))){return dialog((AR?`<h2>ما زبط</h2><p>هذا مو ملف حفظ لمزرعة الواحة.</p><div class="btns"><button class="b2" data-x="close">تمام</button></div>`:`<h2>That didn't work</h2><p>This isn't an Oasis Farm save.</p><div class="btns"><button class="b2" data-x="close">OK</button></div>`))}
   delete o.v;o.lang=S.lang; // a loaded farm keeps the language you play in
+  try{const c=localStorage.getItem('oasis-farm-3d');if(c)localStorage.setItem('oasis-farm-3d-bak',c)}catch(e){} // kept until the next load, offered back if the farm cannot start
   localStorage.setItem('oasis-farm-3d',JSON.stringify(o));location.reload()}
 let dlApi=null;if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>dlApi=d,()=>{});
 function exportSave(){const fn=`oasis-farm-save-${SEASONS[S.season].toLowerCase()}-day${S.day}.json`;
