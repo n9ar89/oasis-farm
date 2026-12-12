@@ -16,6 +16,7 @@ Tests (`tools/tests/`, Playwright with Chromium, run as `node tools/tests/X.js /
 - `arabic.js`: opens every dialog and button in Arabic; fails on English left behind or page errors (use `test-ar.html`).
 - `save-load.js`: save files: real saves load back, crafted or broken ones are refused or recoverable.
 - `quest-rewards.js`, `quest1-seeds.js`, `weather.js`, `sickness.js`, `marker.js`: the rules added in v83 to v87.
+- `talk.js` (v90): greeting by name and hearts, weather and time-of-day lines, gift points and remembered likes, bag sections with prices, quest bars, controls per device, the phone layout.
 - `service-worker.js`: serves the repo on localhost and checks that a new `sw.js` deletes only this game's old caches (`oasis-farm-*`), never another site's cache on the same address.
 
 A new version: edit `index.html`, bump `const VERSION` and the cache name `C` in `sw.js`, run the tests, commit.
