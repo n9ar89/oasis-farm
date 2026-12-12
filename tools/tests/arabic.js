@@ -7,7 +7,7 @@ await p.evaluate(()=>{window.__toasts=[];new MutationObserver(()=>__toasts.push(
  const S=_farm.S;S.money=99999;S.up.house=2;S.kit={pot:1,pan:1,knife:1,ring:1,rod:2,brush:1,trap:1};S.bag={tom:3,cuc:2,eggs:2,milk:2,d_sal:1,fishM:1,dates:4};S.box={tom:2};S.chest={cuc:1};
 for(const k in S.fr)S.fr[k].p=80;S.wed='store';S.wd=S.dn-100;S.kid={b:S.dn-40};S.q=5;S.inc={d:2};S.bld=null;});
 const txt=new Map();const grab=async tag=>{const t=await p.evaluate(()=>document.getElementById('dlg').hidden?'':document.getElementById('box').innerText);if(t)txt.set(tag,t)};
-const openers={menu:"document.getElementById('menuBtn').click()",bag:"document.getElementById('bagBtn').click()",quests:"__close();_farm.checkQ&&0;document.getElementById('quest').click()",shop:'__T.shop()',kitchen:'__T.kitchen()',h0:'__T.heartsLog()',h1:'__T.heartsLog(1)'};
+const openers={menu:"document.getElementById('menuBtn').click()",bag:"document.getElementById('bagBtn').click()",quests:"__close();_farm.checkQ&&0;document.getElementById('quest').click()",shop:'__T.shop()',kitchen:'__T.kitchen()',h0:'__T.heartsLog()',h1:'__T.heartsLog(1)',falaj:'__T.falaj()',thursday:'const d=_farm.S.dn;_farm.S.dn=4;__T.shop();_farm.S.dn=d'};
 for(const k of ['store','poultry','ranch','build','beach','g:store','g:poultry','g:ranch','g:build'])openers['kp '+k]=`__T.keeper('${k}')`;
 const skip=new Set(['close','reset','sleep','begin','exp','imp','code','paste','doload','copy','propose','out','in']);
 for(const[tag,js] of Object.entries(openers)){

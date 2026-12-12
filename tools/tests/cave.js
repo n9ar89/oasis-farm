@@ -1,4 +1,4 @@
-// v91 the cave (v92: finds held up, dug tiles look tilled; v93: digging shows no notices; v95: a find is held up 1 s; v96: ores only as in Back to Nature, money bags, sidr berries, old saves): going in, digging, stairs, saved floors, finds by depth, ore for upgrades, the floor-10 lake and its fish, quest 18
+// v91 the cave (v92: finds held up, dug tiles look tilled; v93: digging shows no notices; v95: a find is held up 1 s; v96: ores only as in Back to Nature, money bags, sidr berries, old saves; v97: a berry is half a heart): going in, digging, stairs, saved floors, finds by depth, ore for upgrades, the floor-10 lake and its fish, quest 18
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:896,height:414}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -40,9 +40,9 @@ ok(await p.evaluate(([x,z])=>__T.ROOMS.cave.G.children.filter(m=>m.position.x==x
 await face(ox+6,oz+5);const m0=await p.evaluate(()=>[_farm.S.money,JSON.stringify(_farm.S.bag)]);await act([.9,.46]);
 ok(await p.evaluate(()=>_farm.S.money)==m0[0]+10&&await p.evaluate(()=>JSON.stringify(_farm.S.bag))==m0[1],'money bag: +$10, nothing in the bag');
 await p.waitForFunction(()=>!_farm.anim,null,{timeout:30000});const e0=await p.evaluate(()=>[_farm.S.maxE,_farm.S.energy]);await face(ox+7,oz+5);await act([.9,.01]);
-ok(await p.evaluate(([m,e])=>_farm.S.maxE==m+20&&_farm.S.energy==e-2+20&&__T.cv().br==1,e0),'sidr berry: one more heart for good');
+ok(await p.evaluate(([m,e])=>_farm.S.maxE==m+10&&_farm.S.energy==e-2+10&&_farm.S.bry==1,e0),'sidr berry: half a heart more for good');
 await p.waitForFunction(()=>!_farm.anim,null,{timeout:30000});await face(ox+8,oz+5);await act([.9,.01]);
-ok(await p.evaluate(m=>_farm.S.maxE==m+20,e0[0]),'only one berry in floors 1-10');
+ok(await p.evaluate(m=>_farm.S.maxE==m+10,e0[0]),'only one berry in floors 1-10');
 await p.waitForFunction(()=>!_farm.anim,null,{timeout:30000});const r0=await p.evaluate(()=>{__T.cv().f=20;return _farm.S.st.rare|0});await face(ox+9,oz+5);await act([.8,.8]);
 ok(await p.evaluate(()=>(_farm.S.bag.o_pt|0)==1)&&await p.evaluate(r=>(_farm.S.st.rare|0)==r+1,r0),'a rare ore counts for the rare ores quest');
 await p.waitForFunction(()=>!_farm.anim,null,{timeout:30000});await p.evaluate(()=>{__T.cv().f=1});
