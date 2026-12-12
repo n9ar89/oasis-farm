@@ -194,7 +194,7 @@ if(AR){const H=document.documentElement;H.lang='ar';H.dir='rtl';
   document.querySelector('.help').textContent='الأسهم أو WASD للمشي، واضغط Shift للركض · Space أو E للاستخدام (A) · X لترجيع الأداة (B) · 1–9 لاختيار أداة، B للشنطة، Q للمهمات. احرث الحقل بالمسحاة، ازرع البذور واسقها كل يوم من الفلج. حط المحصول والتمر في صندوق البيع وتاخذ فلوسك الصبح. البذور والحيوانات والترقيات في السوق من البوابة اللي فوق، والصيد في البحر من البوابة اليمين، ونام في البيت عشان يبدا يوم جديد.';
   for(const[id,l]of[['menuBtn','القائمة'],['bagBtn','افتح الشنطة'],['run','ركض'],['bbtn','B: رجّع'],['act','A: استخدام']])$(id).setAttribute('aria-label',l)}
 if(!window.THREE){$('load').textContent=(AR?"تعذر تشغيل محرك الرسوم. تأكد من الإنترنت وأعد التحميل.":'Could not load the 3D engine. Check your connection and reload.');throw new Error('no three')}
-const VERSION='96';
+const VERSION='97';
 const MW=40,MH=24,FY=22,TH=16; // TH: market rows north of the farm wall
 const SEASONS=[(AR?"الربيع":'Spring'),(AR?"الصيف":'Summer'),(AR?"الخريف":'Autumn'),(AR?"الشتاء":'Winter')];
 const WD=[(AR?"الأحد":'Sunday'),(AR?"الاثنين":'Monday'),(AR?"الثلاثاء":'Tuesday'),(AR?"الأربعاء":'Wednesday'),(AR?"الخميس":'Thursday'),(AR?"الجمعة":'Friday'),(AR?"السبت":'Saturday')],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
@@ -239,29 +239,33 @@ Object.assign(GOODS,{o_jk:{n:AR?'خام خردة':'Junk ore',sell:1},o_cu:{n:AR?
  o_pt:{n:AR?'خام بلاتين':'Platinum ore',sell:40},o_co:{n:AR?'خام كوبالت':'Cobalt ore',sell:50},o_mt:{n:AR?'حجر نيزكي':'Meteorite',sell:50},
  fishX:{n:AR?'سمكة عملاقة':'Giant fish',sell:400},f_cv:{n:AR?'سمكة الغار':'Cave fish',sell:600},f_kg:{n:AR?'ملك البحيرة':'Lake king',sell:3000}});
 const CAVE=[['o_jk',1],['o_cu',1],['o_ag',4],['o_au',8],['o_pt',12],['o_co',16],['o_mt',16]],ORE=['o_cu','o_ag','o_au'],RARE=['o_pt','o_co','o_mt'],isCv=k=>/^o_/.test(k); // ore, first floor it shows on
+// v97 energy as in Back to Nature: 5 hearts (100) at the start, and 10 sidr berries (its power berries) each add 10, half a heart, for good: 10 hearts with all of them.
+// S.bry bits: 0 cave floors 1-10, 1 floors 11-20, 2 dug up by the cave rocks, 3 the sidr by the hot spring, 4 a winter sea catch, 5 Abu Salem on Thursdays, 6 the falaj after 5 crops, 7 Noura at 5 hearts, 8 Bu Yousef at 5 hearts, 9 1001 items shipped
+const BRY={dig:[48,3],tree:[43,15],buy:5000};
+function bry(i){if(S.bry>>i&1)return false;S.bry|=1<<i;S.maxE+=10;S.energy+=10;return true}
 const AN={chick:{n:(AR?"دجاجة":'Hen'),buy:1500,p:'eggs',home:'coop',d:(AR?"تبيض كل يوم إذا أكلت. فقّس بيضك في حاضنة القن":'Lays an egg every day it is fed. Hatch your own eggs in the coop incubator')},cow:{n:(AR?"بقرة":'Cow'),buy:6000,p:'milk',home:'barn',d:(AR?"تعطي حليب كل يوم إذا أكلت":'Gives milk every day it is fed')},sheep:{n:(AR?"خروف":'Sheep'),buy:4000,p:'wool',home:'barn',d:(AR?"يطلع له صوف بعد 4 أيام من الأكل":'Grows a fleece after 4 days of feeding')}};
 // quest 1 seeds: the season's first crop; winter gives spring's (nothing grows in winter)
 const qSeed=()=>Object.keys(CROPS).find(k=>CROPS[k].s==S.season%3);
 const QUESTS=[
  {t:(AR?"أول حرث":'Break ground'),d:(AR?"احرث 36 مربع بالمسحاة":'Till 36 plots of soil with the hoe'),k:'tilled',n:36,get r(){return{seeds:{[qSeed()]:2}}},get rt(){const c=CROPS[qSeed()];return AR?'كيسين بذور '+c.n:'2 bags of '+c.n.toLowerCase()+' seeds'}},
  {t:(AR?"شربة للزرع":'A drink for the crops'),d:(AR?"اسقِ المربعات المزروعة 100 مرة":'Water planted plots 100 times'),k:'watered',n:100,r:{money:1000},rt:'$1,000'},
- {t:(AR?"أول سلة":'First baskets'),d:(AR?"احصد 60 محصول":'Harvest 60 crops'),k:'harvested',n:60,r:{heart:1},rt:(AR?"+1 قلب":'+1 heart')},
+ {t:(AR?"أول سلة":'First baskets'),d:(AR?"احصد 60 محصول":'Harvest 60 crops'),k:'harvested',n:60,r:{money:1500},rt:'$1,500'},
  {t:(AR?"فتحنا البيع":'Open for business'),d:(AR?"بع 200 غرض في صندوق البيع (اللي فوقه العملة اللي تدور، جنب الممشى فوق الحقل)":'Sell 200 items at the SELL crate (the spinning coin, by the path above the field)'),k:'shipped',n:200,r:{money:1000},rt:'$1,000'},
  {t:(AR?"تمر حلو":'Sweet dates'),d:(AR?"اقطف 60 تمرة من نخلك (شتلات النخل عند أبو سالم)":'Pick 60 dates from your own palms (buy saplings from Abu Salem)'),k:'dates',n:60,r:{money:1500},rt:'$1,500'},
- {t:(AR?"لقمة العيش":'Making a living'),d:(AR?"اكسب $30,000 من البيع":'Earn $30,000 from sales'),k:'earned',n:30000,r:{heart:1,money:2000},rt:(AR?"+1 قلب و $2,000":'+1 heart and $2,000')},
+ {t:(AR?"لقمة العيش":'Making a living'),d:(AR?"اكسب $30,000 من البيع":'Earn $30,000 from sales'),k:'earned',n:30000,r:{money:4000},rt:'$4,000'},
  {t:(AR?"حقل مزحوم":'A busy field'),d:(AR?"احصد 300 محصول بالمجموع":'Harvest 300 crops in total'),k:'harvested',n:300,r:{money:3000},rt:'$3,000'},
  {t:(AR?"أول دجاجة":'First hen'),d:(AR?"اجمع 40 بيضة أو حليب أو صوف (الحيوانات من السوق)":"Collect 40 eggs, milk or wool (buy them at the market)"),k:'animal',n:40,r:{kit:'pot',alf:20},rt:(AR?"جدر ببلاش ($2,000 إذا عندك واحد) و 20 علف":'A free cooking pot ($2,000 if you have one) and 20 fodder')},
- {t:(AR?"طبخ البيت":'Home cooking'),d:(AR?"اطبخ 20 طبق (كبّر بيتك عشان يصير عندك مطبخ)":'Cook 20 dishes (enlarge your house to get a kitchen)'),k:'cooked',n:20,r:{heart:1},rt:(AR?"+1 قلب":'+1 heart')},
+ {t:(AR?"طبخ البيت":'Home cooking'),d:(AR?"اطبخ 20 طبق (كبّر بيتك عشان يصير عندك مطبخ)":'Cook 20 dishes (enlarge your house to get a kitchen)'),k:'cooked',n:20,r:{money:3000},rt:'$3,000'},
  {t:(AR?"حياة الحلال":'Ranch life'),d:(AR?"اجمع 200 بيضة أو حليب أو صوف بالمجموع":'Collect 200 eggs, milk or wool in total'),k:'animal',n:200,r:{an:'cow'},rt:(AR?"بقرة ببلاش ($6,000 إذا الحظيرة مليانة)":'A free cow ($6,000 if the barn is full)')},
  {t:(AR?"مباني أكبر":'Bigger buildings'),d:(AR?"كبّر بيتك أو القن أو الحظيرة 3 مرات (بو ناصر في السوق)":"Enlarge your house, coop or barn 3 times (Bu Nasser at the market)"),k:'built',n:3,r:{money:5000},rt:'$5,000'},
- {t:(AR?"مزرعة تكبر":'Growing farm'),d:(AR?"اكسب $120,000 من البيع":'Earn $120,000 from sales'),k:'earned',n:120000,r:{heart:1,money:5000},rt:(AR?"+1 قلب و $5,000":'+1 heart and $5,000')},
+ {t:(AR?"مزرعة تكبر":'Growing farm'),d:(AR?"اكسب $120,000 من البيع":'Earn $120,000 from sales'),k:'earned',n:120000,r:{money:8000},rt:'$8,000'},
  {t:(AR?"طباخ الواحة":'Chef of the oasis'),d:(AR?"اطبخ 80 طبق بالمجموع":'Cook 80 dishes in total'),k:'cooked',n:80,r:{money:5000},rt:'$5,000'},
- {t:(AR?"سيد الواحة":'Master of the oasis'),d:(AR?"احصد 2000 محصول بالمجموع":'Harvest 2,000 crops in total'),k:'harvested',n:2000,r:{heart:1,money:10000},rt:(AR?"+1 قلب و $10,000":'+1 heart and $10,000')},
+ {t:(AR?"سيد الواحة":'Master of the oasis'),d:(AR?"احصد 2000 محصول بالمجموع":'Harvest 2,000 crops in total'),k:'harvested',n:2000,r:{money:15000},rt:'$15,000'},
  {t:(AR?"رحلة صيد":'Gone fishing'),d:(AR?"صيد 40 سمكة (بو يوسف في البحر، من البوابة اللي في الجدار اليمين)":'Catch 40 fish (Bu Yousef at the beach, through the gate in the right wall)'),k:'fish',n:40,r:{money:3000},rt:'$3,000'},
  {t:(AR?"حلال مستانس":'A happy herd'),d:(AR?"وصّل حيوان لـ 8 قلوب: كلمه، فرّشه، وخله يرعى":'Raise an animal to 8 hearts: talk to it, brush it, let it graze'),k:'love',n:8,r:{money:4000},rt:'$4,000'},
  {t:(AR?"جيران زينين":'Good neighbours'),d:(AR?"وصّل 8 قلوب مع صاحب محل: كلمه كل يوم وجيب له هدايا":'Reach 8 hearts with a shopkeeper: talk every day and bring gifts'),k:'friend',n:8,r:{money:5000},rt:'$5,000'},
  {t:AR?'ظلمة الغار':'Into the dark',d:AR?'انزل للطابق 5 في الغار (الصخور فوق الشاطئ)':'Reach floor 5 of the cave (in the rocks at the top of the beach)',k:'deep',n:5,r:{money:2000},rt:'$2,000'},
- {t:AR?'خامات نادرة':'Rare ores',d:AR?'لقِ 5 خامات نادرة في الغار: بلاتين أو كوبالت أو حجر نيزكي':'Dig up 5 rare ores in the cave: platinum, cobalt or meteorite',k:'rare',n:5,r:{heart:1},rt:AR?'+1 قلب':'+1 heart'},
+ {t:AR?'خامات نادرة':'Rare ores',d:AR?'لقِ 5 خامات نادرة في الغار: بلاتين أو كوبالت أو حجر نيزكي':'Dig up 5 rare ores in the cave: platinum, cobalt or meteorite',k:'rare',n:5,r:{money:5000},rt:'$5,000'},
  {t:AR?'قاع الغار':'The bottom of the cave',d:AR?'وصّل للطابق 20، آخر طابق في الغار':'Reach floor 20, the last floor of the cave',k:'deep',n:20,r:{money:10000},rt:'$10,000'}];
 const tl=k=>k=='hoe'?{k,n:HOE[S.up.hl].n}:k=='can'?{k,n:CAN[S.up.cl].n}:k=='palm'?{k,n:(AR?"شتلة نخل":'Palm sapling')}:k=='brush'?{k,n:(AR?"فرشاة":'Brush')}:k=='rod'?{k,n:S.kit.rod>1?(AR?"سنارة قوية":'Strong rod'):(AR?"سنارة":'Fishing rod')}:CROPS[k]?{k,n:AR?'بذور '+CROPS[k].n:CROPS[k].n+' seeds'}:null;
 const inv=()=>['hoe','can',...['brush','rod'].filter(k=>S.kit[k]),...Object.keys(CROPS).filter(k=>S.seeds[k]>0),...(S.seeds.palm>0?['palm']:[])].map(tl);
@@ -271,7 +275,7 @@ const PALM={n:(AR?"شتلة نخل":'Palm sapling'),buy:450,grow:6};
 const FOD=20,SPR=22500;
 const rnd=s=>{s=Math.sin(s*12.9898)*43758.5453;return s-Math.floor(s)};
 
-// map: 35 cave mouth, 0 sand,1 field,2 falaj,3 wall,4 house,5 palm,6 path,8 crate,9 Bu Yousef,16 sea,21 pier,26 solid,28 pasture sign,34 gargoor
+// map: 35 cave mouth, 36 sidr, 0 sand,1 field,2 falaj,3 wall,4 house,5 palm,6 path,8 crate,9 Bu Yousef,16 sea,21 pier,26 solid,28 pasture sign,34 gargoor
 const M=[];
 for(let y=0;y<MH;y++){M.push([]);for(let x=0;x<MW;x++){
   let t=0;if((x==0||y==0||x==MW-1||y==MH-1)&&!(y==0&&x>=23&&x<=25)&&!(x==MW-1&&y>=9&&y<=11))t=3;
@@ -296,19 +300,21 @@ SHOPS.forEach((h,i)=>{for(let x=h.x-2;x<=h.x+2;x++)for(let y=1-TH;y<=3-TH;y++)T[
 T[TH-1][2]=T[TH-1][38]=26;for(const[x,y]of[[14,-7],[34,-7]])for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)T[y+j+TH][x+i]=26;for(const[x,y]of[[4,-9],[37,-9],[18,-3],[30,-3]])T[y+TH][x]=26; // fountain, golden dallah, palms
 // beach: BE[y][x-MW] east of the farm through the right gate; sea from x=SX (v94: 24 sand columns), pier SX..SX+5 on row 10, gargoor spot (SX+5,11), Bu Yousef at (56,8) under his shade, his boat at (57-58,15)
 const SX=MW+24,BE=[];for(let y=0;y<MH;y++){const r=[];for(let x=MW;x<SX+10;x++)r.push(x>=SX?(y==10&&x<SX+6?21:16):y<3||y>19?26:y==10?6:0);BE.push(r)}BE[2][45-MW]=35; // v91 the cave mouth
-BE[11][SX+5-MW]=34;BE[8][16]=9;for(let i=15;i<=17;i++)BE[6][i]=BE[7][i]=26;BE[15][17]=BE[15][18]=26;
+BE[11][SX+5-MW]=34;BE[8][16]=9;BE[BRY.tree[1]][BRY.tree[0]-MW]=36;for(let i=15;i<=17;i++)BE[6][i]=BE[7][i]=26;BE[15][17]=BE[15][18]=26;
 const HSX=48,HSY=14.5,HR=2,hotIn=(x,y)=>HR-Math.hypot(x-HSX,y-HSY); // v94 the hot spring below the path; hotIn = how far inside the rim (below 0 = outside)
 
 // ---------- state ----------
 let S;
-function fresh(){S={day:1,dn:0,season:0,min:360,money:500,x10:1,btn:1,energy:100,maxE:100,q:0,q2:1,st:{},up:{spr:false,hl:0,cl:0},water:20,tool:'hoe',an:[],kit:{},seeds:{tur:1,ptt:1,palm:0},bag:{},box:{},F:{},pp:{},chest:{},wx:'sun',fc:'sun',in:'house',P:{},fr:{},rc:{},lv:2,p:{x:3,y:5,a:0}}}
+function fresh(){S={day:1,dn:0,season:0,min:360,money:500,x10:1,btn:1,energy:100,maxE:100,bry:0,q:0,q2:1,st:{},up:{spr:false,hl:0,cl:0},water:20,tool:'hoe',an:[],kit:{},seeds:{tur:1,ptt:1,palm:0},bag:{},box:{},F:{},pp:{},chest:{},wx:'sun',fc:'sun',in:'house',P:{},fr:{},rc:{},lv:2,p:{x:3,y:5,a:0}}}
 try{S=JSON.parse(localStorage.getItem('oasis-farm-3d'))}catch{}
 if(!S||!S.p)fresh();
 S.st=S.st||{};if(!S.x10){S.money*=10;S.st.earned=(S.st.earned||0)*10;S.x10=1} // v57 prices are x10: keep old saves just as rich
-S.maxE=S.maxE||100;for(const k in CROPS)S.seeds[k]=S.seeds[k]||0;if(S.water>CAN[S.up.cl].cap)S.water=CAN[S.up.cl].cap;S.seeds.palm=S.seeds.palm||0;S.an=S.an||[];S.kit=S.kit||{};if(!S.q2){const u=S.up;S.st.built=(u.house||0)+(u.coop||0)+(u.barn||0);let h=0;S.q=0;while(QUESTS[S.q]&&(S.st[QUESTS[S.q].k]||0)>=QUESTS[S.q].n)h+=QUESTS[S.q++].r.heart||0;S.maxE=Math.max(S.maxE,100+20*h);S.q2=1} // v65: new quest list; keep progress without paying rewards twice
+for(const k in CROPS)S.seeds[k]=S.seeds[k]||0;if(S.water>CAN[S.up.cl].cap)S.water=CAN[S.up.cl].cap;S.seeds.palm=S.seeds.palm||0;S.an=S.an||[];S.kit=S.kit||{};if(!S.q2){const u=S.up;S.st.built=(u.house||0)+(u.coop||0)+(u.barn||0);S.q=0;while(QUESTS[S.q]&&(S.st[QUESTS[S.q].k]||0)>=QUESTS[S.q].n)S.q++;S.q2=1} // v65: new quest list; keep progress without paying rewards twice
 if(!S.btn){const gone={let:[120,60],mel:[500,250],okr:[200,60]},n={};for(const k in S.F){const c=S.F[k].c;if(c&&gone[c.k]){if(!c.dead)n[c.k]=(n[c.k]||0)+1;S.F[k].c=null}}for(const k in gone){S.money+=((S.seeds[k]||0)+Math.ceil((n[k]||0)/9))*gone[k][0];delete S.seeds[k];for(const o of[S.bag,S.box,S.chest||{}]){S.money+=(o[k]||0)*gone[k][1];delete o[k]}}for(const o of[S.bag,S.box,S.chest||{}])if(o.d_okr){o.d_veg=(o.d_veg||0)+o.d_okr;delete o.d_okr}if(gone[S.tool])S.tool='hoe';S.btn=1} // v61: crops Back to Nature lacks are sold back
 S.pp=S.pp||{};S.chest=S.chest||{};{const old={g_tq:60,g_qz:80,g_js:120,r_sh:100,r_tt:150,r_bd:300,r_sl:500,r_cn:1000};for(const o of[S.bag,S.box,S.chest]){if(o.o_fe){o.o_ag=(o.o_ag||0)+o.o_fe;delete o.o_fe}for(const k in old)if(o[k]){S.money+=o[k]*old[k];delete o[k]}}if(S.st.relic){S.st.rare=(S.st.rare||0)+S.st.relic;delete S.st.relic}} // v96 cave finds are ores only
-S.wx=S.wx||'sun';S.fc=S.fc||'sun';S.in=S.in||null;S.q=S.q||0;if(S.dn==null)S.dn=S.season*30+S.day-1;
+S.wx=S.wx||'sun';S.fc=S.fc||'sun';S.in=S.in||null;S.q=S.q||0;
+if(S.bry==null){S.bry=S.cv?S.cv.br|0:0;if(S.cv)delete S.cv.br;for(const[i,m]of[[2,1500],[5,2000],[8,3000],[11,3000],[13,5000],[18,5000]])if(i<S.q)S.money+=m} // v97 quests give no hearts: the ones done pay their new money instead
+S.maxE=100+10*(S.bry.toString(2).split('1').length-1);S.energy=Math.min(S.energy,S.maxE);if(S.dn==null)S.dn=S.season*30+S.day-1;
 S.fr=S.fr||{};if(S.wed&&S.wd==null)S.wd=S.dn; // weddings from v72 count from now
 S.rc=S.rc||{};if((S.lv|0)<2){S.an.forEach(a=>a.h=a.h??100);for(const k in S.pp){const[x,y]=k.split(',').map(Number);if(M[y][x]||inPas(x,y)){delete S.pp[k];delete S.P[k];S.seeds.palm++}}S.lv=2} // v70 and v75 (bigger pasture): old animals start at 4 hearts so their milk and wool stay the same; a palm on the new pasture fence or path goes back to the bag
 const save=()=>{try{localStorage.setItem('oasis-farm-3d',JSON.stringify(S))}catch{}};
@@ -651,6 +657,11 @@ const steam=[];{const G=new THREE.Group();scene.add(G);const C=[0x9a8268,0x8a766
  const sm=new THREE.SpriteMaterial({map:ctex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}),transparent:true,depthWrite:false});
  for(let i=0;i<10;i++){const m=new THREE.Sprite(sm.clone());m.userData={x:HSX+(rnd(i*5+.3)-.5)*HR*1.2,z:HSY+(rnd(i*7+1.1)-.5)*HR*1.2,ph:i/10};G.add(m);steam.push(m)}
  outline(G,1)}
+// v97 a sidr tree left of the hot spring: a short leaning trunk, a round crown, orange berries; A once and a berry drops
+{const G=new THREE.Group();scene.add(G);const[x,z]=BRY.tree,cg=new THREE.IcosahedronGeometry(1,1);mesh(new THREE.CylinderGeometry(.1,.16,1.7,8),0x6a4a2a,x,.8,z,G).rotation.z=.08;
+ [[0,2.15,0,.95],[.6,1.9,.2,.65],[-.6,1.95,-.1,.68],[.15,1.85,.6,.6],[-.2,2.5,-.2,.6]].forEach(([a,y,b,r],i)=>mesh(cg,i%2?0x6a9a3e:0x4f7f32,x+a,y,z+b,G,{flatShading:false}).scale.setScalar(r));
+ for(let i=0;i<24;i++){const a=rnd(i*3+.7)*Math.PI*2,e=rnd(i*5+.2)*1.2,r=1.02;mesh(new THREE.IcosahedronGeometry(.075,1),i%3?0xd8702a:0xe8a83a,x+Math.cos(a)*Math.cos(e)*r,2.1+Math.sin(e)*r*.8,z+Math.sin(a)*Math.cos(e)*r,G)}
+ outline(G,1)}
 const ABUO={old:1,vest:0x26221f,vest2:0x1a1715,hair:0xc9c6c0,skin:0xd9a478,sandal:0x1c1612};
 // beach east of the farm: sea, pier, Bu Yousef under his barasti shade, his boat, the gargoor, the fishing float
 const FISH={n:(AR?"بو يوسف":'Bu Yousef'),o:{old:1,vest:0x2a4a6a,vest2:0x1f3a55,hair:0xb0aca6,skin:0xb87a4a,sandal:0x4a2c18},b:[['trap',(AR?"قراقير":'Fish traps')]],rc:'d_mtb',lv:['d_mtb','d_grl','f_kg'],lk:['dates','d_tea','oni','d_cak'],gt:(AR?"قرقور":'a gargoor fish trap'),
@@ -713,7 +724,7 @@ function hud(){
   $('wday').textContent=wd();$('season').textContent=SEASONS[S.season];$('day').textContent=S.day;
   const h=Math.floor(S.min/60)%24,m=Math.floor(S.min%60);$('clock').textContent=(h%12||12)+':'+String(m).padStart(2,'0')+(h<12?(AR?" ص":' am'):(AR?" م":' pm'));
   $('money').textContent='$'+S.money;$('floor').hidden=S.in!='cave';if(S.in=='cave')$('floor').textContent=`${AR?'الغار · الطابق':'Cave · floor'} ${cv().f} ${AR?'من':'of'} 20`;
-  let hs='';for(let i=0;i<S.maxE/20;i++){const f=Math.max(0,Math.min(1,(S.energy-i*20)/20));hs+=`<svg viewBox="0 0 24 24"><defs><clipPath id="hc${i}"><rect x="0" y="0" width="${24*f}" height="24"/></clipPath></defs><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.4 2.6h1.8c.8-1.4 2.3-2.6 4.4-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="#00000055" stroke="#ffd48a55" stroke-width="1"/><path clip-path="url(#hc${i})" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.4 2.6h1.8c.8-1.4 2.3-2.6 4.4-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="#e2453a"/></svg>`}
+  let hs='';for(let i=0;i<S.maxE/20;i++){const m=Math.min(1,S.maxE/20-i),f=Math.max(0,Math.min(m,(S.energy-i*20)/20));hs+=`<svg viewBox="0 0 24 24"><defs><clipPath id="hc${i}"><rect x="0" y="0" width="${24*f}" height="24"/></clipPath><clipPath id="hm${i}"><rect x="0" y="0" width="${24*m}" height="24"/></clipPath></defs><path clip-path="url(#hm${i})" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.4 2.6h1.8c.8-1.4 2.3-2.6 4.4-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="#00000055" stroke="#ffd48a55" stroke-width="1"/><path clip-path="url(#hc${i})" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.4 2.6h1.8c.8-1.4 2.3-2.6 4.4-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="#e2453a"/></svg>`}
   $('hearts').innerHTML=hs;$('hearts').parentElement.setAttribute('aria-label',`${AR?'الطاقة':'Energy'} ${Math.ceil(S.energy/20)} ${AR?'من':'of'} ${S.maxE/20} ${AR?'قلوب':'hearts'}`);
   const q=QUESTS[S.q],qi=b=>`<span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd48a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2"/><circle cx="5" cy="18" r="1"/></svg><em>${b}</em></span>`;if(q){const v=Math.min(q.n,S.st[q.k]||0);$('quest').innerHTML=qi(q.k=='earned'?Math.floor(v/q.n*100)+'%':v+'/'+q.n)+`<span class="qt"><b>${AR?'مهمة':'Quest'} ${S.q+1} ${AR?'من':'of'} ${QUESTS.length}: ${q.t}</b>${q.d} · ${q.k=='earned'?'$'+v+' / $'+q.n:v+' / '+q.n}<div class="qbar"><i style="width:${v/q.n*100}%"></i></div></span>`}
   else $('quest').innerHTML=qi('✓')+(AR?"<span class=\"qt\"><b>خلصت كل المهمات</b>سيد الواحة</span>":'<span class="qt"><b>All quests done</b>Master of the Oasis</span>');
@@ -782,7 +793,6 @@ function stat(k,n=1){S.st[k]=(S.st[k]||0)+n;checkQ()}
 function checkQ(){
   while(QUESTS[S.q]&&(S.st[QUESTS[S.q].k]||0)>=QUESTS[S.q].n){const q=QUESTS[S.q],r=q.r;
     if(r.money)S.money+=r.money;if(r.seeds)for(const k in r.seeds)S.seeds[k]=(S.seeds[k]||0)+r.seeds[k];
-    if(r.heart){S.maxE+=20*r.heart;S.energy+=20*r.heart}
     if(r.kit){if(S.kit[r.kit])S.money+=UT[r.kit].c;else S.kit[r.kit]=1}
     if(r.alf)S.bag.alf=(S.bag.alf||0)+r.alf;
     if(r.an){const h=AN[r.an].home;if(used(h)<capOf(h)){S.an.push({t:r.an,f:0,r:0,d:0});drawAnimals()}else S.money+=AN[r.an].buy}
@@ -829,6 +839,7 @@ function shop(){const B=c=>cost(c.buy,'store');
    <span class="buy2"><button class="b1" data-buy="${k}" data-n="1" ${S.money<B(c)?'disabled':''}>Buy 1</button><button class="b2" data-buy="${k}" data-n="5" ${S.money<B(c)*5?'disabled':''}>Buy 5 · $${B(c)*5}</button></span></div>`)).join('')+
    `<div class="row"><span class="lab">${ico('palm')}<span><b>${AR?'شتلة نخل':'Palm sapling'}</b> · $${B(PALM)} ${AR?'للوحدة<small>ازرعها في رمل فاضي. تكبر':'each<small>Plant it on open sand. Grows for'} ${PALM.grow} ${AR?'يوم، وبعدها تعطي تمر كل 3 أيام.</small><span class="have">عندك':'days, then gives dates every 3 days.</small><span class="have">You have'} ${S.seeds.palm}</span></span></span>${AR?'':`
    `}<span class="buy2"><button class="b1" data-buy="palm" data-n="1" ${S.money<B(PALM)?'disabled':''}>${AR?'اشترِ':'Buy'} 1</button></span></div>`+
+   (S.dn%7==4?`<div class="row"><span class="lab">${ico('o_bry')}<span><b>${AR?'حبة كنار':'Sidr berry'}</b> · $${cost(BRY.buy,'store')}<small>${AR?'بس يوم الخميس. تاكلها وتزيد طاقتك نص قلب للأبد':'Thursdays only. Eat it for half a heart more energy, for good'}</small></span></span>${S.bry>>5&1?`<b>${AR?'أكلتها':'Eaten'}</b>`:`<button class="b1" data-bry="1" ${S.money<cost(BRY.buy,'store')?'disabled':''}>${AR?'اشترِ':'Buy'}</button>`}</div>`:'')+
    (S.wed?'':(AR?`<div class="row"><span class="lab">${ico('ring')}<span><b>خاتم ذهب</b> · $${cost(RING,'store')}<small>اخطب فيه بنت لما توصل 10 ♥</small></span></span>${S.kit.ring?"<b>عندك</b>":`<button class="b1" data-ring="1" ${S.money<cost(RING,'store')?'disabled':''}>اشترِ</button>`}</div>`:`<div class="row"><span class="lab">${ico('ring')}<span><b>Gold ring</b> · $${cost(RING,'store')}<small>Propose with it to a girl at 10 ♥</small></span></span>${S.kit.ring?'<b>Owned</b>':`<button class="b1" data-ring="1" ${S.money<cost(RING,'store')?'disabled':''}>Buy</button>`}</div>`))+
    (AR?`<div class="btns"><button class="b2" data-x="close">مع السلامة</button></div>`:`<div class="btns"><button class="b2" data-x="close">Ma'a salama</button></div>`));
 }
@@ -848,7 +859,7 @@ function sellDlg(first){
   if(first)dialog(html);else{const t=$('box').scrollTop;$('box').innerHTML=html;$('box').scrollTop=t}
 }
 function ship(){let n=0;const sold={};for(const k in sel){const q=Math.min(sel[k],S.bag[k]||0);if(!q)continue;S.box[k]=(S.box[k]||0)+q;S.bag[k]-=q;if(!S.bag[k])delete S.bag[k];sold[k]=q;n+=q}
-  closeDlg();if(!n)return;toast((AR?"في الصندوق: ":'In the crate: ')+bagStr(sold));save();hud();stat('shipped',n)}
+  closeDlg();if(!n)return;toast((AR?"في الصندوق: ":'In the crate: ')+bagStr(sold));save();hud();stat('shipped',n);if(S.st.shipped>=1001&&bry(9)){const[x,y]=target;showFind('o_bry',x,y);done()}}
 // ---- save transfer between versions
 function menu(){const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="#2b1a0c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`,
   t=(x,d,n,sub,c='')=>`<button class="tile ${c}" data-x="${x}"><span class="ti">${I(d)}</span><b>${n}</b><small>${sub}</small></button>`;
@@ -900,6 +911,8 @@ $('box').onclick=e=>{
   if(b.dataset.ev){const f=fr(curK),A=GIRLS[curK.slice(2)].ev[f.r][+b.dataset.ev];f.r++;f.p=Math.min(100,f.p+A[2]);girl(curK,A[1])}
   if(x=='propose'){const r=curK.slice(2),g=GIRLS[r];if(!S.wed&&S.kit.ring&&lvl('house')>=2){S.wed=r;S.wd=S.dn;S.kit.ring=0;fr(curK).p=100;buildRoom(r);buildRoom('house');save();emit(16,tp(S.p.x,S.p.y,1.6),0xff6a8a,{s:.06,vy:1.8,vx:1.2,life:1});
     dialog(`<h2>${AR?'مبروك':'Mabrook'}!</h2><p>“${g.yes}”</p><div class="reward">${AR?'انت و':'You and '}${g.n} ${AR?'تزوجتوا! الحين تسكن في بيتك. كلمها كل صبح.</div><div class="btns"><button class="b1" data-x="close">ألف مبروك':'are married! She lives in your house now. Talk to her every morning.</div><div class="btns"><button class="b1" data-x="close">Alf mabrook'}</button></div>`)}}
+  if(b.dataset.bry){const c=cost(BRY.buy,'store');if(S.money>=c&&bry(5)){S.money-=c;done();const t=$('box').scrollTop;shop();$('box').scrollTop=t}}
+  if(b.dataset.fj){const k=b.dataset.fj;if(S.bag[k]>0){S.bag[k]--;if(!S.bag[k])delete S.bag[k];S.fj=(S.fj|0)+1;if(S.fj>=5&&bry(6)){closeDlg();const[x,y]=target;emit(12,tp(x,y,.1),0x9adcff,{s:.045,vy:2.4,vx:1.4,life:.6});showFind('o_bry',x,y)}else falaj();done()}}
   if(b.dataset.ring){const c=cost(RING,'store');if(!S.kit.ring&&S.money>=c){S.money-=c;S.kit.ring=1;save();hud();const t=$('box').scrollTop;shop();$('box').scrollTop=t;toast((AR?"اشتريت خاتم ذهب. دير بالك عليه!":'Bought a gold ring. Keep it safe!'))}}
   if(x=='out'||x=='in'){const L=inRoom(curP),sk=L.some(a=>a.s);L.forEach(a=>a.out=x=='out'&&!a.s?1:0);drawAnimals();closeDlg();done();toast(x=='in'?(AR?"رجعوا داخل.":'They are back inside.'):(curP=='coop'?(AR?"دجاجك طلعت للحوش.":'Your hens run out to the yard.'):(AR?"حيواناتك طلعت للمرعى.":'Your animals trot out to the pasture.'))+(sk?(AR?" المريضين يقعدون داخل.":' The sick stay inside.'):''))} // the sick always stay in
   if(b.dataset.gift){const k=b.dataset.gift,K=kpOf(curK),f=fr(curK);if(f.g!=S.dn&&S.bag[k]>0){S.bag[k]--;if(!S.bag[k])delete S.bag[k];f.g=S.dn;const v=K.lv.includes(k)?5:K.lk.includes(k)?3:1;f.p=Math.min(100,f.p+v);if(v>1&&!(f.k=f.k||[]).includes(k))f.k.push(k);keeper(curK,v>3?(AR?"والله أحبه! شلون عرفت؟":'Wallah, my favourite! How did you know?'):v>1?(AR?"مشكور! عجبني وايد.":'Shukran! I really like this.'):(AR?"تسلم، ما قصرت.":'Oh, thank you. That is kind of you.'),v)}}
@@ -1139,10 +1152,13 @@ function enterRoom(r){const K=ROOMS[r].kp;if(K&&!storeOpen())return toast(S.dn%7
   S.in=r;S.p=door(ROOMS[r]);snapCam=true;done()}
 function caveIn(){const c=cv(),fl=[1,5,10,15,20].filter(f=>f<=c.b);if(fl.length<2)return goFloor(1);
   dialog(`<h2>${AR?'الغار':'The cave'}</h2><p>${AR?'لأي طابق تبي تنزل؟ كل 5 طوابق توصلها تنحفظ.':'Which floor? Every 5th floor you reach is saved.'}</p><div class="btns">${fl.map(f=>`<button class="b1" data-cf="${f}">${AR?'الطابق '+f:'Floor '+f}</button>`).join('')}<button class="b2" data-x="close">${AR?'مو الحين':'Not now'}</button></div>`)}
+// v97 throw 5 crops into the falaj and it gives a sidr berry back (A at the falaj without the can in hand)
+function falaj(){const ks=Object.keys(S.bag).filter(k=>k in CROPS&&k!='alf'&&S.bag[k]>0);
+  dialog(`<h2>${AR?'الفلج':'The falaj'}</h2><p>${AR?'ماي الفلج صافي وبارد. يقولون اللي يرمي فيه 5 من زرعه، الفلج يرد له الجميل. رميت':'The falaj runs clear and cold. They say if you throw in 5 of your crops, it gives something back. Thrown:'} <b>${S.fj|0} ${AR?'من':'of'} 5</b>.</p>${ks.length?`<div class="inv">${ks.map(k=>`<button class="slot" data-fj="${k}">${ico(k)}${nm(k)}<b>×${S.bag[k]}</b></button>`).join('')}</div>`:`<p>${AR?'ما عندك محصول في شنطتك.':'You have no crops in your bag.'}</p>`}<p class="note">${AR?'تبي تعبي المرشة؟ طلّعها من شنطتك أول.':'To fill the watering can, take it out of your bag first.'}</p><div class="btns"><button class="b2" data-x="close">${AR?'سكّر':'Close'}</button></div>`)}
 function goFloor(f){const c=cv();Object.assign(c,{f,dug:[],n:0,x:null});if(f%5==0)c.b=Math.max(c.b,f);S.st.deep=Math.max(S.st.deep||0,f);
   buildRoom('cave');S.in='cave';S.p=door(ROOMS.cave);snapCam=true;if(f==10||f==20)toast(f==10?(AR?'الطابق 10. فيه بحيرة: اشرب منها، أو صيد فيها بالسنارة.':'Floor 10. A lake: drink from it, or fish it with your rod.'):(AR?'الطابق 20، آخر طابق. يقولون فيه عملات ذهب قديمة.':'Floor 20, the last one. They say old gold coins lie here.'));done();checkQ()}
-// a dig: 45% nothing, 35% ore, 13% a stone, 7% something old; deeper floors add rarer finds (the commoner ones stay likelier)
-function caveFind(f,br=3){const r=Math.random();if(r<.03&&!(br&(f>10?2:1)))return 'o_bry';if(r<.45)return null;if(r<.49)return 'o_bag';
+// a dig: 45% nothing (3% of it the sidr berry of this half of the cave until found), 4% a money bag, 51% an ore; deeper floors add rarer ores (the commoner ones stay likelier)
+function caveFind(f,br){const r=Math.random();if(r<.03&&!(br&(f>10?2:1)))return 'o_bry';if(r<.45)return null;if(r<.49)return 'o_bag';
   const L=CAVE.filter(([,m])=>f>=m);let v=Math.random()*L.length*(L.length+1)/2;for(let i=0;i<L.length;i++){v-=L.length-i;if(v<0)return L[i][0]}return null}
 const findSp=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true}));findSp.visible=false;scene.add(findSp);let findK=null,findAt=[0,0];
 function showFind(k,x,z){const im=new Image(),c=document.createElement('canvas');c.width=c.height=128;findK=k;findAt=[x,z];play('show');anim.d=1;
@@ -1158,7 +1174,7 @@ function caveAct(t){const c=cv(),[fx,fy]=target,R=ROOMS.cave,k=fx+','+fy;
   if(S.energy<=0)return toast(AR?'انت تعبان وايد. اطلع من الغار وارتاح.':"You're exhausted. Leave the cave and rest.");
   S.energy=Math.max(0,S.energy-2);c.dug.push(k);c.n++;let st=0,it=null; // no notices: the stairs and finds show for themselves
   if(c.f<20&&!c.x&&(Math.random()<1/6||c.n>=12)){c.x=[fx-R.ox,fy-R.oz];st=1} // never more than 12 digs to find them
-  else{it=caveFind(c.f,c.br|0);if(it=='o_bag')S.money+=10;else if(it=='o_bry'){c.br|=c.f>10?2:1;S.maxE+=20;S.energy+=20}else if(it){S.bag[it]=(S.bag[it]||0)+1;if(RARE.includes(it))stat('rare')}}
+  else{it=caveFind(c.f,S.bry);if(it=='o_bag')S.money+=10;else if(it=='o_bry')bry(c.f>10?1:0);else if(it){S.bag[it]=(S.bag[it]||0)+1;if(RARE.includes(it))stat('rare')}}
   play('hoe',()=>{emit(8,tp(fx,fy,.12),0x6b5a4a,{s:.06,vy:2.2,vx:1.6,life:.7});if(st){buildRoom('cave');emit(14,tp(fx,fy,.3),0xffe08a,{s:.05,vy:2,vx:.8,life:.9})}else{hole(k,R.G);if(it){if(RARE.includes(it)||it=='o_bry')emit(6,tp(fx,fy,.3),0xffe08a,{s:.045,vy:2.4,vx:.6,life:.8});showFind(it,fx,fy)}}});done()}
 function exitRoom(){S.p=Object.assign({},ROOMS[S.in].exit);S.in=null;snapCam=true;done()}
 function incubate(){if(S.inc)return toast(S.inc.d==1?(AR?"البيضة بتفقس باچر الصبح.":'The egg hatches tomorrow morning.'):`${AR?'البيضة بتفقس بعد':'The egg hatches in'} ${S.inc.d} ${AR?'أيام':'days'}.`);
@@ -1216,6 +1232,7 @@ function keeper(k,say,v){if(k[1]==':')return girl(k,say,v);const K=kpOf(k),f=fr(
   if(f.t!=S.dn){f.t=S.dn;f.p=Math.min(100,f.p+1);first=1}
   if(k=='beach'&&!S.kit.rod){S.kit.rod=1;got+=`<div class="reward">${AR?'بو يوسف يعطيك <b>سنارة</b>. طلعها من شنطتك، واجه البحر واضغط A.':'Bu Yousef gives you a <b>fishing rod</b>. Take it out of your bag, face the sea and press A.'}</div>`}
   while(f.r<3&&fh(k)>=RW[f.r]){const i=f.r++;got+=`<div class="reward">${i==0?(S.rc[K.rc]=1,`${K.n} ${AR?'يعلمك تطبخ':'teaches you to cook'} <b>${RK[K.rc].n.toLowerCase()}</b>. ${AR?'تلقاه في مطبخك':'Find it in your kitchen'}.`):i==1?(k=='beach'?(S.kit.rod=2,AR?'بو يوسف يعطيك <b>سنارته القوية</b>. السمك الكبير يعلق أكثر الحين.':'Bu Yousef gives you his <b>strong rod</b>. Big fish bite more often now.'):`${AR?'من الحين':'From now on'} ${K.n} ${AR?'يعطيك <b>خصم 10٪':'gives you <b>10% off'}</b>.`):K.gf()}</div>`}
+  if(k=='beach'&&fh(k)>=5&&bry(8))got+=`<div class="reward">${AR?'بو يوسف يعطيك <b>حبة كنار</b> من سدرة بيته. أكلتها، وزادت طاقتك نص قلب للأبد.':'Bu Yousef gives you a <b>sidr berry</b> from the tree at his house. You eat it: half a heart more energy, for good.'}</div>`;
   setTool();S.st.friend=Math.max(S.st.friend||0,fh(k));const h=fh(k),nx=[`${AR?'يعلمك تطبخ':'teaches you to cook'} ${RK[K.rc].n.toLowerCase()}`,k=='beach'?(AR?'يعطيك سنارة قوية':'gives you a strong rod'):(AR?'يعطيك خصم 10٪':'gives you 10% off'),`${AR?'يعطيك':'gives you'} ${K.gt}`][f.r];
   dialog(`${who(K.n,K.o.vest)}${hrt(h,f.p)}<p>“${say||(first?hi(h)+' ':'')+talk(k,K.say)}”</p>${gain(v)}${got}${nx?`<p class="note">${`${AR?'عند':'At'} ${RW[f.r]} ♥${AR?'،':','} ${K.n} ${nx}. ${AR?'كلمه كل يوم وجيب له هدايا':'Talk every day and bring gifts'}.`}</p>`:''}<div class="btns">${K.b.map(([x,l])=>`<button class="b1" data-x="${x}">${l}</button>`).join('')}<button class="b1" data-x="gift" ${f.g==S.dn?'disabled':''}>${f.g==S.dn?(AR?'عطيته هدية اليوم':'Gift given today'):(AR?'عطه هدية':'Give a gift')}</button><button class="b2" data-x="close">${AR?'مع السلامة':"Ma'a salama"}</button></div>`);
   done();checkQ()}
@@ -1223,6 +1240,7 @@ function girl(k,say,v){const r=k.slice(2),g=GIRLS[r],f=fr(k),w=S.wed==r;curK=k;l
   if(f.t!=S.dn){f.t=S.dn;f.p=Math.min(100,f.p+1);first=1}const h=fh(k);
   if(!w&&!say&&f.r<3&&h>=EV[f.r]){const e=g.ev[f.r];done();return dialog(`${who(g.n,g.o.sh)}<p class="note">${e[0]}</p><p>“${e[1]}”</p><div class="btns">${[2,3].map(i=>`<button class="b1" data-ev="${i}">${e[i][0]}</button>`).join('')}</div>`)}
   if(w&&f.d!=S.dn){f.d=S.dn;S.bag[g.dish]=(S.bag[g.dish]||0)+1;got=`<div class="reward">${`${g.n} ${AR?'سوت لك':'made you'} <b>${RK[g.dish].n.toLowerCase()}</b>. ${AR?'تلقاه في شنطتك':'It is in your bag'}.`}</div>`}
+  if(r=='store'&&h>=5&&bry(7))got+=`<div class="reward">${g.n} ${AR?'تعطيك <b>حبة كنار</b>. أكلتها، وزادت طاقتك نص قلب للأبد.':'gives you a <b>sidr berry</b>. You eat it: half a heart more energy, for good.'}</div>`;
   if(w&&!S.kid&&!S.kn&&S.dn-S.wd>=90&&!say){S.kn=1;say=AR?'عندي خبر... بيجينا ياهل! إذا ولد، خلنا نسميه أحمد.':"I have news... We're going to have a baby! If it's a boy, let's call him Ahmed."}
   const can=!S.wed&&h>=10&&f.r>=3,big=lvl('house')>=2;
   const nt=w?`${g.n} ${AR?'زوجتك. كلمها كل يوم':'is your wife. Talk to her every day'}.`:f.r<3?`${AR?'عند':'At'} ${EV[f.r]} ♥ ${AR?'يصير شي حلو. كلمها كل يوم وجيب لها هدايا':'something special happens. Talk every day and bring gifts'}.`:S.wed?'':h<10?(AR?'عند 10 ♥ تقدر تخطبها بخاتم ذهب.':'At 10 ♥ you can propose with a gold ring.'):(AR?`${g.n} بتقول إي!${S.kit.ring?'':' اشترِ خاتم ذهب من محل أبو سالم.'}${big?'':' بيتك يبي غرفة نوم أول: بو ناصر يبنيها.'}`:`${g.n} would say yes!${S.kit.ring?'':" Buy a gold ring at Abu Salem's store."}${big?'':' Your house needs a bedroom first: Bu Nasser builds one.'}`);
@@ -1243,7 +1261,9 @@ function cast(fx,fy){if(S.energy<=0)return toast((AR?"انت تعبان وايد
 // the cave lake: big fish come more often, plus a giant, an eyeless cave fish, and the lake king (strong rod only)
 const LAKE={fishX:[0x6e8a5a,1.7,AR?'ما شفت مثلها!':"Never seen one this big!"],f_cv:[0xf2ece2,1,AR?'نادرة، ما لها عيون.':'A rare one with no eyes.'],f_kg:[0xe0b040,2,AR?'أكبر سمكة في الغار!':'The biggest fish in the cave!']};
 function lakeRoll(){const s=S.kit.rod>1,r=Math.random();return r<(s?.03:0)?'f_kg':r<(s?.13:.08)?'f_cv':r<(s?.33:.23)?'fishX':fishRoll(.35,s?.4:.35)}
-function reel(){if(fishing.r||!fishing.on)return;play('reel');if(!fishing.bit)return pullBack((AR?"بدري وايد. السمكة شردت.":'Too soon. The fish swam away.'));const k=S.in=='cave'?lakeRoll():S.kit.rod>1?fishRoll(.4,.25):fishRoll(.3,.15),X=LAKE[k];S.bag[k]=(S.bag[k]||0)+1;
+function reel(){if(fishing.r||!fishing.on)return;play('reel');if(!fishing.bit)return pullBack((AR?"بدري وايد. السمكة شردت.":'Too soon. The fish swam away.'));
+  if(!S.in&&S.season==3&&Math.random()<.05&&bry(4)){const{x,z}=bob.position;splash(10,2.6);endFish();showFind('o_bry',x,z);return done()} // a sidr berry from the winter sea
+  const k=S.in=='cave'?lakeRoll():S.kit.rod>1?fishRoll(.4,.25):fishRoll(.3,.15),X=LAKE[k];S.bag[k]=(S.bag[k]||0)+1;
   fishing.r=1;splash(10,2.6);fishBM.color.setHex(X?X[0]:k=='fishL'?0xb07a40:k=='fishM'?0xd4dadd:0x8fa3ad);fishG.userData.eyes.forEach(e=>e.visible=k!='f_cv');fishG.userData.s=X?X[1]:k=='fishL'?1.3:k=='fishM'?1:.75;done();stat('fish');
   fly={t:0,d:.6,a:bob.position.clone(),b:new THREE.Vector3(S.p.x,2.1,S.p.y),h:1.4,k,end:()=>{endFish();play('show');emit(8,tp(S.p.x,S.p.y,2.2),0xffd84a,{s:.05,vy:1.6,vx:1.2,life:.7});
     toast((AR?`صدت ${nm(k).toLowerCase()}! ${X?X[2]:k=='fishL'?"كبيرة.":k=='fishM'?"حجم زين.":"صغيرة."}`:`You caught a ${nm(k).toLowerCase()}! ${X?X[2]:k=='fishL'?'A big one.':k=='fishM'?'A good size.':'A small one.'}`))}}}
@@ -1282,9 +1302,13 @@ function act(){
     else{f.c=null;f.t=false;toast(`${AR?'حصدت':'Harvested'} 1 ${nm2}.`)}
     play('pick');emit(2,tp(fx,fy,.35),c.fc,{s:hk=='pum'?.22:.1,vy:3.4,vx:.4,life:.65,g:8,shrink:1});rebuild(key);done();stat('harvested');return}
   if(t==5){if(S.pp[key]>0)return toast((AR?`هالنخلة صغيرة للحين. باقي ${S.pp[key]} يوم لين تعطي تمر.`:`This palm is still young. ${S.pp[key]} more day${S.pp[key]>1?'s':''} before it gives dates.`));if(S.P[key]>0)return toast((AR?"التمر ما استوى للحين":"The dates aren't ripe yet"));S.bag.dates=(S.bag.dates||0)+3;S.P[key]=3;play('reach',()=>{updatePalms();emit(8,tp(fx,fy,2.3),0xa8471c,{s:.06,vy:.2,vx:.8,life:1.1})});toast((AR?"قطفت 3 تمرات من النخلة":'Picked 3 dates from the palm'));done();return stat('dates',3)}
+  if(t==2&&S.tool!='can'&&!(S.bry>>6&1))return falaj();
   if(t==2){S.water=CAN[S.up.cl].cap;play('fill',()=>emit(12,tp(fx,fy,.1),0x9adcff,{s:.045,vy:2.4,vx:1.4,life:.6}));toast((AR?"عبيت المرشة من الفلج":'Filled the watering can from the falaj'));return done()}
   if(t==8){if(!Object.values(S.bag).some(v=>v))return toast((AR?"ما عندك شي تبيعه. احصد زرعك أو اقطف تمر أول.":'Nothing to sell. Harvest crops or pick dates first.'));done();return sellDlg(true)}
-  if(fx>=MW){if(t==35)return caveIn();if(t==9)return fishHere()?keeper('beach'):toast((AR?"بو يوسف يصيد هني من 6 الصبح لين 6 المغرب. تعال وقتها.":'Bu Yousef fishes here from 6 am to 6 pm. Come back then.'));
+  if(fx>=MW){if(t==35)return caveIn();
+    if(t==36){if(!bry(3))return toast(AR?'سدرة ظلها بارد. ما طاح منها إلا حبة وحدة.':'A sidr tree with cool shade. It only ever dropped the one berry.');play('reach',()=>{emit(8,tp(fx,fy,1.6),0x5a8a3a,{s:.05,vy:.4,vx:.9,life:.9});showFind('o_bry',fx,fy)});return done()}
+    if(S.tool=='hoe'&&fx==BRY.dig[0]&&fy==BRY.dig[1]&&bry(2)){play('hoe',()=>{emit(8,tp(fx,fy,.12),0xd8c08a,{s:.06,vy:2.2,vx:1.6,life:.7});showFind('o_bry',fx,fy)});return done()} // buried by the cave rocks
+    if(t==9)return fishHere()?keeper('beach'):toast((AR?"بو يوسف يصيد هني من 6 الصبح لين 6 المغرب. تعال وقتها.":'Bu Yousef fishes here from 6 am to 6 pm. Come back then.'));
     if(t==34&&S.kit.trap)return pullTrap();
     if(t==16||t==34)return S.tool=='rod'?cast(fx,fy):toast(S.kit.rod?(AR?"طلّع السنارة من شنطتك، وبعدين اضغط A وانت مواجه البحر.":'Take the fishing rod out of your bag, then press A facing the sea.'):(AR?"البحر! بو يوسف اللي تحت المظلة عنده سنارة لك.":'The sea! Bu Yousef under the shade has a fishing rod for you.'));
     return toast((AR?"البحر. صيد من الجسر أو من الساحل.":'The beach. Fish from the pier or the shore.'))}
