@@ -1,10 +1,10 @@
-// v91 the cave (v92: finds held up, dug tiles look tilled): going in, digging, stairs, saved floors, finds by depth, ore for upgrades, the floor-10 lake and its fish, quest 18
+// v91 the cave (v92: finds held up, dug tiles look tilled; v93: digging shows no notices): going in, digging, stairs, saved floors, finds by depth, ore for upgrades, the floor-10 lake and its fish, quest 18
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:896,height:414}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+process.argv[2]);await p.waitForFunction(()=>window._farm,null,{timeout:120000});await p.waitForTimeout(1000);
 let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log(c?'PASS':'FAIL',m)};
-const toast=()=>p.evaluate(()=>document.getElementById('toast').textContent);
+const toast=()=>p.evaluate(()=>document.getElementById('toast').textContent),hush=()=>p.evaluate(()=>{document.getElementById('toast').textContent=''});
 // stand so the tile (x,y) is the one in front (facing up), then press A with fixed random numbers
 const face=async(x,y)=>{await p.evaluate(([x,y])=>{const S=_farm.S;S.p.x=x;S.p.y=y+1;S.p.a=Math.PI},[x,y]);await p.waitForTimeout(300)};
 const act=async(seq=[])=>{await p.evaluate(seq=>{const R0=Math.random,s=seq.slice();Math.random=()=>s.length?s.shift():R0();try{_farm.act()}finally{Math.random=R0}},seq);await p.waitForTimeout(900)};
@@ -24,12 +24,13 @@ ok(await p.evaluate(([ox,oz])=>{let n=0;for(let j=1;j<8;j++)for(let i=1;i<12;i++
 // digging: needs the hoe, costs 2 energy, one dig per tile
 await p.evaluate(()=>{_farm.S.tool='can'});await face(ox+3,oz+5);await act();
 ok(/hoe/.test(await toast())&&(await cv()).dug.length==0,'no hoe: told to take it out, nothing dug');
-await p.evaluate(()=>{_farm.S.tool='hoe';_farm.S.energy=50});await act([.9,.2]);
-let c=await cv();ok(c.dug.length==1&&c.n==1&&await p.evaluate(()=>_farm.S.energy)==48&&/Nothing here/.test(await toast()),'a dig: 2 energy, nothing found');
+await p.evaluate(()=>{_farm.S.tool='hoe';_farm.S.energy=50});await hush();await act([.9,.2]);
+let c=await cv();ok(c.dug.length==1&&c.n==1&&await p.evaluate(()=>_farm.S.energy)==48&&await toast()=='','a dig: 2 energy, nothing found, no notice');
 ok(await p.evaluate(()=>!(_farm.anim&&_farm.anim.k=='show')),'nothing found: no pose');
-await act([.9,.2]);ok(/already dug/.test(await toast())&&(await cv()).dug.length==1,'same tile twice: refused');
+await act([.9,.2]);ok(await toast()==''&&(await cv()).dug.length==1&&await p.evaluate(()=>_farm.S.energy)==48,'same tile twice: nothing happens, no notice');
+await face(ox+3,oz);await act();ok(await toast()=='','the wall: nothing happens, no notice');
 await face(ox+4,oz+5);const cu=await p.evaluate(()=>_farm.S.bag.o_cu||0);await act([.9,.6,.1]);
-ok(await p.evaluate(()=>_farm.S.bag.o_cu||0)==cu+1&&/Found copper ore/.test(await toast()),'ore found goes to the bag: '+await toast());
+ok(await p.evaluate(()=>_farm.S.bag.o_cu||0)==cu+1&&await toast()=='','ore found goes to the bag, no notice: '+await toast());
 const shown=await p.evaluate(()=>[_farm.anim&&_farm.anim.k,__R.scene.children.some(o=>o.isSprite&&o.visible)]);
 ok(shown[0]=='show'&&shown[1],'a find is held up over the head: '+shown);
 await p.waitForFunction(()=>!_farm.anim,null,{timeout:30000});await p.waitForTimeout(200);
@@ -37,10 +38,10 @@ ok(!(await p.evaluate(()=>__R.scene.children.some(o=>o.isSprite&&o.visible))),'a
 ok(await p.evaluate(([x,z])=>__T.ROOMS.cave.G.children.filter(m=>m.position.x==x&&Math.abs(m.position.z-z)<.35&&m.geometry&&m.geometry.parameters&&m.geometry.parameters.width==.9).length,[ox+4,oz+5])==3,'a dug tile looks like a tilled plot (3 ridges)');
 // the 12th dig on a floor always shows the stairs
 await p.evaluate(()=>{__T.cv().n=11});await face(ox+5,oz+5);await act([.99,.99,.99]);
-c=await cv();ok(c.x&&c.x[0]==5&&c.x[1]==5&&/stairs/.test(await toast()),'12th dig: stairs found '+JSON.stringify(c.x));
+c=await cv();ok(c.x&&c.x[0]==5&&c.x[1]==5&&await toast()=='','12th dig: stairs found, no notice '+JSON.stringify(c.x));
 ok(await p.evaluate(([ox,oz])=>__T.tileAt(ox+5,oz+5),[ox,oz])==42,'stairs tile is 42');
 await face(ox+5,oz+5);await act();c=await cv();
-ok(c.f==2&&c.dug.length==0&&!c.x&&await p.evaluate(()=>_farm.S.st.deep)>=2,'stairs take you down to floor 2, a fresh floor');
+ok(c.f==2&&c.dug.length==0&&!c.x&&await p.evaluate(()=>_farm.S.st.deep)>=2&&await toast()=='','stairs take you down to floor 2, a fresh floor, no notice');
 
 // what each depth can give
 const finds=await p.evaluate(()=>{const o={};for(const f of[1,20]){const s=new Set();for(let i=0;i<20000;i++)s.add(__T.caveFind(f));o[f]=[...s].map(String).sort()}return o});
@@ -55,7 +56,7 @@ const pick=await p.evaluate(()=>{_farm.S.in=null;__T.caveIn();const f=[...docume
 ok(pick[0]=='1,5'&&pick[1]=='cave'&&pick[2]==5,'the mouth offers floors 1 and 5, and floor 5 works: '+pick);
 
 // floor 10: a lake to drink from once a day and to fish in
-await p.evaluate(()=>{__T.cv().b=10;__T.goFloor(10);__close()});
+await hush();await p.evaluate(()=>{__T.cv().b=10;__T.goFloor(10);__close()});ok(/lake/.test(await toast()),'floor 10 still tells you about the lake');
 ok(await p.evaluate(([ox,oz])=>{let n=0;for(let j=0;j<9;j++)for(let i=0;i<13;i++)n+=__T.tileAt(ox+i,oz+j)==43;return n},[ox,oz])==34,'floor 10 has a 34-tile lake');
 await p.evaluate(()=>{const S=_farm.S;S.tool='hoe';S.energy=10});await face(ox+6,oz+4);await act();
 const dr=await p.evaluate(()=>[_farm.S.energy,__T.cv().sp==_farm.S.dn]);await act();

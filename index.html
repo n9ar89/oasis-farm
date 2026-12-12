@@ -194,7 +194,7 @@ if(AR){const H=document.documentElement;H.lang='ar';H.dir='rtl';
   document.querySelector('.help').textContent='الأسهم أو WASD للمشي، واضغط Shift للركض · Space أو E للاستخدام (A) · X لترجيع الأداة (B) · 1–9 لاختيار أداة، B للشنطة، Q للمهمات. احرث الحقل بالمسحاة، ازرع البذور واسقها كل يوم من الفلج. حط المحصول والتمر في صندوق البيع وتاخذ فلوسك الصبح. البذور والحيوانات والترقيات في السوق من البوابة اللي فوق، والصيد في البحر من البوابة اليمين، ونام في البيت عشان يبدا يوم جديد.';
   for(const[id,l]of[['menuBtn','القائمة'],['bagBtn','افتح الشنطة'],['run','ركض'],['bbtn','B: رجّع'],['act','A: استخدام']])$(id).setAttribute('aria-label',l)}
 if(!window.THREE){$('load').textContent=(AR?"تعذر تشغيل محرك الرسوم. تأكد من الإنترنت وأعد التحميل.":'Could not load the 3D engine. Check your connection and reload.');throw new Error('no three')}
-const VERSION='92';
+const VERSION='93';
 const MW=40,MH=24,FY=22,TH=16; // TH: market rows north of the farm wall
 const SEASONS=[(AR?"الربيع":'Spring'),(AR?"الصيف":'Summer'),(AR?"الخريف":'Autumn'),(AR?"الشتاء":'Winter')];
 const WD=[(AR?"الأحد":'Sunday'),(AR?"الاثنين":'Monday'),(AR?"الثلاثاء":'Tuesday'),(AR?"الأربعاء":'Wednesday'),(AR?"الخميس":'Thursday'),(AR?"الجمعة":'Friday'),(AR?"السبت":'Saturday')],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
@@ -1141,7 +1141,7 @@ function enterRoom(r){const K=ROOMS[r].kp;if(K&&!storeOpen())return toast(S.dn%7
 function caveIn(){const c=cv(),fl=[1,5,10,15,20].filter(f=>f<=c.b);if(fl.length<2)return goFloor(1);
   dialog(`<h2>${AR?'الغار':'The cave'}</h2><p>${AR?'لأي طابق تبي تنزل؟ كل 5 طوابق توصلها تنحفظ.':'Which floor? Every 5th floor you reach is saved.'}</p><div class="btns">${fl.map(f=>`<button class="b1" data-cf="${f}">${AR?'الطابق '+f:'Floor '+f}</button>`).join('')}<button class="b2" data-x="close">${AR?'مو الحين':'Not now'}</button></div>`)}
 function goFloor(f){const c=cv();Object.assign(c,{f,dug:[],n:0,x:null});if(f%5==0)c.b=Math.max(c.b,f);S.st.deep=Math.max(S.st.deep||0,f);
-  buildRoom('cave');S.in='cave';S.p=door(ROOMS.cave);snapCam=true;toast(f==10?(AR?'الطابق 10. فيه بحيرة: اشرب منها، أو صيد فيها بالسنارة.':'Floor 10. A lake: drink from it, or fish it with your rod.'):f==20?(AR?'الطابق 20، آخر طابق. يقولون فيه عملات ذهب قديمة.':'Floor 20, the last one. They say old gold coins lie here.'):`${AR?'الطابق':'Floor'} ${f}. ${AR?'احفر الأرض بالمسحاة':'Dig the floor with the hoe'}.`);done();checkQ()}
+  buildRoom('cave');S.in='cave';S.p=door(ROOMS.cave);snapCam=true;if(f==10||f==20)toast(f==10?(AR?'الطابق 10. فيه بحيرة: اشرب منها، أو صيد فيها بالسنارة.':'Floor 10. A lake: drink from it, or fish it with your rod.'):(AR?'الطابق 20، آخر طابق. يقولون فيه عملات ذهب قديمة.':'Floor 20, the last one. They say old gold coins lie here.'));done();checkQ()}
 // a dig: 45% nothing, 35% ore, 13% a stone, 7% something old; deeper floors add rarer finds (the commoner ones stay likelier)
 function caveFind(f){const r=Math.random(),t=r<.45?0:r<.8?'ore':r<.93?'gem':'old';if(!t)return null;if(t=='old'&&f==20&&Math.random()<.25)return 'r_cn';
   const L=CAVE[t].filter(([,m])=>f>=m);let v=Math.random()*L.length*(L.length+1)/2;for(let i=0;i<L.length;i++){v-=L.length-i;if(v<0)return L[i][0]}return null}
@@ -1153,14 +1153,14 @@ function caveAct(t){const c=cv(),[fx,fy]=target,R=ROOMS.cave,k=fx+','+fy;
   if(t==42)return goFloor(c.f+1);
   if(t==43&&S.tool=='rod')return cast(fx,fy);
   if(t==43){if(c.sp==S.dn)return toast(AR?'شربت من البحيرة اليوم. ارجع باچر.':'You drank from the lake today. Come back tomorrow.');c.sp=S.dn;S.energy=Math.min(S.maxE,S.energy+20);play('fill');done();return toast(AR?'شربت من البحيرة الباردة. رجع لك قلب طاقة.':'You drink from the cold lake. One heart of energy comes back.')}
-  if(t!=0)return toast(AR?'صخر قوي. احفر الأرض الترابية.':'Solid rock. Dig the dirt floor.');
+  if(t!=0)return; // a wall: nothing happens
   if(S.tool!='hoe')return toast(AR?'طلّع المسحاة من شنطتك واحفر الأرض.':'Take the hoe out of your bag and dig the floor.');
-  if(c.dug.includes(k))return toast(AR?'حفرت هني من قبل.':'You already dug here.');
+  if(c.dug.includes(k))return;
   if(S.energy<=0)return toast(AR?'انت تعبان وايد. اطلع من الغار وارتاح.':"You're exhausted. Leave the cave and rest.");
-  S.energy=Math.max(0,S.energy-2);c.dug.push(k);c.n++;let msg,st=0,it=null;
-  if(c.f<20&&!c.x&&(Math.random()<1/6||c.n>=12)){c.x=[fx-R.ox,fy-R.oz];st=1;msg=AR?'لقيت درج ينزل لتحت! واجهه واضغط A.':'You found stairs going down! Face them and press A.'} // never more than 12 digs to find them
-  else{it=caveFind(c.f);if(it){S.bag[it]=(S.bag[it]||0)+1;if(it[0]=='r')stat('relic');msg=(AR?'لقيت ':'Found ')+(AR?nm(it):nm(it).toLowerCase())+'!'}else msg=AR?'ما فيه شي هني.':'Nothing here.'}
-  play('hoe',()=>{emit(8,tp(fx,fy,.12),0x6b5a4a,{s:.06,vy:2.2,vx:1.6,life:.7});if(st){buildRoom('cave');emit(14,tp(fx,fy,.3),0xffe08a,{s:.05,vy:2,vx:.8,life:.9})}else{hole(k,R.G);if(it){if(it[0]=='r')emit(6,tp(fx,fy,.3),0xffe08a,{s:.045,vy:2.4,vx:.6,life:.8});showFind(it,fx,fy)}}});toast(msg);done()}
+  S.energy=Math.max(0,S.energy-2);c.dug.push(k);c.n++;let st=0,it=null; // no notices: the stairs and finds show for themselves
+  if(c.f<20&&!c.x&&(Math.random()<1/6||c.n>=12)){c.x=[fx-R.ox,fy-R.oz];st=1} // never more than 12 digs to find them
+  else{it=caveFind(c.f);if(it){S.bag[it]=(S.bag[it]||0)+1;if(it[0]=='r')stat('relic')}}
+  play('hoe',()=>{emit(8,tp(fx,fy,.12),0x6b5a4a,{s:.06,vy:2.2,vx:1.6,life:.7});if(st){buildRoom('cave');emit(14,tp(fx,fy,.3),0xffe08a,{s:.05,vy:2,vx:.8,life:.9})}else{hole(k,R.G);if(it){if(it[0]=='r')emit(6,tp(fx,fy,.3),0xffe08a,{s:.045,vy:2.4,vx:.6,life:.8});showFind(it,fx,fy)}}});done()}
 function exitRoom(){S.p=Object.assign({},ROOMS[S.in].exit);S.in=null;snapCam=true;done()}
 function incubate(){if(S.inc)return toast(S.inc.d==1?(AR?"البيضة بتفقس باچر الصبح.":'The egg hatches tomorrow morning.'):`${AR?'البيضة بتفقس بعد':'The egg hatches in'} ${S.inc.d} ${AR?'أيام':'days'}.`);
   if(!S.bag.eggs)return toast((AR?"حط بيضة من شنطتك في الحاضنة. تفقس فرخ بعد 5 أيام.":'Put an egg from your bag in the incubator. It hatches into a chick after 5 days.'));
