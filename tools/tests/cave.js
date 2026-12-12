@@ -1,4 +1,4 @@
-// v91 the cave: going in, digging, stairs, saved floors, finds by depth, ore for upgrades, the floor-10 lake and its fish, quest 18
+// v91 the cave (v92: finds held up, dug tiles look tilled): going in, digging, stairs, saved floors, finds by depth, ore for upgrades, the floor-10 lake and its fish, quest 18
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:896,height:414}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -26,9 +26,15 @@ await p.evaluate(()=>{_farm.S.tool='can'});await face(ox+3,oz+5);await act();
 ok(/hoe/.test(await toast())&&(await cv()).dug.length==0,'no hoe: told to take it out, nothing dug');
 await p.evaluate(()=>{_farm.S.tool='hoe';_farm.S.energy=50});await act([.9,.2]);
 let c=await cv();ok(c.dug.length==1&&c.n==1&&await p.evaluate(()=>_farm.S.energy)==48&&/Nothing here/.test(await toast()),'a dig: 2 energy, nothing found');
+ok(await p.evaluate(()=>!(_farm.anim&&_farm.anim.k=='show')),'nothing found: no pose');
 await act([.9,.2]);ok(/already dug/.test(await toast())&&(await cv()).dug.length==1,'same tile twice: refused');
 await face(ox+4,oz+5);const cu=await p.evaluate(()=>_farm.S.bag.o_cu||0);await act([.9,.6,.1]);
 ok(await p.evaluate(()=>_farm.S.bag.o_cu||0)==cu+1&&/Found copper ore/.test(await toast()),'ore found goes to the bag: '+await toast());
+const shown=await p.evaluate(()=>[_farm.anim&&_farm.anim.k,__R.scene.children.some(o=>o.isSprite&&o.visible)]);
+ok(shown[0]=='show'&&shown[1],'a find is held up over the head: '+shown);
+await p.waitForFunction(()=>!_farm.anim,null,{timeout:30000});await p.waitForTimeout(200);
+ok(!(await p.evaluate(()=>__R.scene.children.some(o=>o.isSprite&&o.visible))),'and it is gone when the pose ends');
+ok(await p.evaluate(([x,z])=>__T.ROOMS.cave.G.children.filter(m=>m.position.x==x&&Math.abs(m.position.z-z)<.35&&m.geometry&&m.geometry.parameters&&m.geometry.parameters.width==.9).length,[ox+4,oz+5])==3,'a dug tile looks like a tilled plot (3 ridges)');
 // the 12th dig on a floor always shows the stairs
 await p.evaluate(()=>{__T.cv().n=11});await face(ox+5,oz+5);await act([.99,.99,.99]);
 c=await cv();ok(c.x&&c.x[0]==5&&c.x[1]==5&&/stairs/.test(await toast()),'12th dig: stairs found '+JSON.stringify(c.x));

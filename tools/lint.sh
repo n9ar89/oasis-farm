@@ -1,6 +1,6 @@
 #!/bin/sh
 # Lint the game code inside index.html with ESLint 9: sh tools/lint.sh   (npx fetches eslint the first time)
-# Known, intended warnings: unused roughness/metalness/flatShading in toonM (they are dropped on purpose) and empty catch blocks.
+# Expect 0 problems. Empty catch blocks are allowed (storage can be full or blocked; the game goes on), and so are the props toonM drops with ...rest.
 cd "$(dirname "$0")/.." || exit 1
 T=$(mktemp -d)
 python3 -c "

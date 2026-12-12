@@ -5,7 +5,7 @@ Build and test helpers for the game. `index.html` in the repo root is the game (
 | Command | What it does |
 |---|---|
 | `sh tools/run-tests.sh` | Runs every check in `tools/tests/` on `index.html` (English and Arabic test copies). Prints one line per file; exits non-zero on any failure. Takes several minutes. |
-| `sh tools/lint.sh` | ESLint 9 on the game code. A handful of known warnings are intended (see the script). |
+| `sh tools/lint.sh` | ESLint 9 on the game code. Expect 0 problems (since v92). |
 | `python3 tools/mktest.py index.html DIR` | Writes `DIR/test-en.html` and `DIR/test-ar.html`: the game plus test hooks (`window.__T`, `window.__R`); the Arabic copy is forced to Arabic. |
 | `python3 tools/mkoffline.py index.html OUT.html` | The one-file offline copy (no app tags, no service worker). |
 | `python3 tools/mkiphone.py OFFLINE.html index.html` | The reverse: offline copy back to the iPhone build. |
@@ -17,7 +17,7 @@ Tests (`tools/tests/`, Playwright with Chromium, run as `node tools/tests/X.js /
 - `save-load.js`: save files: real saves load back, crafted or broken ones are refused or recoverable.
 - `quest-rewards.js`, `quest1-seeds.js`, `weather.js`, `sickness.js`, `marker.js`: the rules added in v83 to v87.
 - `talk.js` (v90): greeting by name and hearts, weather and time-of-day lines, gift points and remembered likes, bag sections with prices, quest bars, controls per device, the phone layout.
-- `cave.js` (v91): the cave mouth on the beach, digging with the hoe, stairs by the 12th dig, saved floors and quest 18, finds by depth, the floor-10 lake (drinking, fishing, the lake king needs the strong rod), hoe upgrade needing ore.
+- `cave.js` (v91, v92): the cave mouth on the beach, digging with the hoe (a find is held up over the head, a dug tile looks tilled), stairs by the 12th dig, saved floors and quest 18, finds by depth, the floor-10 lake (drinking, fishing, the lake king needs the strong rod), hoe upgrade needing ore.
 - `service-worker.js`: serves the repo on localhost and checks that a new `sw.js` deletes only this game's old caches (`oasis-farm-*`), never another site's cache on the same address.
 
 A new version: edit `index.html`, bump `const VERSION` and the cache name `C` in `sw.js`, run the tests, commit.
