@@ -17,6 +17,7 @@ Tests (`tools/tests/`, Playwright with Chromium, run as `node tools/tests/X.js /
 - `save-load.js`: save files: real saves load back, crafted or broken ones are refused or recoverable.
 - `quest-rewards.js`, `quest1-seeds.js`, `weather.js`, `sickness.js`, `marker.js`: the rules added in v83 to v87.
 - `talk.js` (v90): greeting by name and hearts, weather and time-of-day lines, gift points and remembered likes, bag sections with prices, quest bars, controls per device, the phone layout.
+- `cave.js` (v91): the cave mouth on the beach, digging with the hoe, stairs by the 12th dig, saved floors and quest 18, finds by depth, the floor-10 lake (drinking, fishing, the lake king needs the strong rod), hoe upgrade needing ore.
 - `service-worker.js`: serves the repo on localhost and checks that a new `sw.js` deletes only this game's old caches (`oasis-farm-*`), never another site's cache on the same address.
 
 A new version: edit `index.html`, bump `const VERSION` and the cache name `C` in `sw.js`, run the tests, commit.
