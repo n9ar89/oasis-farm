@@ -73,7 +73,7 @@ ok(await E(()=>_farm.S.an.every(a=>!a.h)),'new animals start at 0 love');
 ok(await E(()=>__T.prod(_farm.S.an[0]))=='milkS','0 hearts: small milk');
 await E(()=>{_farm.S.an[0].h=210});ok(await E(()=>__T.prod(_farm.S.an[0]))=='milkL','8 hearts: large milk');await E(()=>{_farm.S.an[0].h=0;_farm.S.an[2].h=200});ok(await E(()=>__T.prod(_farm.S.an[2]))=='eggG','8 hearts hen: golden egg');await E(()=>{_farm.S.an[2].h=0});
 await enterShop(16);await click('[data-x=barn]');t=await box();ok(t.includes('Brush')&&t.includes('Medicine')&&t.includes('Cow ♥0'),'ranch: brush, medicine, hearts');
-await click('[data-brush]');ok(await E(()=>_farm.S.kit.brush)==1,'bought brush');await E(()=>__close());
+await click('[data-gear=brush]');ok(await E(()=>_farm.S.kit.brush)==1,'bought brush');await E(()=>__close());
 // pasture sign
 await at(29,14,0);await act();t=await box();ok(t.includes('Pasture')&&t.includes('0 of 2'),'pasture sign: cows and sheep only');await click('[data-x=out]');
 ok(await E(()=>_farm.S.an.map(a=>a.out?1:0).join())=='1,1,0','barn animals out, hen still in');
@@ -88,8 +88,8 @@ await near(0);await act();ok(await E(()=>_farm.S.an[0].h)==2,'no more love today
 // sunny night: grazed and fed
 await E(()=>{const S=_farm.S;S.wx='sun';S.season=0;__sleep(false);__close();S.wx='sun';S.min=660});
 let an=await E(()=>_farm.S.an.map(a=>[a.h,a.r,a.s]));ok(an[0][0]==4&&an[0][1]==1&&!an[0][2],'cow grazed: love 2+1+1=4, milk ready '+JSON.stringify(an));
-// collect small milk
-await near(0);await act();ok(await E(()=>_farm.S.bag.milkS)==1,'milked small milk: '+await toast());
+// collect small milk (v99: with the milker)
+await E(()=>{const S=_farm.S;S.kit.milker=1;S.tool='milker';_farm.setTool()});await near(0);await act();ok(await E(()=>_farm.S.bag.milkS)==1,'milked small milk: '+await toast());
 // rain night: sick
 await E(()=>{const S=_farm.S,R=Math.random;S.wx='rain';Math.random=()=>.1;__sleep(false);Math.random=R;__close();S.wx='sun';S.min=660}); // v86: sickness is a 50% roll, forced here
 an=await E(()=>_farm.S.an.map(a=>a.s));ok(an.every(s=>s==1),'all sick after rain outside');t=await box();

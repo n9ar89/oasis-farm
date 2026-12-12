@@ -17,8 +17,8 @@ const tools=async()=>{await E(()=>{__close();__T.tools()});await W(200)};
 const btn=(k,l)=>E(([k,l])=>{const b=document.querySelector(`#box [data-upg="${k}"]${l?`[data-l="${l}"]`:''}`);return b?(b.disabled?'off':'on'):'none'},[k,l]);
 const click=async s=>{await E(s=>document.querySelector('#box '+s).click(),s);await W(300)};
 
-await E(()=>{__close();const S=_farm.S;S.min=600;S.dn=1;S.wx='sun';S.money=20000;S.energy=S.maxE=200;S.bag={};S.tool='can';_farm.setTool()});
-ok(JSON.stringify(await E(()=>_farm.S.xp))=='{"hoe":0,"can":0}','a new game: no tool experience');
+await E(()=>{__close();const S=_farm.S;S.min=600;S.dn=1;S.wx='sun';S.money=20000;S.energy=S.maxE=200;S.bag={};S.tool='can';_farm.setTool();for(const k in S.F)if(S.F[k].d){delete S.F[k];_farm.rebuild(k)}}); // v99: a clean field for these checks (wood.js covers the debris)
+ok(JSON.stringify(await E(()=>_farm.S.xp))=='{"hoe":0,"can":0,"axe":0,"sickle":0}','a new game: no tool experience');
 await stand(5,21);await use(0);ok(await E(()=>_farm.S.water)==100,'the can holds 100 water');
 
 // a plain hoe: one plot, 2 energy, +0.5% experience; it cannot charge
@@ -79,6 +79,6 @@ ok(await E(()=>{const S=_farm.S,g=__T.ROOMS.build.kp.gf;S.fix=null;S.up.hl=3;g()
 // old saves: bronze/steel/gold become copper/silver/gold with the experience their level needs
 await E(()=>{const S=JSON.parse(JSON.stringify(_farm.S));delete S.xp;delete S.fix;S.in=null;S.up.hl=2;S.up.cl=3;S.tool='hoe';localStorage.setItem('oasis-farm-3d',JSON.stringify(S))});
 await p.reload();await p.waitForFunction(()=>window._farm,null,{timeout:120000});await W(800);
-ok(JSON.stringify(await E(()=>_farm.S.xp))=='{"hoe":200,"can":300}'&&/Silver hoe/.test(await E(()=>document.getElementById('hand').innerText)),'old save: a silver hoe with 200%, a gold can with 300%');
+ok(JSON.stringify(await E(()=>[_farm.S.xp.hoe,_farm.S.xp.can]))=='[200,300]'&&/Silver hoe/.test(await E(()=>document.getElementById('hand').innerText)),'old save: a silver hoe with 200%, a gold can with 300%');
 
 console.log('errors',errs);console.log(bad||errs.length?'FAILS':'ALL PASS');await b.close()})();
