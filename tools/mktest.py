@@ -7,7 +7,7 @@ s=open(src,encoding='utf-8').read()
 s=s.replace("<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>",'')
 a2="window.__sleep=sleep;window.__close="
 assert s.count(a2)==1,'test hook anchor not found'
-t=s.replace(a2,"window.__R={scene,renderer,cam,TH,SX};window.__T={snap(){snapCam=true},bobY(){return bob.position.y},get AV(){return AV},ROOMS,FISH,get fishing(){return fishing},get fly(){return fly},fishG,keeper,fr,drawAnimals,applyUnlocks,setTool,BE,M,T,tileAt,hearts,prod,cam,kitchen,buildRoom,GIRLS,girl,heartsLog,shop,sleep,saveTxt,loadTxt,goFloor,caveIn,cv,caveAct,caveFind,lakeRoll,P,HSX,HSY,HR,get soakT(){return soakT},set soakT(v){soakT=v},falaj,BRY,get findK(){return findK}};"+a2)
+t=s.replace(a2,"window.__R={scene,renderer,cam,TH,SX};window.__T={snap(){snapCam=true},bobY(){return bob.position.y},get AV(){return AV},ROOMS,FISH,get fishing(){return fishing},get fly(){return fly},fishG,keeper,fr,drawAnimals,applyUnlocks,setTool,BE,M,T,tileAt,hearts,prod,cam,kitchen,buildRoom,GIRLS,girl,heartsLog,shop,sleep,saveTxt,loadTxt,goFloor,caveIn,cv,caveAct,caveFind,lakeRoll,P,HSX,HSY,HR,get soakT(){return soakT},set soakT(v){soakT=v},falaj,BRY,get findK(){return findK},get charge(){return charge},marks,tools,inv};"+a2)
 a="const AR=(()=>{try{return JSON.parse(localStorage.getItem('oasis-farm-3d')).lang=='ar'}catch{return false}})();"
 assert t.count(a)==1,'language line not found'
 os.makedirs(out,exist_ok=True)

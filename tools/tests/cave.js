@@ -81,10 +81,10 @@ ok(lr.basic=='f_cv'&&lr.strong=='f_kg','the lake king needs the strong rod: '+lr
 ok(!lr.n.f_kg&&lr.n.fishX>500&&lr.n.fishX<1000&&lr.n.f_cv>250&&lr.n.f_cv<550,'basic rod: no king, ~15% giants, ~8% cave fish '+JSON.stringify(lr.n));
 
 // upgrades: money and one ore from the cave
-const up=await p.evaluate(()=>{const S=_farm.S;S.in=null;S.min=600;S.dn=24;S.money=5000;S.up.hl=0;S.bag={};__close();__T.keeper('build');document.querySelector('#box [data-x=tools]').click();
+const up=await p.evaluate(()=>{const S=_farm.S;S.in=null;S.min=600;S.dn=24;S.money=5000;S.up.hl=0;S.xp.hoe=100;S.fix=null;S.bag={};__close();__T.keeper('build');document.querySelector('#box [data-x=tools]').click();
  const off=document.querySelector('#box [data-upg=hoe]').disabled;__close();S.bag={o_cu:1};__T.keeper('build');document.querySelector('#box [data-x=tools]').click();const on=!document.querySelector('#box [data-upg=hoe]').disabled;
- document.querySelector('#box [data-upg=hoe]').click();const o=[off,on,S.up.hl,S.bag.o_cu||0,S.money];__close();return o});
-ok(up[0]&&up[1]&&up[2]==1&&up[3]==0&&up[4]==4000,'hoe upgrade: locked without copper ore, then costs $1,000 and 1 ore: '+up);
+ document.querySelector('#box [data-upg=hoe]').click();const o=[off,on,S.up.hl,S.bag.o_cu||0,S.money,S.fix&&S.fix.l];S.fix=null;__close();return o});
+ok(up[0]&&up[1]&&up[2]==0&&up[3]==0&&up[4]==4000&&up[5]==1,'hoe upgrade: locked without copper ore, then $1,000 and 1 ore and Bu Nasser keeps it: '+up);
 await p.waitForTimeout(300);
 ok(!(await p.evaluate(()=>__T.ROOMS.cave.G.visible))&&await p.evaluate(()=>document.getElementById('floor').hidden),'outside: the cave and its badge are hidden');
 // v96 an old save: iron becomes silver, stones and old things are sold at their price, relics count for the rare ores quest
