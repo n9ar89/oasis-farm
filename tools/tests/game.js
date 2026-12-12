@@ -1,4 +1,4 @@
-// Main suite (118 checks, English): farming, tools, quests, animals, pasture, sickness, fishing, friends, marriage, rooms
+// Main suite (123 checks, English): farming, tools, quests, animals, pasture, sickness, fishing, friends, marriage, rooms
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:1000,height:700}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -10,20 +10,27 @@ const at=async(x,y,a)=>{await E(([x,y,a])=>{const S=_farm.S;S.in=null;S.p={x,y,a
 const act=async()=>{await p.waitForFunction(()=>!_farm.anim,null,{timeout:30000});await E(()=>_farm.act());await W(700)};
 const click=async s=>{await E(s=>document.querySelector('#box '+s).click(),s);await W(400)};
 await E(()=>{__close();const S=_farm.S;S.min=660;S.dn=1;S.wx='sun';S.money=90000});
+const SX=await E(()=>__R.SX),BU=await E(()=>__T.FISH.G.position.x); // the sea's first column and Bu Yousef's x (v94 moved both)
 // walk through the east gate onto the beach
 await at(37,10,Math.PI/2);await p.keyboard.down('ArrowRight');await p.waitForFunction(()=>_farm.S.p.x>40.5,null,{timeout:30000}).catch(()=>0);await p.keyboard.up('ArrowRight');
 let x=await E(()=>_farm.S.p.x);ok(x>40,'walk through east gate x='+x.toFixed(2));
-await at(56,10,Math.PI/2);await p.keyboard.down('ArrowRight');await W(16000);await p.keyboard.up('ArrowRight');
-x=await E(()=>_farm.S.p.x);ok(x>58.5&&x<60.8,'walk onto pier, stop at end x='+x.toFixed(2));
-await at(52,12,Math.PI/2);await p.keyboard.down('ArrowRight');await W(3000);await p.keyboard.up('ArrowRight');
-x=await E(()=>_farm.S.p.x);ok(x<53.8,'sea blocks walking x='+x.toFixed(2));
+await at(SX+2,10,Math.PI/2);await p.keyboard.down('ArrowRight');await W(16000);await p.keyboard.up('ArrowRight');
+x=await E(()=>_farm.S.p.x);ok(x>SX+4.5&&x<SX+6.8,'walk onto pier, stop at end x='+x.toFixed(2));
+await at(SX-2,12,Math.PI/2);await p.keyboard.down('ArrowRight');await W(3000);await p.keyboard.up('ArrowRight');
+x=await E(()=>_farm.S.p.x);ok(x<SX-.2,'sea blocks walking x='+x.toFixed(2));
+// v94 the hot spring: wading in sinks you to the waist; every 15 game minutes in the water gives one heart (20 energy) back, up to full
+const hs=await E(()=>[__T.HSX,__T.HSY,__T.HR]);await at(hs[0],hs[1],0);ok(await E(()=>__T.P.position.y)<-.4,'waist deep in the middle of the hot spring');
+await E(()=>{_farm.S.energy=40;__T.soakT=14.9});await W(1500);ok(await E(()=>_farm.S.energy)==60,'15 minutes in the spring: one heart back');
+await E(()=>{_farm.S.energy=_farm.S.maxE;__T.soakT=14.9});await W(1500);ok(await E(()=>_farm.S.energy==_farm.S.maxE),'never past full');
+await at(hs[0]+hs[2]-.05,hs[1],0);ok(await E(()=>__T.P.position.y)==0,'on the rim stones you stand on the sand');
+await at(hs[0]+hs[2]+2,hs[1],0);ok(await E(()=>__T.P.position.y==0&&__T.soakT==0),'out of the water: dry again, the timer starts over');
 // fisherman: rod on first talk
-await at(50,9,Math.PI);await act();let t=await box();ok(t.includes('Bu Yousef')&&t.includes('fishing rod'),'Bu Yousef gives a rod');
+await at(BU,9,Math.PI);await act();let t=await box();ok(t.includes('Bu Yousef')&&t.includes('fishing rod'),'Bu Yousef gives a rod');
 ok(await E(()=>_farm.S.kit.rod)==1,'kit.rod=1');ok(await E(()=>__T.fr('beach').p)==1,'talk +1 friendship');
 await click('[data-x=close]');await act();ok(await E(()=>__T.fr('beach').p)==1,'second talk same day no +1');await click('[data-x=close]');
-await E(()=>{_farm.S.min=1100});await at(50,9,Math.PI);await act();t=await toast();ok(t.includes('6 am to 6 pm'),'Bu Yousef away after 6 pm: '+t);await E(()=>{_farm.S.min=660});
+await E(()=>{_farm.S.min=1100});await at(BU,9,Math.PI);await act();t=await toast();ok(t.includes('6 am to 6 pm'),'Bu Yousef away after 6 pm: '+t);await E(()=>{_farm.S.min=660});
 // fishing
-await E(()=>{_farm.S.tool='rod';_farm.setTool()});await at(59,10,Math.PI/2);
+await E(()=>{_farm.S.tool='rod';_farm.setTool()});await at(SX+5,10,Math.PI/2);
 const e0=await E(()=>_farm.S.energy);await act();ok(await E(()=>!!__T.fishing),'cast starts fishing');ok(await E(()=>_farm.S.energy)==e0-2,'cast costs 2 energy');
 await p.waitForFunction(()=>__T.fishing&&__T.fishing.on,null,{timeout:30000});ok(await E(()=>__T.bobY()>-.3),'float landed on the water');await act();ok(await E(()=>!!__T.fishing&&!!__T.fly),'too soon: the float swings back');await p.waitForFunction(()=>!__T.fishing&&!__T.fly&&!_farm.anim,null,{timeout:60000});t=await toast();ok(t.includes('Too soon'),'too soon: '+t);
 await act();await p.waitForFunction(()=>__T.fishing&&__T.fishing.bit,null,{timeout:60000});await E(()=>_farm.act());ok(await E(()=>!!(__T.fly&&__T.fly.k)),'the fish flies out of the sea');
@@ -32,11 +39,11 @@ let bag=await E(()=>JSON.stringify(_farm.S.bag));ok(/fish[SML]/.test(bag),'caugh
 await act();await p.waitForFunction(()=>__T.fishing&&__T.fishing.bit,null,{timeout:60000});await p.waitForFunction(()=>!__T.fishing,null,{timeout:30000});ok((await toast()).includes('got away'),'it got away after the window');await p.waitForFunction(()=>!__T.fishing&&!__T.fly&&!_farm.anim,null,{timeout:60000});
 await act();await p.waitForFunction(()=>__T.fishing&&__T.fishing.on,null,{timeout:30000});await p.keyboard.down('ArrowLeft');await W(600);await p.keyboard.up('ArrowLeft');ok(!(await E(()=>!!__T.fishing)),'walking reels in');
 // gargoor
-await at(50,9,Math.PI);await act();await click('[data-x=trap]');t=await box();ok(t.includes('gargoor'),'trap dialog');await click('[data-trap]');
+await at(BU,9,Math.PI);await act();await click('[data-x=trap]');t=await box();ok(t.includes('gargoor'),'trap dialog');await click('[data-trap]');
 ok(await E(()=>_farm.S.kit.trap)==1,'bought trap');await E(()=>__close());
-await at(59,10,0);await act();t=await toast();ok(t.includes('empty'),'trap empty first day: '+t);
+await at(SX+5,10,0);await act();t=await toast();ok(t.includes('empty'),'trap empty first day: '+t);
 await E(()=>{__sleep(false);__close();const S=_farm.S;S.min=660;S.wx='sun'});ok(await E(()=>_farm.S.trap.length)==2,'trap fills at night');
-const f0=await E(()=>_farm.S.st.fish);await at(59,10,0);await act();ok(await E(()=>_farm.S.st.fish)==f0+2&&await E(()=>_farm.S.trap.length)==0,'pulled trap: '+await toast());
+const f0=await E(()=>_farm.S.st.fish);await at(SX+5,10,0);await act();ok(await E(()=>_farm.S.st.fish)==f0+2&&await E(()=>_farm.S.trap.length)==0,'pulled trap: '+await toast());
 // shopkeepers: friendship, gifts, rewards, discount
 const enterShop=async x=>{await at(x,-12.1,Math.PI);await act();await E(()=>{const S=_farm.S;S.p.y-=4;S.p.a=Math.PI});await W(900);await act()};
 await E(()=>{const S=_farm.S;S.min=660;S.dn=8;S.day=9;S.wx='sun'});
@@ -96,7 +103,7 @@ await at(29,14,0);await act();await click('[data-x=in]');ok(await E(()=>_farm.S.
 await E(()=>{_farm.S.seeds.palm=1;_farm.S.tool='palm';_farm.setTool()});await at(36,6,Math.PI);await act();ok((await toast()).includes('Leave the pasture'),'no palms in the hen yard');await E(()=>{_farm.S.tool='hoe';_farm.setTool()});
 pos=await E(()=>__T.AV.map(v=>v.r).sort());ok(pos.join()=='barn,barn,coop','back in their rooms '+pos);
 // quests 15-17
-await E(()=>{const S=_farm.S;S.q=14;S.st.fish=39;__close()});await at(59,10,Math.PI/2);await E(()=>{_farm.S.tool='rod';_farm.setTool()});await act();
+await E(()=>{const S=_farm.S;S.q=14;S.st.fish=39;__close()});await at(SX+5,10,Math.PI/2);await E(()=>{_farm.S.tool='rod';_farm.setTool()});await act();
 await p.waitForFunction(()=>__T.fishing&&__T.fishing.bit,null,{timeout:60000});await E(()=>_farm.act());await W(600);ok(await E(()=>_farm.S.q)==15,'quest 15 done after 40 fish');await p.waitForFunction(()=>!__T.fishing&&!__T.fly&&!_farm.anim,null,{timeout:60000});
 await E(()=>{__close();const S=_farm.S;S.an[0].h=199;S.an[0].tk=0});await E(()=>{_farm.S.tool=null;_farm.setTool()});
 await E(()=>{_farm.S.in='barn'});await W(300);
@@ -147,7 +154,7 @@ ok(!(await box()).includes("shopkeepers' daughters")&&await E(()=>_farm.S.wed=='
 
 // v75: bigger market and beach
 await E(()=>{__close();_farm.S.in=null});
-ok(await E(()=>__T.T.length)==16&&await E(()=>__T.BE[0].length)==24,'market 16 rows, beach 24 columns');
+ok(await E(()=>__T.T.length)==16&&await E(()=>__T.BE[0].length)==34,'market 16 rows, beach 34 columns (24 sand, 10 sea; v94)');
 ok(await E(()=>[[14,-7],[34,-7],[4,-9],[18,-3]].every(([x,y])=>__T.tileAt(x,y)==26)),'fountain, dallah and palms are solid');
 ok(await E(()=>[8,16,30,36].every((x,i)=>__T.tileAt(x-2,-13)==30+i&&__T.tileAt(x+2,-15)==30+i&&__T.tileAt(x-3,-13)==29)),'5-wide shops and their boards');
 await E(()=>{const S=_farm.S;S.min=660;S.dn=8;S.wx='sun'});await at(36,-12.1,Math.PI);await act();ok(await E(()=>_farm.S.in)=='build','enter Bu Nasser from the street');

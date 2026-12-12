@@ -194,7 +194,7 @@ if(AR){const H=document.documentElement;H.lang='ar';H.dir='rtl';
   document.querySelector('.help').textContent='الأسهم أو WASD للمشي، واضغط Shift للركض · Space أو E للاستخدام (A) · X لترجيع الأداة (B) · 1–9 لاختيار أداة، B للشنطة، Q للمهمات. احرث الحقل بالمسحاة، ازرع البذور واسقها كل يوم من الفلج. حط المحصول والتمر في صندوق البيع وتاخذ فلوسك الصبح. البذور والحيوانات والترقيات في السوق من البوابة اللي فوق، والصيد في البحر من البوابة اليمين، ونام في البيت عشان يبدا يوم جديد.';
   for(const[id,l]of[['menuBtn','القائمة'],['bagBtn','افتح الشنطة'],['run','ركض'],['bbtn','B: رجّع'],['act','A: استخدام']])$(id).setAttribute('aria-label',l)}
 if(!window.THREE){$('load').textContent=(AR?"تعذر تشغيل محرك الرسوم. تأكد من الإنترنت وأعد التحميل.":'Could not load the 3D engine. Check your connection and reload.');throw new Error('no three')}
-const VERSION='93';
+const VERSION='94';
 const MW=40,MH=24,FY=22,TH=16; // TH: market rows north of the farm wall
 const SEASONS=[(AR?"الربيع":'Spring'),(AR?"الصيف":'Summer'),(AR?"الخريف":'Autumn'),(AR?"الشتاء":'Winter')];
 const WD=[(AR?"الأحد":'Sunday'),(AR?"الاثنين":'Monday'),(AR?"الثلاثاء":'Tuesday'),(AR?"الأربعاء":'Wednesday'),(AR?"الخميس":'Thursday'),(AR?"الجمعة":'Friday'),(AR?"السبت":'Saturday')],wd=()=>WD[S.dn%7],storeOpen=()=>S.dn%7<5&&S.min>=600&&S.min<1020; // day 1 is a Sunday; store 10am-5pm, closed Fri and Sat
@@ -294,9 +294,10 @@ const SHOPS=[{r:'poultry',x:8,c:0x3a8a9a,n:(AR?"أبو علي":'Abu Ali'),t:(AR?
 for(let y=-TH;y<0;y++){const row=[];for(let x=0;x<MW;x++)row.push(x==0||x==MW-1||y==-TH?3:y==4-TH&&x>3&&x<MW-3||y>4-TH&&x>=23&&x<=25?6:0);T.push(row)}
 SHOPS.forEach((h,i)=>{for(let x=h.x-2;x<=h.x+2;x++)for(let y=1-TH;y<=3-TH;y++)T[y+TH][x]=30+i;T[3][h.x-3]=29});
 T[TH-1][2]=T[TH-1][38]=26;for(const[x,y]of[[14,-7],[34,-7]])for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)T[y+j+TH][x+i]=26;for(const[x,y]of[[4,-9],[37,-9],[18,-3],[30,-3]])T[y+TH][x]=26; // fountain, golden dallah, palms
-// beach: BE[y][x-MW] east of the farm through the right gate; sea from x=SX, pier SX..SX+5 on row 10, gargoor spot (SX+5,11), Bu Yousef at (50,8) under his shade, his boat at (51-52,15)
-const SX=MW+14,BE=[];for(let y=0;y<MH;y++){const r=[];for(let x=MW;x<SX+10;x++)r.push(x>=SX?(y==10&&x<SX+6?21:16):y<3||y>19?26:y==10?6:0);BE.push(r)}BE[2][45-MW]=35; // v91 the cave mouth
-BE[11][SX+5-MW]=34;BE[8][10]=9;for(let i=9;i<=11;i++)BE[6][i]=BE[7][i]=26;BE[15][11]=BE[15][12]=26;
+// beach: BE[y][x-MW] east of the farm through the right gate; sea from x=SX (v94: 24 sand columns), pier SX..SX+5 on row 10, gargoor spot (SX+5,11), Bu Yousef at (56,8) under his shade, his boat at (57-58,15)
+const SX=MW+24,BE=[];for(let y=0;y<MH;y++){const r=[];for(let x=MW;x<SX+10;x++)r.push(x>=SX?(y==10&&x<SX+6?21:16):y<3||y>19?26:y==10?6:0);BE.push(r)}BE[2][45-MW]=35; // v91 the cave mouth
+BE[11][SX+5-MW]=34;BE[8][16]=9;for(let i=15;i<=17;i++)BE[6][i]=BE[7][i]=26;BE[15][17]=BE[15][18]=26;
+const HSX=48,HSY=14.5,HR=2,hotIn=(x,y)=>HR-Math.hypot(x-HSX,y-HSY); // v94 the hot spring below the path; hotIn = how far inside the rim (below 0 = outside)
 
 // ---------- state ----------
 let S;
@@ -458,7 +459,7 @@ const lamp=new THREE.PointLight(0xffb060,0,6,2);lamp.position.set(4.4,1.5,4);sce
 function floatMark(t,s,col,x,z){const F=new THREE.Group();F.position.set(x,2.9,z);scene.add(F);
  const c=document.createElement('canvas');c.width=320;c.height=120;const g=c.getContext('2d');g.fillStyle=col;g.beginPath();g.roundRect(4,4,312,112,24);g.fill();g.strokeStyle='#e9f5c8';g.lineWidth=6;g.stroke();g.fillStyle='#fff';g.font='800 50px Alexandria, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,160,48);g.font='600 26px Alexandria, sans-serif';g.fillText(s,160,92);
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));sg.rotation.x=-.75;F.add(sg);return F}
-const gateMark=floatMark((AR?"السوق":'MARKET'),(AR?"الأحد–الخميس · 10ص–5م":'Sun–Thu · 10am–5pm'),'#8a4a1a',24,1.2),beachMark=floatMark((AR?"البحر":'BEACH'),(AR?"صيد · كل يوم":'Fishing · every day'),'#2f6f8a',40,10.4),caveMark=floatMark(AR?'الغار':'CAVE',AR?'20 طابق · احفر بالمسحاة':'20 floors · dig with the hoe','#5a4a3c',45,2.3);
+const gateMark=floatMark((AR?"السوق":'MARKET'),(AR?"الأحد–الخميس · 10ص–5م":'Sun–Thu · 10am–5pm'),'#8a4a1a',24,1.2),beachMark=floatMark((AR?"البحر":'BEACH'),(AR?"صيد · كل يوم":'Fishing · every day'),'#2f6f8a',40,10.4),caveMark=floatMark(AR?'الغار':'CAVE',AR?'20 طابق · احفر بالمسحاة':'20 floors · dig with the hoe','#5a4a3c',45,2.3),springMark=floatMark(AR?'العين الحارة':'HOT SPRING',AR?'ادخلها ترتاح · ترجع قلوبك':'Step in to rest · your hearts come back','#a8503a',HSX,HSY-HR+.3);
 {const G=new THREE.Group();scene.add(G);for(const x of[22.25,25.75]){box(.42,2.5,.42,wallMat,x,1.25,0,G);box(.52,.14,.52,0xd3a06a,x,2.55,0,G)}box(3.9,.26,.3,0x6a4220,24,2.3,0,G);box(3.7,.08,.36,0xd3a06a,24,2.47,0,G)}
 {const G=new THREE.Group();scene.add(G);for(const z of[8.25,11.75]){box(.42,2.5,.42,wallMat,MW-1,1.25,z,G);box(.52,.14,.52,0xd3a06a,MW-1,2.55,z,G)}box(.3,.26,3.9,0x6a4220,MW-1,2.3,10,G);box(.36,.08,3.7,0xd3a06a,MW-1,2.47,10,G)}
 // market stalls with barasti roofs (Abu Salem's old store), one colour each, with a board in front: name, hours, days off
@@ -643,6 +644,13 @@ const rock=(w,h,c,x,y,z,G,sd)=>{const m=mesh(jitter(new THREE.BoxGeometry(w,h,w*
  [[42.9,1.1,1.3,1.2],[43.8,.4,1.6,2],[44.9,.1,1.8,2.6],[46.1,.4,1.6,2.1],[47.1,1.1,1.3,1.3],[43.7,1.75,.8,.7],[46.3,1.75,.8,.75],[44.2,1.4,.9,1.7],[45.8,1.4,.9,1.8],[45,1,1.1,2.6],[42.3,1.8,.6,.45],[47.7,1.8,.6,.5]].forEach(([x,z,w,h],i)=>rock(w,h,C[i%4],x,h/2-.05,z,G,140+i*9));
  const mo=new THREE.Mesh(new THREE.CircleGeometry(.5,18,0,Math.PI),new THREE.MeshBasicMaterial({color:0x140d08}));mo.position.set(45,.02,1.98);mo.scale.y=1.7;G.add(mo); // the dark arch
  box(.9,.03,.5,0x3a2a1c,45,.02,2.1,G).castShadow=false;outline(G,1)}
+// v94 the hot spring: warm milky water, a darker band at the edge, one neat ring of round stones, soft steam
+const steam=[];{const G=new THREE.Group();scene.add(G);const C=[0x9a8268,0x8a7660,0xa8906e],ph=c=>new THREE.MeshPhongMaterial({color:c,shininess:60,specular:0x99bbbb}),WD=ph(0x4fb0aa),WL=ph(0x8fdcd2);
+ const W=(r,c,y)=>{const m=mesh(new THREE.CircleGeometry(r,48),c,HSX,y,HSY,G);m.rotation.x=-Math.PI/2;m.castShadow=false;m.userData.ol=1};W(HR,WD,.03);W(HR-.35,WL,.035);
+ for(let i=0,n=35;i<n;i++){const a=i/n*Math.PI*2,r=mesh(new THREE.DodecahedronGeometry(.2+rnd(i*3+7)*.04,0),C[i%3],HSX+Math.cos(a)*HR,.07,HSY+Math.sin(a)*HR,G);r.scale.y=.6;r.rotation.y=rnd(i*5+1)*6}
+ const sm=new THREE.SpriteMaterial({map:ctex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}),transparent:true,depthWrite:false});
+ for(let i=0;i<10;i++){const m=new THREE.Sprite(sm.clone());m.userData={x:HSX+(rnd(i*5+.3)-.5)*HR*1.2,z:HSY+(rnd(i*7+1.1)-.5)*HR*1.2,ph:i/10};G.add(m);steam.push(m)}
+ outline(G,1)}
 const ABUO={old:1,vest:0x26221f,vest2:0x1a1715,hair:0xc9c6c0,skin:0xd9a478,sandal:0x1c1612};
 // beach east of the farm: sea, pier, Bu Yousef under his barasti shade, his boat, the gargoor, the fishing float
 const FISH={n:(AR?"بو يوسف":'Bu Yousef'),o:{old:1,vest:0x2a4a6a,vest2:0x1f3a55,hair:0xb0aca6,skin:0xb87a4a,sandal:0x4a2c18},b:[['trap',(AR?"قراقير":'Fish traps')]],rc:'d_mtb',lv:['d_mtb','d_grl','f_kg'],lk:['dates','d_tea','oni','d_cak','r_sh'],gt:(AR?"قرقور":'a gargoor fish trap'),
@@ -659,20 +667,20 @@ let trapG,bob,fline,fishing=null,fly=null,fishG,fishBM,rip,ripT=9;
  rb(6.1,.08,.92,.02,0x9a6a3a,SX+2.5,.01,10);for(let i=0;i<18;i++)box(.03,.09,.92,0x6a4220,SX-.35+i*.35,.012,10,G);
  for(let x=SX;x<SX+6;x++)for(const z of[9.55,10.45])mesh(new THREE.CylinderGeometry(.06,.07,1,6),0x5a3519,x,-.45,z,G);for(const z of[9.6,10.4])mesh(new THREE.CylinderGeometry(.06,.06,.3,6),0x5a3519,SX+5.4,.15,z,G);
  // Bu Yousef's barasti shade with a net, a bench and a basket of fish
- const H=new THREE.Group();G.add(H);H.position.set(50,0,6.6);for(const[x,z]of[[-1.3,-1],[1.3,-1],[-1.3,.8],[1.3,.8]])rb(.14,2.1,.14,.05,0x6a4220,x,1.05,z,H);
+ const H=new THREE.Group();G.add(H);H.position.set(56,0,6.6);for(const[x,z]of[[-1.3,-1],[1.3,-1],[-1.3,.8],[1.3,.8]])rb(.14,2.1,.14,.05,0x6a4220,x,1.05,z,H);
  const roof=new THREE.Group();H.add(roof);roof.position.set(0,2.12,.2);roof.rotation.x=.08;rb(3.1,.14,2.9,.06,0xc9a86a,0,0,0,roof);for(let i=0;i<30;i++)rb(.08,.06,2.9,.025,[0xd9b87a,0xb8955a,0xcca872][i%3],-1.45+i*.1,.09,0,roof);
  const net=ctex(128,128,(g,w,h)=>{g.strokeStyle='#efe6cc';g.lineWidth=3;for(let i=-w;i<w*2;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i+h,h);g.stroke();g.beginPath();g.moveTo(i,h);g.lineTo(i+h,0);g.stroke()}},3,2);
  const nm2=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.4),new THREE.MeshBasicMaterial({map:net,transparent:true,side:THREE.DoubleSide,depthWrite:false}));nm2.position.set(0,1.15,-1.02);H.add(nm2);
  rb(1.1,.34,.42,.05,0x8a5a2b,-.6,.17,-.55,H);mesh(new THREE.CylinderGeometry(.3,.24,.32,12),0x9a7a46,.85,.16,-.45,H);
  for(let i=0;i<4;i++){const f=rb(.26,.07,.1,.035,[0xc8ced2,0x8fa3ad,0xb07a40,0xc8ced2][i],.75+(i%2)*.2,.34+(i>>1)*.05,-.52+(i%2)*.12,H);f.rotation.y=i*.8}
  // his boat on the sand
- const Bt=new THREE.Group();G.add(Bt);Bt.position.set(51.5,0,15);Bt.rotation.z=.04;rb(1.9,.42,.86,.18,0x8a5a2b,0,.24,0,Bt);for(const z of[-.39,.39])rb(1.94,.08,.12,.04,0xf4ead8,0,.44,z,Bt);for(const x of[-.9,.9])rb(.14,.08,.9,.04,0xf4ead8,x,.44,0,Bt);box(1.6,.05,.64,0x3a2210,0,.43,0,Bt);
+ const Bt=new THREE.Group();G.add(Bt);Bt.position.set(57.5,0,15);Bt.rotation.z=.04;rb(1.9,.42,.86,.18,0x8a5a2b,0,.24,0,Bt);for(const z of[-.39,.39])rb(1.94,.08,.12,.04,0xf4ead8,0,.44,z,Bt);for(const x of[-.9,.9])rb(.14,.08,.9,.04,0xf4ead8,x,.44,0,Bt);box(1.6,.05,.64,0x3a2210,0,.43,0,Bt);
  const bw=rb(.5,.38,.5,.1,0x8a5a2b,.95,.3,0,Bt);bw.rotation.y=.785;rb(.12,.5,.12,.04,0xf4ead8,1.2,.55,0,Bt);for(const x of[-.4,.35])box(.08,.06,.84,0xb98552,x,.46,0,Bt);
  for(const z of[-.15,.15]){const o=mesh(new THREE.CylinderGeometry(.025,.025,1.7,6),0xb98552,-.1,.52,z,Bt);o.rotation.z=Math.PI/2;o.rotation.y=z}
  // the gargoor: a wire dome half under water, a float and a rope to the pier (shown once you own one)
  trapG=new THREE.Group();G.add(trapG);trapG.position.set(SX+5,0,11);const dm=new THREE.Mesh(new THREE.SphereGeometry(.34,10,6,0,6.28,0,1.6),new THREE.MeshBasicMaterial({color:0x3a4a50,wireframe:true}));dm.position.y=-.15;trapG.add(dm);
  mesh(new THREE.SphereGeometry(.09,10,8),0xe07a1f,.28,-.02,-.25,trapG);const rp=box(.025,.025,.62,0xd8d0b0,.25,.04,-.5,trapG);rp.rotation.y=.3;
- FISH.G=farmer(FISH.o).G;FISH.G.position.set(50,0,8);FISH.G.scale.setScalar(1.1);G.add(FISH.G);outline(FISH.G);
+ FISH.G=farmer(FISH.o).G;FISH.G.position.set(56,0,8);FISH.G.scale.setScalar(1.1);G.add(FISH.G);outline(FISH.G);
  bob=new THREE.Group();scene.add(bob);bob.visible=false;mesh(new THREE.SphereGeometry(.07,10,8),0xe0302a,0,0,0,bob);mesh(new THREE.SphereGeometry(.045,10,8),0xf4f0e6,0,.07,0,bob);
  fline=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0xf4f0e6}));fline.frustumCulled=false;fline.visible=false;scene.add(fline);
  // the caught fish (recoloured per catch) and a ripple ring on the water
@@ -937,7 +945,7 @@ function emit(n,pos,c,o={}){for(let i=0;i<n;i++){const m=new THREE.Mesh(pGeo,mat
 function stepParts(dt){for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.t+=dt;q.v.y-=q.g*dt;q.m.position.addScaledVector(q.v,dt);
   if(q.g>0&&q.m.position.y<.06){q.m.position.y=.06;q.v.multiplyScalar(.3);q.v.y=0}q.m.rotation.x+=dt*5;q.m.rotation.y+=dt*3;
   const k=1-q.t/q.life;q.m.scale.setScalar(q.z*(q.shrink?Math.max(.01,k):Math.min(1,k*4)));if(q.t>=q.life){scene.remove(q.m);parts.splice(i,1)}}}
-let anim=null,running=false,runKey=false,moving=false,runNow=false,dustT=0;
+let soakT=0,anim=null,running=false,runKey=false,moving=false,runNow=false,dustT=0;
 const AD={hoe:[.62,.6],can:[1,.55],seed:[.6,.5],pick:[.5,.45],reach:[.7,.5],fill:[.7,.5],cast:[.75,.52],reel:[.4,1],show:[1.5,1]};
 function play(k,hit,tiles){anim={k,t:0,d:AD[k][0],hp:AD[k][1],hit,tiles}}
 function putAway(){if(paused)return;if(!tl(S.tool))return toast((AR?"إيدك فاضية أصلاً":'Your hands are already empty'));const n=tl(S.tool).n;S.tool=null;setTool();hud();save();toast(n+(AR?" رجع للشنطة":' put back in the bag'))}
@@ -1378,6 +1386,7 @@ function update(dt){
   if(paused)return;
   if(fishing&&fishing.on&&!fishing.r){fishing.t+=dt;if(!fishing.bit&&fishing.t>=fishing.bite){fishing.bit=1;emit(6,tp(bob.position.x,bob.position.z,0),0xd8f0ff,{s:.04,vy:1.6,vx:.5,life:.45});splash(3,1);toast((AR?"علقت! اضغط A الحين!":'A bite! Press A now!'))}else if(fishing.bit&&fishing.t>fishing.bite+1.1)pullBack((AR?"شردت. ارمِ مرة ثانية.":'It got away. Cast again.'))}
   S.min+=dt*1.2;if(S.min>=1440){sleep(S.in!='house');return}
+  if(!S.in&&hotIn(S.p.x,S.p.y)>.4){soakT+=dt*1.2;if(soakT>=15){soakT-=15;if(S.energy<S.maxE){S.energy=Math.min(S.maxE,S.energy+20);done();emit(4,tp(S.p.x,S.p.y,1.2),0xff6a8a,{s:.06,vy:1.2,vx:.4,life:.7})}}}else soakT=0; // the hot spring
   if(S.in&&ROOMS[S.in].kp&&!storeOpen()){toast(`${AR?'الساعة 5 العصر':`It's 5 pm`}. ${ROOMS[S.in].kp.n} ${AR?'يسكر المحل لليوم':'closes the shop for the day'}.`);exitRoom()}
   if(frame%30==0)hud();if(frame%600==0)save();
   let vx=0,vz=0,mag=1;if(held.has(0))vz-=1;if(held.has(2))vz+=1;if(held.has(3))vx-=1;if(held.has(1))vx+=1;
@@ -1392,7 +1401,7 @@ function update(dt){
     S.p.a=Math.atan2(vx,vz);walkT+=dt*(runNow?15:10)*mag}else{walkT=0;moving=false}
 }
 function render(dt){
-  P.position.set(S.p.x,0,S.p.y);
+  P.position.set(S.p.x,S.in?0:-Math.max(0,Math.min(.42,(hotIn(S.p.x,S.p.y)-.15)*.8)),S.p.y);
   let da=S.p.a-P.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));P.rotation.y+=da*.25;
   const now=performance.now()/1000,s=Math.sin(walkT),R=runNow&&moving;
   let aR=-s*(R?1.1:.6),aL=s*(R?1.1:.6),bend=R?.2:0,tilt=0;
@@ -1434,7 +1443,8 @@ function render(dt){
      for(let q=1;q<=12;q++)if(R.g[Math.round(G.position.z+(z-G.position.z)*q/12-R.oz)]?.[Math.round(G.position.x+(x-G.position.x)*q/12-R.ox)]!==0)ok=0;if(ok){K.tx=x;K.tz=z;break}}}}
    K.F.feet[0].position.z=.03+w*.1;K.F.feet[1].position.z=.03-w*.1;K.F.arms[0].rotation.x=w*.5;K.F.arms[1].rotation.x=-w*.5;G.position.y=Math.abs(w)*.03;blink(G.userData.eyes,now,2.3)}}
   stepAnimals(dt,now);
-  coin.rotation.y+=.03;coin.position.y=2.1+Math.sin(performance.now()/400)*.12;gateMark.position.y=2.9+Math.sin(performance.now()/500+1)*.1;beachMark.position.y=caveMark.position.y=gateMark.position.y;
+  coin.rotation.y+=.03;coin.position.y=2.1+Math.sin(performance.now()/400)*.12;gateMark.position.y=2.9+Math.sin(performance.now()/500+1)*.1;beachMark.position.y=caveMark.position.y=springMark.position.y=gateMark.position.y;
+  {const t=performance.now()/1000;for(const m of steam){const u=m.userData,q=(t*.2+u.ph)%1;m.position.set(u.x+Math.sin(t+u.ph*9)*.12,.2+q*1.6,u.z);m.scale.setScalar(.8+q*1.4);m.material.opacity=Math.sin(Math.PI*q)*.55}} // steam rises off the hot spring
   stepParts(dt);waterTex.offset.x-=dt*.22;seaTex.offset.x-=dt*.03;seaTex.offset.y+=dt*.015;
   for(const k in plots){const G=plots[k],q=G&&G.userData.p;if(q){q.rotation.z=Math.sin(now*1.7+G.userData.sw)*.05;q.rotation.x=Math.cos(now*1.3+G.userData.sw)*.035}}
   for(const c of crowns){c.rotation.z=Math.sin(now*.9+c.userData.ph)*.035;c.rotation.x=Math.cos(now*.7+c.userData.ph*2)*.03}

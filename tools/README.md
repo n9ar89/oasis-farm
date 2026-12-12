@@ -12,7 +12,7 @@ Build and test helpers for the game. `index.html` in the repo root is the game (
 
 Tests (`tools/tests/`, Playwright with Chromium, run as `node tools/tests/X.js /absolute/path/test-en.html`):
 
-- `game.js`: the main suite, 118 checks in English (farming, tools, quests, animals, pasture, sickness, fishing, friends, marriage, rooms).
+- `game.js`: the main suite, 123 checks in English (farming, tools, quests, animals, pasture, sickness, fishing, friends, marriage, rooms, the v94 hot spring).
 - `arabic.js`: opens every dialog and button in Arabic; fails on English left behind or page errors (use `test-ar.html`).
 - `save-load.js`: save files: real saves load back, crafted or broken ones are refused or recoverable.
 - `quest-rewards.js`, `quest1-seeds.js`, `weather.js`, `sickness.js`, `marker.js`: the rules added in v83 to v87.
